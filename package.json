@@ -493,7 +493,7 @@
     "cspell": "10.5.2",
     "html-validate": "11.22.1",
     "@davidsneighbour/imagemin-lint-staged": "3.0.2",
-    "lint-staged": "17.6.2",
+    "lint-staged": "17.6.3",
     "@github/markdownlint-github": "0.8.5",
     "@dnbhq/markdownlint-config": "2.0.0",
     "markdownlint": "0.42.2",

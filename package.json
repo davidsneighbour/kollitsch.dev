@@ -490,7 +490,7 @@
     "@dnbhq/release-config": "2.0.1",
     "@vitejs/plugin-basic-ssl": "2.3.0",
     "@biomejs/biome": "2.6.9",
-    "cspell": "10.5.2",
+    "cspell": "10.6.0",
     "html-validate": "11.22.1",
     "@davidsneighbour/imagemin-lint-staged": "3.0.2",
     "lint-staged": "17.6.2",

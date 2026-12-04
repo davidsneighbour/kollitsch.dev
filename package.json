@@ -584,7 +584,7 @@
     "vitest": "5.1.2",
     "@playwright/mcp": "0.0.86",
     "chrome-devtools-mcp": "1.14.0",
-    "mcp-remote": "0.16.8",
+    "mcp-remote": "0.17.2",
     "browserslist": "4.29.6",
     "wireit": "0.15.0",
     "@humanwhocodes/crosspost": "1.1.0",

@@ -481,7 +481,7 @@
     "@davidsneighbour/nanny": "0.7.0",
     "@dnbhq/tsconfig": "0.1.6",
     "fixpack": "4.0.0",
-    "@commitlint/cli": "21.2.4",
+    "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.2.4",
     "@humanwhocodes/social-changelog": "0.6.3",
     "@release-it/conventional-changelog": "12.0.2",

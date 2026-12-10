@@ -1,10 +1,20 @@
 {
   "devDependencies": {
-    "wrangler": "4.168.0"
+    // Cloudflare CLI: deploys the Worker from `cloudflare.config.ts` and
+    // replaces Wrangler (https://github.com/davidsneighbour/kollitsch.dev/issues/2281).
+    "cf": "1.1.0",
+    // Bundles `src/worker.ts` and packages `dist/` as static assets into
+    // `.cloudflare/output/v1/` (`vite.worker.config.ts`). Version 2 does not
+    // depend on Wrangler (https://github.com/davidsneighbour/kollitsch.dev/issues/2281).
+    "@cloudflare/vite-plugin": "2.0.3",
+    // Runs `vite.worker.config.ts`; keep it on the Vite version that Astro uses
+    // (https://github.com/davidsneighbour/kollitsch.dev/issues/2281).
+    "vite": "8.4.1"
   },
   "scripts": {
     "deploy": "node src/scripts/maintenance/timed-run.ts --label \"npm run deploy\" -- npm run deploy:pipeline",
     "deploy:build": "wireit",
+    "deploy:bundle": "wireit",
     "deploy:dry-run": "node src/scripts/maintenance/timed-run.ts --label \"npm run deploy:dry-run\" -- npm run deploy:dry-run:pipeline",
     "deploy:dry-run:pipeline": "wireit",
     "deploy:preflight": "wireit",
@@ -17,7 +27,8 @@
     "deploy:preview:prototypes:preflight": "wireit",
     "deploy:preview:prototypes:pipeline": "wireit",
     "deploy:pipeline": "wireit",
-    "hosting:check": "wireit"
+    "hosting:check": "wireit",
+    "worker:preview": "wireit"
   },
   "wireit": {
     "deploy:build": {
@@ -26,8 +37,11 @@
         "check"
       ]
     },
+    "deploy:bundle": {
+      "command": "vite build --config vite.worker.config.ts"
+    },
     "deploy:dry-run:pipeline": {
-      "command": "WRANGLER_LOG_PATH=.cache/wrangler wrangler deploy --dry-run",
+      "command": "npm run deploy:bundle && CF_SEND_TELEMETRY=0 cf deploy --prebuilt --dry-run",
       "dependencies": [
         "deploy:preflight"
       ]
@@ -39,7 +53,7 @@
       ]
     },
     "deploy:preview:pipeline": {
-      "command": "WRANGLER_LOG_PATH=.cache/wrangler wrangler versions upload --preview-alias preview",
+      "command": "npm run deploy:bundle && CF_SEND_TELEMETRY=0 cf workers versions create --prebuilt --preview-alias preview",
       "dependencies": [
         "deploy:preview:preflight"
       ]
@@ -54,7 +68,7 @@
       ]
     },
     "deploy:preview:prototypes:pipeline": {
-      "command": "WRANGLER_LOG_PATH=.cache/wrangler wrangler versions upload --preview-alias prototypes",
+      "command": "npm run deploy:bundle && CF_SEND_TELEMETRY=0 cf workers versions create --prebuilt --preview-alias prototypes",
       "dependencies": [
         "deploy:preview:prototypes:preflight"
       ]
@@ -69,13 +83,16 @@
       ]
     },
     "deploy:pipeline": {
-      "command": "WRANGLER_LOG_PATH=.cache/wrangler wrangler deploy",
+      "command": "npm run deploy:bundle && CF_SEND_TELEMETRY=0 cf deploy --prebuilt",
       "dependencies": [
         "deploy:preflight"
       ]
     },
     "hosting:check": {
       "command": "node src/scripts/hosting/cloudflare-static-assets.ts"
+    },
+    "worker:preview": {
+      "command": "vite build --config vite.worker.config.ts && vite preview --config vite.worker.config.ts --port 4400 --strictPort"
     }
   }
 }

@@ -42,13 +42,13 @@ Component documentation uses this section order:
 
 Astro templates do not need a single root element. Do not add wrapper elements only to satisfy JSX habits. Use sibling top-level markup, `Fragment`, or `<>...</>` when grouping is needed without outputting another element.
 
-Keep wrappers that provide layout, styling, semantics, ids, ARIA attributes, script hooks, or CSS selectors. Before removing a wrapper, grep for its id, class, and data attributes across `.astro`, `.css`, and `.ts` files.
+Keep wrappers that provide layout, styling, semantics, ids, ARIA attributes, script hooks, or CSS selectors. Before removing a wrapper, `grep` for its id, class, and data attributes across `.astro`, `.css`, and `.ts` files.
 
 ## Stable ids
 
-Use stable, human-readable ids for singleton server-rendered components. Do not use `createIdentifier()`, `generateUniqueHtmlId()`, `Math.random()`, or another per-render random value unless a component can legitimately render more than once on the same page and the ids must not collide.
+Use stable, human-readable ids for singleton server-rendered components. Do not use `createIdentifier()`, `generateUniqueHtmlId()`, `Math.random()`, or another per-render random value unless a component can legitimately render more than once in one page and the ids must not collide.
 
-Stable ids keep unchanged builds byte-stable, which avoids unnecessary Pagefind churn, Wrangler uploads, and cache invalidation.
+Stable ids keep unchanged builds byte-stable, which avoids unnecessary Pagefind churn, Cloudflare asset uploads, and cache invalidation.
 
 ## Icons
 
@@ -66,4 +66,4 @@ For keyboard shortcuts, use `tinykeys` and store the unsubscribe function. In As
 
 ## Source formatting
 
-Run `npm run biome:check` to check the configured source scope and `npm run biome:lint` to apply safe fixes. Biome's Markdown formatter is disabled because version 2.6 rewrites nested YAML frontmatter as Markdown, which can make Astro pages invalid. Markdown remains checked by markdownlint, Vale, and typos through lint-staged. The validation gate remains `npm test`, `npx astro check`, and lint-staged; Biome's full check is a separate command.
+Run `npm run biome:check` to check the configured source scope and `npm run biome:lint` to apply safe fixes. Biome's Markdown formatter is disabled because version 2.6 rewrites nested YAML frontmatter as Markdown, which can make Astro pages invalid. Markdown remains checked by `markdownlint`, Vale, and typos through lint-staged. The validation gate remains `npm test`, `npx astro check`, and lint-staged; Biome's full check is a separate command.

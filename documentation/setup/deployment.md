@@ -2,28 +2,41 @@
 title: Deployment
 tags: []
 created: 2026-07-27T00:00:00+07:00
-updated: 2026-09-13T00:00:00+07:00
+updated: 2026-12-11T00:00:00+07:00
 ---
 
-KOLLITSCH.dev deploys from a local workstation to Cloudflare Workers Static Assets with Wrangler. GitHub Actions validate the project, but they do not deploy it.
+KOLLITSCH.dev deploys from a local workstation to Cloudflare Workers Static Assets with the Cloudflare CLI (`cf`). GitHub Actions validate the project, but they do not deploy it. Wrangler is not used.
 
 ## When to reuse this pattern
 
 This site is the reference implementation for hosting an ordinary Astro static site directly on Cloudflare Workers Static Assets, without a separate origin server. Good candidates share its shape: static-site output, a small and slow-growing page count, and no requirement for a persistent filesystem or long-running server process. `hosting:check` (see [Preflight](#preflight)) keeps the asset-count headroom visible so this stays a deliberate decision rather than an assumption.
 
-This differs from the pattern used for larger, long-running archive sites such as `samui-samui.de`, which keep a DreamHost static origin behind Cloudflare's cache (with a Cloudflare Worker handling only `/api/*`) because their output is too large or too actively rewritten to redeploy the whole tree through Wrangler on every change. Reach for that pattern instead of this one when the generated output approaches the Workers Static Assets file-count ceiling, or when the site needs a conventional filesystem/origin.
+This differs from the pattern used for larger, long-running archive sites such as `samui-samui.de`, which keep a DreamHost static origin behind Cloudflare's cache (with a Cloudflare Worker handling only `/api/*`) because their output is too large or too actively rewritten to redeploy the whole tree on every change. Reach for that pattern instead of this one when the generated output approaches the Workers Static Assets file-count ceiling, or when the site needs a conventional filesystem/origin.
 
-Extending this pattern with an API works the same way it already does here: `kollitsch-dev` sets `assets.run_worker_first` to `true` in [`wrangler.jsonc`](../../wrangler.jsonc) because the Worker needs to inspect the hostname of every request to redirect `www` to the apex domain, and the same Worker also handles `/api/send-email`. A site with no host-based redirect should instead scope `run_worker_first` to an array of path patterns (for example `["/api/*"]`), so ordinary static requests skip the Worker entirely and are served directly from `assets.directory`.
+Extending this pattern with an API works the same way it already does here: `kollitsch-dev` sets `assets.runWorkerFirst` to `true` in [`cloudflare.config.ts`](../../cloudflare.config.ts) because the Worker needs to inspect the hostname of every request to redirect `www` to the apex domain, and the same Worker also handles `/api/send-email`. A site with no host-based redirect should instead scope `runWorkerFirst` to an array of path patterns (for example `["/api/*"]`), so ordinary static requests skip the Worker entirely and are served directly from the static assets.
+
+## How the deploy is built
+
+Three tools share the work:
+
+1. Astro builds the static site into `dist/` (`npm run build`).
+2. Vite with `@cloudflare/vite-plugin` 2 ([`vite.worker.config.ts`](../../vite.worker.config.ts)) bundles `src/worker.ts`, copies `dist/` into the Worker's static assets, and writes the Cloudflare Build Output to `.cloudflare/output/v1/` (`npm run deploy:bundle`). Vite uses `dist/` as its `publicDir`, so every file is copied unchanged, including `_headers` and `_redirects`.
+3. `cf deploy --prebuilt` or `cf workers versions create --prebuilt` uploads that Build Output.
+
+The deploy scripts call `vite build` themselves and pass `--prebuilt` to `cf`. Without `--prebuilt`, `cf` detects Astro and runs only `astro build`, which does not bundle `src/worker.ts`, so no Worker Build Output exists. `.cloudflare/` is generated and gitignored.
+
+The deploy commands set `CF_SEND_TELEMETRY=0` to turn off `cf` usage telemetry.
 
 ## Hosting target
 
-The production Worker is configured in [`wrangler.jsonc`](../../wrangler.jsonc):
+The production Worker is configured in [`cloudflare.config.ts`](../../cloudflare.config.ts):
 
-- `assets.directory` points at `./dist/`, the Astro static output directory.
-- `assets.html_handling` is `auto-trailing-slash`, matching Astro's directory-style output.
-- `assets.not_found_handling` is `404-page`, so Cloudflare serves the generated `404.html` for missing assets.
-- `assets.run_worker_first` is enabled, so the Worker can redirect `www.kollitsch.dev` requests before handing ordinary static page and asset requests to the `ASSETS` binding.
-- `observability` (Workers Logs and traces) is disabled. The Worker runs for every request, so logging filled the daily observability quota. The contact form does not need it to send email. Use `npx wrangler tail` for live debugging; `console.error` output from `src/worker.ts` still shows there.
+- `entrypoint` is `src/worker.ts`.
+- The static assets are the Astro output in `dist/`, copied by `vite.worker.config.ts`. `cloudflare.config.ts` has no assets directory setting.
+- `assets.htmlHandling` is `auto-trailing-slash`, matching Astro's directory-style output.
+- `assets.notFoundHandling` is `404-page`, so Cloudflare serves the generated `404.html` for missing assets.
+- `assets.runWorkerFirst` is enabled, so the Worker can redirect `www.kollitsch.dev` requests before handing ordinary static page and asset requests to the `ASSETS` binding.
+- `observability` (Workers Logs and traces) is disabled. The Worker runs for every request, so logging filled the daily observability quota. The contact form does not need it to send email. For live debugging, open the Cloudflare dashboard under Workers & Pages → `kollitsch-dev` → Logs → Live; `console.error` output from `src/worker.ts` shows there. `cf observability tail` reads Workers Logs, so it shows nothing while observability is off.
 
 Cloudflare DNS is already the zone authority. The canonical hostname remains the apex domain, `kollitsch.dev`, but the default local deploy does not update custom-domain routes or DNS records. Attach the Worker to the apex hostname separately in Cloudflare once the upload path is known-good.
 
@@ -31,22 +44,35 @@ The `www` hostname is attached to the same Worker as the apex hostname. The Work
 
 ## Required local setup
 
-Install dependencies and authenticate Wrangler on the deploying machine:
+Install dependencies and sign in to Cloudflare on the deploying machine. `cf` keeps its own credentials and does not reuse a Wrangler login:
 
 ```bash
 npm install
-npx wrangler login
+npx cf auth login
 ```
 
-Set the Worker secrets before the first production deploy and whenever a value changes:
+Set the Worker secrets before the first production deploy and whenever a value changes. `cf` asks for the secret type (choose secret text) and then for the value:
 
 ```bash
-WRANGLER_LOG_PATH=.cache/wrangler npx wrangler secret put RESEND_API_KEY
-WRANGLER_LOG_PATH=.cache/wrangler npx wrangler secret put RESEND_FROM
-WRANGLER_LOG_PATH=.cache/wrangler npx wrangler secret put RESEND_TO
+npx cf workers secrets update RESEND_API_KEY --worker kollitsch-dev
+npx cf workers secrets update RESEND_FROM --worker kollitsch-dev
+npx cf workers secrets update RESEND_TO --worker kollitsch-dev
+npx cf workers secrets update GITHUB_USERNAME --worker kollitsch-dev
+npx cf workers secrets update GITHUB_TOKEN --worker kollitsch-dev
 ```
 
-`WRANGLER_LOG_PATH=.cache/wrangler` keeps Wrangler logs inside the repository cache path instead of the user-level config directory, which is useful in sandboxed or restricted shells.
+`cloudflare.config.ts` declares these names with `bindings.secret()`; the values live only in Cloudflare.
+
+## Local Worker testing
+
+`npm run dev` runs Astro only; it does not run `src/worker.ts`. To test the Worker endpoints locally, build the site and run the bundled Worker in the local Workers runtime:
+
+```bash
+npm run build
+npm run worker:preview
+```
+
+`worker:preview` bundles the Worker and serves it with `vite preview` on `http://localhost:4400`. The Cloudflare Vite plugin reads local values for the Worker's secrets from the `.env` files and from a gitignored `.dev.vars` file. Stop the server when you are done.
 
 ## Preflight
 
@@ -57,7 +83,7 @@ npm run build
 npm run hosting:check
 ```
 
-The preflight reports regular files, directories, Wrangler-style upload entries, total `dist/` size, largest asset, static asset size failures, `_headers` rule and line-length failures, and `_redirects` count and line-length failures.
+The preflight reports regular files, directories, Cloudflare upload entries (files plus directories), total `dist/` size, largest asset, static asset size failures, `_headers` rule and line-length failures, and `_redirects` count and line-length failures.
 
 The checked Cloudflare limits are the Workers Static Assets limits documented on 2026-09-13: 20,000 files per Worker version on the Free plan, 100,000 files on paid plans, 25 MiB per static asset, 100 `_headers` rules, 2,000 characters per `_headers` line, 2,000 static redirects, 100 dynamic redirects, and 1,000 characters per `_redirects` line.
 
@@ -69,7 +95,7 @@ Use the preview command for test deploys:
 npm run deploy:preview
 ```
 
-This runs the normal cache-preserving build, runs the hosting preflight, and uploads a Worker version with the `preview` alias. It does not update the production custom domain.
+This runs the normal cache-preserving build, runs the hosting preflight, bundles the Worker, and uploads a Worker version with the `preview` alias (`cf workers versions create --prebuilt --preview-alias preview`). It does not update the production custom domain.
 
 Prototype routes use a stricter preview-only path:
 
@@ -92,11 +118,12 @@ npm run deploy
 1. `npm run check`
 2. `npm run build`
 3. `npm run hosting:check`
-4. `wrangler deploy`
+4. `npm run deploy:bundle` (`vite build --config vite.worker.config.ts`)
+5. `cf deploy --prebuilt`
 
-The final Wrangler command only runs after the local checks, production build, and Cloudflare hosting preflight have completed successfully.
+The final `cf` command only runs after the local checks, production build, Cloudflare hosting preflight, and Worker bundle have completed successfully.
 
-Run a dry run before the first cutover, after Wrangler upgrades, and before risky hosting changes:
+Run a dry run before risky hosting changes and after `cf` or `@cloudflare/vite-plugin` upgrades. It builds and bundles everything, lists the bindings, and uploads nothing:
 
 ```bash
 npm run deploy:dry-run
@@ -106,19 +133,13 @@ The top-level deploy scripts wrap their Wireit-owned pipeline commands with `src
 
 ## Production domain cutover
 
-`npm run deploy` intentionally leaves the production domain configuration alone. This keeps repeat local deploys focused on the Worker and Static Assets upload, and avoids re-running Cloudflare's custom-domain DNS reconciliation on every deploy.
+`npm run deploy` intentionally leaves the production domain configuration alone. `cloudflare.config.ts` does not set `worker.domains` or routes, so repeat local deploys stay focused on the Worker and Static Assets upload and do not re-run Cloudflare's custom-domain DNS reconciliation.
 
-After the first successful upload, attach `kollitsch.dev` and `www.kollitsch.dev` to the `kollitsch-dev` Worker in the Cloudflare dashboard under Workers & Pages → `kollitsch-dev` → Settings → Domains & Routes, or run a one-time Wrangler deploy with custom-domain flags:
-
-```bash
-WRANGLER_LOG_PATH=.cache/wrangler npx wrangler deploy --domain kollitsch.dev --domain www.kollitsch.dev
-```
-
-If Wrangler logs show `Uploaded kollitsch-dev` and then stop or fail while calling a `domains/records` endpoint, the Worker upload has completed and only the domain route update needs attention in Cloudflare.
+Attach `kollitsch.dev` and `www.kollitsch.dev` to the `kollitsch-dev` Worker in the Cloudflare dashboard under Workers & Pages → `kollitsch-dev` → Settings → Domains & Routes.
 
 ## Rollback
 
-Use Cloudflare's Worker version rollback in the dashboard or with Wrangler if a production deploy needs to be reverted.
+Use Cloudflare's Worker version rollback in the dashboard if a production deploy needs to be reverted. From the command line, list the versions with `npx cf workers versions list` and deploy an earlier version with `npx cf workers deployments create`.
 
 ## Post-deploy checks
 

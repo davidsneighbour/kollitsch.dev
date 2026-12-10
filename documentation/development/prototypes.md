@@ -84,7 +84,7 @@ Never deploy prototypes with a production command.
 Forbidden for prototype review:
 
 - `npm run deploy`
-- `wrangler deploy`
+- `cf deploy`
 - `npm run build:clean`
 - `npm run clean:build-caches`
 

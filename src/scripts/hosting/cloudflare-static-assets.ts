@@ -230,7 +230,7 @@ async function main(): Promise<void> {
   console.log('Cloudflare Workers Static Assets preflight');
   console.log(`Regular files: ${assets.length}`);
   console.log(`Directories: ${directoryCount}`);
-  console.log(`Wrangler upload entries: ${uploadEntryCount}`);
+  console.log(`Cloudflare upload entries: ${uploadEntryCount}`);
   console.log(`Total size: ${formatBytes(totalSize)}`);
 
   if (largest) {

@@ -20,7 +20,7 @@ Value comes from first-hand, tested solutions in Patrick's own voice, published 
 
 ## Operating Context
 
-Built with Astro 6 (static output), Tailwind CSS 4, and TypeScript; deployed locally to Cloudflare Workers Static Assets with Wrangler. Content lives as Markdown/MDX under `src/content/blog`, organised by year. `DESIGN.md` in the repository root is the binding design-token source of truth for this project (see `AGENTS.md`).
+Built with Astro 7 (static output), Tailwind CSS 4, and TypeScript; deployed locally to Cloudflare Workers Static Assets with the Cloudflare CLI (`cf`). Content lives as Markdown/MDX under `src/content/blog`, organised by year. `DESIGN.md` in the repository root is the binding design-token source of truth for this project (see `AGENTS.md`).
 
 ## Capabilities and Constraints
 
@@ -35,7 +35,7 @@ Name: "KOLLITSCH.dev*" (per existing `DESIGN.md`). No further brand assets, logo
 
 ## Evidence on Hand
 
-Existing blog archive under `src/content/blog/` (multiple years of first-hand technical posts) is the primary evidence of the product's actual content and voice. No testimonials, case studies, or press exist and none should be fabricated. Approved About-page copy in `src/pages/about.md` is a reference for Patrick's voice.
+Existing blog archive under `src/content/blog/` (multiple years of first-hand technical posts) is the primary evidence of the product's actual content and voice. No testimonials, case studies, or media coverage exist and none should be fabricated. Approved About-page copy in `src/pages/about.md` is a reference for Patrick's voice.
 
 ## Product Principles
 

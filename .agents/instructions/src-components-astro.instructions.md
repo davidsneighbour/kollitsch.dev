@@ -48,9 +48,9 @@ for explicit confirmation first.
 
 ## DOM ids on server-rendered components
 
-Do not use `createIdentifier()`, `generateUniqueHtmlId()`, `Math.random()`, or any other per-render random value to generate an element's `id` unless the component can legitimately render more than once on the same page and the id must not collide.
+Do not use `createIdentifier()`, `generateUniqueHtmlId()`, `Math.random()`, or any other per-render random value to generate an element's `id` unless the component can legitimately render more than once in one page and the id must not collide.
 
-For a component that only ever appears once per page (check with a repo-wide grep for its import before assuming this), use a fixed, human-readable id string instead, for example `'nav-search'` or `'footer-current-year'`. A random id makes every build of the page byte-different even when nothing visible changed, which defeats content-hash-based deploy diffing (Wrangler, Pagefind, CDN caches). Background: [GitHub issue #1978](https://github.com/davidsneighbour/kollitsch.dev/issues/1978).
+For a component that only ever appears once per page (check with a repo-wide `grep` for its import before assuming this), use a fixed, human-readable id string instead, for example `'nav-search'` or `'footer-current-year'`. A random id makes every build of the page byte-different even when nothing visible changed, which defeats content-hash-based deploy diffing (Cloudflare asset uploads, Pagefind, CDN caches). Background: [GitHub issue #1978](https://github.com/davidsneighbour/kollitsch.dev/issues/1978).
 
 ## Script processing
 

@@ -388,3 +388,6 @@ shadcn's
 TODOs
 [Mm]inifiers?
 Resvg
+Linkset
+oEmbed
+URIs

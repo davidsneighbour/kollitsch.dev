@@ -12,7 +12,7 @@ This file is the single onboarding document for every AI assistant working in th
 
 ## Project overview
 
-Personal website at [KOLLITSCH.dev*](https://kollitsch.dev): a digital garden, blog, and web development reference. Astro 6 (static output), Tailwind CSS 4, TypeScript, and React for a few UI components. Deployed locally to Cloudflare Workers Static Assets with Wrangler.
+Personal website at [KOLLITSCH.dev*](https://kollitsch.dev): a digital garden, blog, and web development reference. Astro 7 (static output), Tailwind CSS 4, TypeScript, and React for a few UI components. Deployed locally to Cloudflare Workers Static Assets with the Cloudflare CLI (`cf`).
 
 RFC 2119 keywords (such as MUST, SHOULD, and MAY) in this repository's documentation carry their standard meanings.
 

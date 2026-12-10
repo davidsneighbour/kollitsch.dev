@@ -127,3 +127,6 @@ plans/
 # Local Cloudflare Worker secrets
 .dev.vars
 .dev.vars.*
+
+# Cloudflare CLI (cf) Build Output and generated Worker types
+.cloudflare/

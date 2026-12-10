@@ -143,7 +143,9 @@
     "hooks:update": "simple-git-hooks",
     "postinstall": "wireit",
     "postinstall:favicons": "node ./src/assets/favicon/regenerate.ts",
-    "update": "wireit"
+    "update": "wireit",
+    "deploy:bundle": "wireit",
+    "worker:preview": "wireit"
   },
   "wireit": {
     "clean:full": {
@@ -336,7 +338,7 @@
       ]
     },
     "deploy:dry-run:pipeline": {
-      "command": "WRANGLER_LOG_PATH=.cache/wrangler wrangler deploy --dry-run",
+      "command": "npm run deploy:bundle && CF_SEND_TELEMETRY=0 cf deploy --prebuilt --dry-run",
       "dependencies": [
         "deploy:preflight"
       ]
@@ -348,7 +350,7 @@
       ]
     },
     "deploy:preview:pipeline": {
-      "command": "WRANGLER_LOG_PATH=.cache/wrangler wrangler versions upload --preview-alias preview",
+      "command": "npm run deploy:bundle && CF_SEND_TELEMETRY=0 cf workers versions create --prebuilt --preview-alias preview",
       "dependencies": [
         "deploy:preview:preflight"
       ]
@@ -363,7 +365,7 @@
       ]
     },
     "deploy:preview:prototypes:pipeline": {
-      "command": "WRANGLER_LOG_PATH=.cache/wrangler wrangler versions upload --preview-alias prototypes",
+      "command": "npm run deploy:bundle && CF_SEND_TELEMETRY=0 cf workers versions create --prebuilt --preview-alias prototypes",
       "dependencies": [
         "deploy:preview:prototypes:preflight"
       ]
@@ -378,7 +380,7 @@
       ]
     },
     "deploy:pipeline": {
-      "command": "WRANGLER_LOG_PATH=.cache/wrangler wrangler deploy",
+      "command": "npm run deploy:bundle && CF_SEND_TELEMETRY=0 cf deploy --prebuilt",
       "dependencies": [
         "deploy:preflight"
       ]
@@ -432,6 +434,12 @@
     },
     "update:pre:submodules": {
       "command": "git submodule update --recursive --remote"
+    },
+    "deploy:bundle": {
+      "command": "vite build --config vite.worker.config.ts"
+    },
+    "worker:preview": {
+      "command": "vite build --config vite.worker.config.ts && vite preview --config vite.worker.config.ts --port 4400 --strictPort"
     }
   },
   "overrides": {
@@ -546,7 +554,9 @@
     "tw-animate-css": "1.4.0",
     "@astrojs/markdown-satteri": "0.4.10",
     "@types/node": "26.6.11",
-    "wrangler": "4.171.0",
+    "cf": "1.1.0",
+    "@cloudflare/vite-plugin": "2.0.3",
+    "vite": "8.4.1",
     "brace-expansion": "5.1.2",
     "@google/design.md": "0.4.0",
     "typedoc": "0.28.20",
@@ -649,7 +659,7 @@
     "secp256k1@5.0.2": true,
     "sharp@0.34.5": true,
     "simple-git-hooks@2.13.1": true,
-    "workerd@1.20261123.1": true
+    "workerd@1.20261208.1": true
   },
   "simple-git-hooks": {
     "pre-commit": "npx lint-staged"

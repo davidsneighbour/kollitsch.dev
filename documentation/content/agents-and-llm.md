@@ -131,13 +131,13 @@ URL is public, stable, and useful for automated clients.
 KOLLITSCH.dev publishes DNS for AI Discovery through Cloudflare DNS records
 under the `_agents.kollitsch.dev` namespace.
 
-The organisation index entrypoint is the DNS-AID discovery record:
+The organisation index entry point is the DNS-AID discovery record:
 
 ```dns
 _index._agents.kollitsch.dev. 3600 IN SVCB 1 kollitsch.dev. alpn="h2" port=443 mandatory=alpn,port
 ```
 
-This is an organisation-level index pointer, not an A2A or MCP agent endpoint.
+The record is an organisation-level index pointer, not an A2A or MCP agent endpoint.
 The target name is `kollitsch.dev.` because the public site already serves the
 machine-readable discovery resources listed on this page. The target name
 intentionally contains no underscores so it remains valid for normal public TLS
@@ -145,7 +145,7 @@ endpoint validation.
 
 Cloudflare DNS is the external source that must hold the live DNS record. The
 repository does not contain DNS-as-code for this zone, so Astro builds and local
-Wrangler deploys cannot publish this record by themselves.
+`cf` deploys cannot publish this record by themselves.
 
 | Field | Value |
 | --- | --- |

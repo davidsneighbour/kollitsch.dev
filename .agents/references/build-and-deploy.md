@@ -29,26 +29,31 @@ Set in `.env` (gitignored):
 | `FRESHRSS_BASE_URL`, `FRESHRSS_USERNAME`, `FRESHRSS_API_PASSWORD` | RSS follower feed generation in `build-hooks.ts` |
 | `GH_TOKEN` / `GITHUB_TOKEN` | GitHub release and repository scripts |
 
-Worker secrets (`RESEND_API_KEY`, `RESEND_FROM`, `RESEND_TO`) are declared in `wrangler.jsonc` and set in Cloudflare.
+Worker secrets (`RESEND_API_KEY`, `RESEND_FROM`, `RESEND_TO`, `GITHUB_USERNAME`, `GITHUB_TOKEN`) are declared with `bindings.secret()` in `cloudflare.config.ts` and set in Cloudflare with `npx cf workers secrets update <NAME> --worker kollitsch-dev`.
 
 ## Cloudflare hosting
 
-- `wrangler.jsonc` configures the `kollitsch-dev` Worker (`src/worker.ts`) with Static Assets from `dist/`.
-- `assets.html_handling = "auto-trailing-slash"` keeps Astro's directory-style URLs.
-- `assets.run_worker_first` is `true`: the Worker sees every request, redirects `www.kollitsch.dev` to `kollitsch.dev` (301), handles `/api/send-email`, and passes everything else to the `ASSETS` binding.
+- The Cloudflare CLI (`cf`) replaces Wrangler. Wrangler is not installed; do not add it back or use `npx wrangler`. Find `cf` commands with `npx cf cli search "<task>"`.
+- `cloudflare.config.ts` configures the `kollitsch-dev` Worker (`src/worker.ts`). It has no assets directory setting: `vite.worker.config.ts` (`@cloudflare/vite-plugin` 2, `publicDir: 'dist'`) bundles the Worker and copies `dist/` into the static assets in `.cloudflare/output/v1/` (gitignored).
+- Deploy commands run `vite build --config vite.worker.config.ts`, then `cf deploy --prebuilt` or `cf workers versions create --prebuilt`. Plain `cf build` and `cf deploy` detect Astro, run only `astro build`, and fail with no Worker Build Output.
+- `assets.htmlHandling = "auto-trailing-slash"` keeps Astro's directory-style URLs.
+- `assets.runWorkerFirst` is `true`: the Worker sees every request, redirects `www.kollitsch.dev` to `kollitsch.dev` (301), handles `/api/send-email`, and passes everything else to the `ASSETS` binding.
 - Cache headers come from `src/data/headers.ts` (rendered to `dist/_headers`). Only content-hashed `/assets/*` files are `immutable`; files that keep their URL use `public, max-age=300, must-revalidate`, and HTML keeps Cloudflare's default. Cloudflare joins header values from all matching rules, so a narrower rule must detach (`! Cache-Control`) before setting a new value. A deploy needs no cache purge: the new Worker version serves its own assets at once, and a purge cannot clear browser caches. See `documentation/content/headers.md`.
-- `observability` is disabled (logs, invocation logs, and traces) to stay below the daily Workers Logs limit. Do not enable it again without asking.
+- `observability` is disabled (logs, invocation logs, and traces) to stay below the daily Workers Logs limit. Do not enable it again without asking. Use the dashboard live logs for debugging; `cf observability tail` needs Workers Logs.
 - Cloudflare DNS hosts the zone. Keep `kollitsch.dev` and `www.kollitsch.dev` attached to the Worker through Cloudflare Domains & Routes, so routine deploys do not reconcile DNS.
 - Cloudflare provides agent-readable documentation at [https://developers.cloudflare.com/docs-for-agents/](https://developers.cloudflare.com/docs-for-agents/). Use the installed Cloudflare skills for hosting tasks.
 
 ## Deployment
 
-Deployment is local-first with Wrangler, not GitHub Actions. From a workstation authenticated with Cloudflare:
+Deployment is local-first with `cf`, not GitHub Actions. From a workstation signed in with `npx cf auth login`:
 
 - `npm run deploy:preview`: upload a non-production Worker version preview.
 - `npm run deploy:dry-run`: build, preflight, and dry-run the deploy.
 - `npm run deploy`: build, preflight, and deploy.
 - `npm run hosting:check`: verify `dist/` against Cloudflare Static Assets limits.
+- `npm run worker:preview`: after `npm run build`, run the bundled Worker locally on port `4400`.
+
+See `documentation/setup/deployment.md` for the full procedure.
 
 ## GitHub Actions workflows
 

@@ -43,7 +43,7 @@ The outer `<header class="site-title-hero">` uses a scroll-driven `view()` timel
 
 ### Wordmark hand-over
 
-When `Header.astro` sets `data-brand-morph` and the `--brand-morph-start` and `--brand-morph-end` range on the header, the logo runs the `site-title-logo-handoff` keyframes on `animation-timeline: scroll(root)` over that range: it fades out over the first 0.5%, while the navigation brand takes its place and travels to the navigation (see [Header](../header.md)). The fade uses opacity, not visibility, so the link stays in the accessibility tree. It applies only under `prefers-reduced-motion: no-preference` and `@supports (animation-timeline: scroll())`.
+When `Header.astro` sets `data-brand-morph` and the `--brand-morph-start` and `--brand-morph-end` range on the header, the logo runs the `site-title-logo-handoff` keyframes on `animation-timeline: scroll(root)` over that range: it fades out over the first 0.1%, while the navigation brand takes its place and travels to the navigation (see [Header](../header.md)). The fade uses opacity, not visibility, so the link stays in the accessibility tree. It applies only under `prefers-reduced-motion: no-preference` and `@supports (animation-timeline: scroll())`. The rule and its keyframes live in the global styles of `Header.astro`, next to the navigation half of the hand-over, so both halves always ship in the same stylesheet; a stale or missing copy of one half would show two logos at once.
 
 ### Hover reveal (`@media (hover: hover) and (pointer: fine)`)
 

@@ -164,6 +164,10 @@ describe('wordmark hand-over', () => {
     expect(supports).toBeGreaterThan(gate);
     expect(morph).toBeGreaterThan(supports);
     expect(source).toContain('animation-timeline: scroll(root)');
+    // Both halves of the hand-over ship in one stylesheet, so the large
+    // wordmark can never stay visible next to the moving one.
+    expect(source).toContain('animation: site-title-logo-handoff');
+    expect(source).toContain('@keyframes site-title-logo-handoff');
     expect(source).toContain(
       'animation-range: var(--brand-morph-start) var(--brand-morph-end)',
     );

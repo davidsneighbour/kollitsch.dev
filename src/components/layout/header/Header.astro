@@ -617,8 +617,8 @@ if (!activeItem && import.meta.env.DEV) {
    * position (no easing, no lag), so it follows the scroll directly. The
    * script above measures the start transform and the scroll range
    * (--brand-morph-*) and sets [data-brand-morph] when they are valid.
-   * The large wordmark hands over in the first 0.5% of the range (see
-   * SiteTitle.astro). Without support for scroll timelines, and under
+   * The large wordmark hands over in the first 0.1% of the range (a fraction
+   * of a pixel). Without support for scroll timelines, and under
    * reduced motion, the wordmark fades in as before.
    */
   @media (prefers-reduced-motion: no-preference) {
@@ -627,6 +627,17 @@ if (!activeItem && import.meta.env.DEV) {
         opacity: 100%;
         transform: none;
         transition: none;
+      }
+
+      /* The large wordmark (SiteTitle.astro) fades out over the first
+         0.1% of the same range while this one fades in at its place.
+         Both halves live in this one stylesheet, so they always ship
+         together; opacity, not visibility, keeps the large title link in
+         the accessibility tree. */
+      .site-title-hero[data-brand-morph] .site-title-logo {
+        animation: site-title-logo-handoff linear both;
+        animation-timeline: scroll(root);
+        animation-range: var(--brand-morph-start) var(--brand-morph-end);
       }
 
       /* The link keeps its own hit area in the navigation; the moving
@@ -654,6 +665,17 @@ if (!activeItem && import.meta.env.DEV) {
     }
   }
 
+  @keyframes site-title-logo-handoff {
+    0% {
+      opacity: 100%;
+    }
+
+    0.1%,
+    100% {
+      opacity: 0%;
+    }
+  }
+
   @keyframes navbar-brand-morph {
     0% {
       opacity: 0%;
@@ -661,7 +683,7 @@ if (!activeItem && import.meta.env.DEV) {
         scale(var(--brand-morph-scale));
     }
 
-    0.5% {
+    0.1% {
       opacity: 100%;
     }
 

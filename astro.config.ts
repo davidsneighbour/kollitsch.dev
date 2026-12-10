@@ -15,6 +15,8 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 import devtoolsJson from 'vite-plugin-devtools-json';
 import redirects from './src/data/redirects.json' with { type: 'json' };
 import { buildHooks } from "./src/scripts/build/build-hooks.ts";
+import { cssTargetsFromBrowserslist } from "./src/scripts/build/css-target.ts";
+import browserslist from "browserslist";
 import {
   collectBlogAliasRedirectsFromFiles,
   mergeRedirects,
@@ -153,6 +155,17 @@ export default defineConfig({
   site: 'https://kollitsch.dev/',
   trailingSlash: 'always',
   vite: {
+    build: {
+      // Astro builds with `target: "esnext"`, which leaves Vite's CSS
+      // minifier (Lightning CSS) without browser targets. It then merges
+      // `animation-timeline` into the `animation` shorthand, which browsers
+      // reject, and every scroll-driven animation disappears from the
+      // production CSS. Give it the production browserslist from
+      // package.json instead (see src/scripts/build/css-target.ts).
+      cssTarget: cssTargetsFromBrowserslist(
+        browserslist(undefined, { env: 'production', path: __dirname }),
+      ),
+    },
     plugins: [
       ...(hasMkcertCert ? [] : [basicSsl()]),
       devtoolsJson(),

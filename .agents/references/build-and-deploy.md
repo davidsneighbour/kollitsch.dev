@@ -13,6 +13,8 @@ Read this when working on the build pipeline, generated assets, environment vari
 
 The pre-build step needs API tokens, which is why `AGENTS.md` forbids `npm run build` in sandboxed environments.
 
+CSS minification: Vite minifies production CSS with Lightning CSS, using `build.cssTarget` as browser targets. Astro sets `build.target` to `esnext`, which leaves Lightning CSS without targets; it then folds `animation-timeline` into the `animation` shorthand, which browsers reject, so scroll-driven animations vanish from production only. `astro.config.ts` therefore sets `vite.build.cssTarget` from the `production` browserslist in `package.json` (`src/scripts/build/css-target.ts`). Keep that setting. The dev server does not minify, so check scroll-driven or other new CSS syntax in a production build: `npx astro build --outDir scratch/<name>` (inside the repository, because Astro renames files across the output folder), then delete the folder. See `documentation/development/css-minification.md`.
+
 ## Social (OG) images
 
 OG images are pre-generated, not rendered at request time. `npm run build:ogimages` (`src/scripts/build/build-og-images.ts`; `--force`, `--check`, `--file=`) renders through `satori-html`, Satori, Resvg, and Sharp (`src/utils/social-image/*`) into Git-tracked files under `public/images/social/blog/<year>/<slug>.jpg`, plus `public/images/social/default.jpg`. `OpenGraphImage.astro` only resolves the static path and falls back to the default image. lint-staged regenerates images for staged blog posts. See `documentation/development/build-cache.md`.

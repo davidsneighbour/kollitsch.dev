@@ -54,10 +54,38 @@ test.describe('Header chrome reduced motion (desktop)', () => {
 test.describe('Header chrome with motion allowed (desktop)', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  test('sticky brand mark keeps its slide-in transform and duration', async ({
+  test('sticky brand mark runs the scroll-linked wordmark hand-over', async ({
     page,
   }) => {
     await page.goto('/');
+
+    // Chromium supports scroll timelines, so the hand-over replaces the
+    // slide-in: the link stays untransformed and the logo runs the morph.
+    await expect(page.locator('#site-header')).toHaveAttribute(
+      'data-brand-morph',
+      '',
+    );
+    const link = await getMotionStyles(page.locator('#navbar-brand'));
+    expect(link.transform).toBe('none');
+
+    const logo = await getMotionStyles(
+      page.locator('#navbar-brand .navbar-brand-logo'),
+    );
+    expect(logo.animationName).toBe('navbar-brand-morph');
+  });
+
+  test('sticky brand mark keeps its slide-in without the hand-over', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    // The script removes data-brand-morph when a wordmark has no width;
+    // the fade-in with the slide transform then applies.
+    const header = page.locator('#site-header');
+    await expect(header).toHaveAttribute('data-brand-morph', '');
+    await header.evaluate((element) => {
+      element.removeAttribute('data-brand-morph');
+    });
 
     const styles = await getMotionStyles(page.locator('#navbar-brand'));
     expect(styles.transform).not.toBe('none');

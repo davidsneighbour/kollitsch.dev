@@ -1,6 +1,12 @@
 import { expect, test } from './axe-test.ts';
 
 test.describe('homepage', () => {
+  // Scan the settled page. With motion allowed, entrance fades (for example
+  // the footer mark) can be caught part-way, and axe then reports the
+  // half-transparent text as a contrast failure. Reduced motion shows every
+  // element in its final colours.
+  test.use({ reducedMotion: 'reduce' });
+
   test('navigation menu should not have automatically detectable accessibility violations', async ({
     page,
     makeAxeBuilder,
@@ -17,7 +23,6 @@ test.describe('homepage', () => {
     const accessibilityScanResults = await makeAxeBuilder()
       //   .include('#navigation-menu-flyout')
       .analyze();
-    test.fail();
     expect(accessibilityScanResults.violations).toEqual([]);
   });
 
@@ -33,7 +38,6 @@ test.describe('homepage', () => {
       body: JSON.stringify(accessibilityScanResults, null, 2),
       contentType: 'application/json',
     });
-    test.fail();
 
     expect(accessibilityScanResults.violations).toEqual([]);
   });

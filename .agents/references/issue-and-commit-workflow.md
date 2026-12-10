@@ -1,6 +1,6 @@
 # Issue and commit workflow
 
-Read this before creating or updating a GitHub issue, and before committing. The short universal rules (commit to `main`, push after validation, every commit references an issue) are in `AGENTS.md`; this file holds the full procedure.
+Read this before creating or updating a GitHub issue, and before committing. The short universal rules (use one `content/*` branch per content draft, otherwise commit to `main`, push after validation, and reference an issue in every commit) are in `AGENTS.md`; this file holds the full procedure. Content drafts stay on their own branches and are not merged or published unless requested.
 
 ## When an issue is required
 
@@ -69,7 +69,7 @@ Do not invent new labels unless explicitly asked.
 
 ## Content-wide refactors use per-year sub-issues
 
-When a task changes all (or nearly all) files under `src/content/blog/` (for example a site-wide Vale cleanup, a frontmatter schema migration, or a bulk rewrite), split the work into one sub-issue per yearly folder (`src/content/blog/2021/`, `.../2022/`, and so on) with `gh issue create --parent <parent-issue-number>`. Apply this whenever the task spans all years of blog content, not a single post or a handful of posts.
+When a task changes all (or nearly all) files under `src/content/blog/` (for example a site-wide Vale cleanup, a frontmatter schema migration, or a bulk rewrite), split the work into one sub-issue per yearly folder (`src/content/blog/2021/`, `.../2022/`, and later years) with `gh issue create --parent <parent-issue-number>`. Apply this whenever the task spans all years of blog content, not a single post or a handful of posts.
 
 ## Issue body formatting
 
@@ -167,4 +167,4 @@ When reporting completed work, include:
 - follow-up issues created,
 - unrelated validation problems noticed.
 
-Give issues, pull requests, and commits as full URLs in chat (`https://github.com/<owner>/<repo>/issues/123`, `.../commit/<full-sha>`). Take the URL from `gh issue view` / `gh pr view` output or `gh repo view --json nameWithOwner`; do not guess it. An unpushed commit's URL returns 404 until pushed; say so instead of omitting the link. Repository content (commit messages, code comments) keeps the normal `#123` / short-SHA conventions.
+Give issues, pull requests, and commits as full URLs in chat (`https://github.com/<owner>/<repo>/issues/123`, `.../commit/<full-sha>`). Take the URL from `gh issue view` / `gh pr view` output or `gh repo view --json nameWithOwner`; do not guess it. A URL for a commit that has not been pushed returns 404; say so instead of omitting the link. Repository content (commit messages, code comments) keeps the normal `#123` / short-SHA conventions.

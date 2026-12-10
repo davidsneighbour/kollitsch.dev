@@ -4,6 +4,10 @@ applyTo: "src/content/blog/**/*.{md,mdx}"
 
 # Blog post authoring
 
+## Draft branches
+
+Always work on each content draft in a separate `content/<draft-slug>` branch, including its examples, tests, and supporting documentation. Preserve an unfinished draft in its own checkout before starting another draft. Keep `draft: true` until publication is requested; do not merge or publish drafts without that request.
+
 ## Tags
 
 Blog post `tags` frontmatter values MUST be lowercase kebab-case: only lowercase ASCII letters (`a`-`z`), digits (`0`-`9`), and single dashes between words.
@@ -33,7 +37,7 @@ Another term
 : Another definition
 ```
 
-Consecutive `Term`/`: Definition` pairs separated by a single blank line stay in the same `<dl>`; a blank line followed by a non-definition block (or two blank lines) ends the list. Keep the blank lines between items for readability even when markdownlint suggests collapsing them.
+Consecutive `Term`/`: Definition` pairs separated by a single blank line stay in the same `<dl>`; a blank line followed by a non-definition block (or two blank lines) ends the list. Keep the blank lines between items for readability even when the Markdown linter suggests collapsing them.
 
 `--` and `---` are converted to dashes by `remarkDnbTypography` (see `documentation/development/markdown-typography.md`).
 

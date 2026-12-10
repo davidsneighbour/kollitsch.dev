@@ -69,9 +69,10 @@ GitHub Issues are the source of truth for actionable work. `PROJECT.md`, `TODO.m
 
 This repository is a single-developer project.
 
-- Commit directly to `main`. Do not create branches or pull requests unless asked, and never create merge commits; rebase or squash. Do not comment on working on `main`.
+- Work on each content draft in its own `content/<draft-slug>` branch. Keep the draft, its examples, tests, and supporting documentation together on that branch. Preserve unfinished drafts in their own checkouts before starting another draft. Do not merge or publish a draft unless requested.
+- For work outside content drafts, commit directly to `main`. Do not create branches or pull requests unless asked, and never create merge commits; rebase or squash. Do not comment on working on `main`.
 - Every committed AI-assisted change references a GitHub issue (`Closes #123` when it fully resolves it, `Refs #123` otherwise). When work starts from a plan with no issue, create the issue at the start, not at commit time. Read `.agents/references/issue-and-commit-workflow.md` before creating issues or committing.
-- When a task is finished and validated (`npm test`, `npx astro check`, and lint-staged pass), commit and push to `main` without waiting to be asked. Do not push partial or unvalidated work. Commit validated config and content edits too, even small ones; uncommitted changes are not durable.
+- When a task is finished and validated (`npm test`, `npx astro check`, and lint-staged pass), commit and push to `main` without waiting to be asked, except for content drafts. Commit validated content drafts on their own `content/*` branch; do not merge or publish them unless requested. Do not push partial or unvalidated work. Commit validated config and content edits too, even small ones; uncommitted changes are not durable.
 - Every feature has documentation in `documentation/`. Keep it describing the current state, not a history of changes.
 - Give issues, pull requests, and commits as full GitHub URLs in chat.
 

@@ -34,9 +34,8 @@ function renderRule(rule: PathRule, expiresValue: string): string {
   lines.push(rule.path);
 
   for (const header of rule.headers) {
-    if (!header.disabled) {
-      lines.push(`  ${header.name}: ${header.value}`);
-    }
+    if (header.disabled) continue;
+    lines.push(header.detach ? `  ! ${header.name}` : `  ${header.name}: ${header.value}`);
   }
 
   if (rule.addExpires) {

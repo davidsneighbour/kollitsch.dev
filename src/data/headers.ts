@@ -2,9 +2,18 @@ import { SOCIALSPEC_CORS_HEADERS, SOCIALSPEC_FILES } from '../utils/socialspec.p
 
 export interface HeaderEntry {
   name: string;
+  /** Ignored when `detach` is set. */
   value: string;
   /** Renders the header as a comment line (`  # Name: value`) rather than an active header. */
   disabled?: boolean;
+  /**
+   * Renders `  ! Name`: removes the header that earlier matching rules added.
+   * Cloudflare joins the values of all matching rules with commas, so a rule
+   * that must replace a value (for example `Cache-Control`) detaches it first
+   * and then sets it again. The rule must come after the rules it overrides.
+   * See https://developers.cloudflare.com/workers/static-assets/headers/#detach-a-header
+   */
+  detach?: boolean;
 }
 
 export interface PathRule {
@@ -19,6 +28,24 @@ export interface PathRule {
    */
   addExpires?: boolean;
 }
+
+/**
+ * For content-hashed build output only (`/assets/*`): the URL changes when
+ * the content changes, so browsers may keep the file for a year unchecked.
+ */
+export const CACHE_IMMUTABLE = 'public, max-age=31536000, immutable';
+
+/**
+ * For files that keep their URL when their content changes (Pagefind, OG
+ * images, icons, the manifest, the giscus stylesheets). Browsers reuse the
+ * file for five minutes, then revalidate it with the ETag that Cloudflare
+ * sends and usually get `304 Not Modified`. HTML keeps Cloudflare's default
+ * (`max-age=0, must-revalidate`).
+ */
+export const CACHE_REVALIDATE = 'public, max-age=300, must-revalidate';
+
+/** Removes the `Cache-Control` value of earlier rules (see `HeaderEntry.detach`). */
+const detachCacheControl: HeaderEntry = { name: 'Cache-Control', value: '', detach: true };
 
 const analyticsPreconnectLink = '<https://analytics.dnbhub.xyz>; rel="preconnect"';
 
@@ -100,67 +127,59 @@ export const headerRules: PathRule[] = [
     path: '/*.manifest',
     headers: [
       { name: 'Accept-Encoding', value: 'gzip, deflate, br' },
-      { name: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+      { name: 'Cache-Control', value: CACHE_REVALIDATE },
       { name: 'Content-Type', value: 'application/manifest+json; charset=utf-8' },
     ],
-    addExpires: true,
   },
   {
     path: '/*.js',
     headers: [
       { name: 'Accept-Encoding', value: 'gzip, deflate, br' },
-      { name: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+      { name: 'Cache-Control', value: CACHE_REVALIDATE },
       { name: 'Content-Type', value: 'text/javascript; charset=utf-8' },
     ],
-    addExpires: true,
   },
   {
     path: '/*.ico',
     headers: [
       { name: 'Accept-Encoding', value: 'gzip, deflate, br' },
-      { name: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+      { name: 'Cache-Control', value: CACHE_REVALIDATE },
     ],
-    addExpires: true,
   },
   {
     path: '/*.css',
     headers: [
       { name: 'Accept-Encoding', value: 'gzip, deflate, br' },
-      { name: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+      { name: 'Cache-Control', value: CACHE_REVALIDATE },
     ],
-    addExpires: true,
   },
   {
     path: '/*.jpg',
     headers: [
       { name: 'Accept-Encoding', value: 'gzip, deflate, br' },
-      { name: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+      { name: 'Cache-Control', value: CACHE_REVALIDATE },
     ],
-    addExpires: true,
   },
   {
     path: '/*.jpeg',
     headers: [
       { name: 'Accept-Encoding', value: 'gzip, deflate, br' },
-      { name: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+      { name: 'Cache-Control', value: CACHE_REVALIDATE },
     ],
-    addExpires: true,
   },
   {
     path: '/*.png',
     headers: [
       { name: 'Accept-Encoding', value: 'gzip, deflate, br' },
-      { name: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+      { name: 'Cache-Control', value: CACHE_REVALIDATE },
     ],
-    addExpires: true,
   },
   {
     path: '/*.gif',
     headers: [
       { name: 'Accept-Encoding', value: 'gzip, deflate, br' },
-      { name: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+      { name: 'Cache-Control', value: CACHE_REVALIDATE },
     ],
-    addExpires: true,
   },
   {
     path: '/*.eot',
@@ -172,7 +191,10 @@ export const headerRules: PathRule[] = [
   },
   {
     path: '/assets/*',
-    headers: [{ name: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+    comment:
+      "Astro's content-hashed build output: a changed file gets a new URL. Detach the " +
+      'short value of the file-type rules above, otherwise Cloudflare joins both values.',
+    headers: [detachCacheControl, { name: 'Cache-Control', value: CACHE_IMMUTABLE }],
     addExpires: true,
   },
   {
@@ -180,19 +202,16 @@ export const headerRules: PathRule[] = [
     comment:
       "giscus.app fetches custom theme stylesheets via fetch() from its own origin, which " +
       'requires an explicit CORS allowance - see Giscus.astro. ' +
-      "Cache-Control is overridden (short, no `immutable`) because these files aren't " +
-      'content-hashed and can change without a URL bump - the `/assets/*` immutable default ' +
-      "would otherwise leave stale, pre-CORS-fix responses cached in giscus.app's request " +
+      "Cache-Control and Expires are detached and set short (no `immutable`) because these " +
+      "files aren't content-hashed and can change without a URL bump - the `/assets/*` " +
+      "immutable value would otherwise leave stale responses cached in giscus.app's request " +
       'partition for up to a year.',
     headers: [
       { name: 'Access-Control-Allow-Origin', value: 'https://giscus.app' },
-      { name: 'Cache-Control', value: 'public, max-age=300, must-revalidate' },
+      detachCacheControl,
+      { name: 'Expires', value: '', detach: true },
+      { name: 'Cache-Control', value: CACHE_REVALIDATE },
     ],
-  },
-  {
-    path: '/images/*',
-    headers: [{ name: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-    addExpires: true,
   },
 ];
 

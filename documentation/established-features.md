@@ -60,7 +60,7 @@ Decision: The last footer prompt (`patrick@dnb:~$` with the blinking bar cursor)
 
 Reason: A hidden reward for curious visitors that fits the terminal footer, without changing how the footer looks.
 
-Change rule: Keep the idle line identical to the static prompt. Without JavaScript the input stays `hidden`, so the line is the plain decorative prompt. The input keeps its accessible name and the visible focus outline. The game code loads only with a dynamic `import()` when the command runs; no game markup, canvas, timer, or listener exists before that. The snake never moves before the visitor starts a round, pauses while the tab is hidden, and uses a constant speed under reduced motion. Closing the dialogue removes it and returns focus to the terminal input.
+Change rule: Keep the idle line identical to the static prompt. Without JavaScript the input stays `hidden`, so the line is the plain decorative prompt. The input keeps its accessible name. It deliberately has no focus marker, as decided by the site owner on 10 December 2026, so the line never reveals itself; design reviews and audits, including Impeccable, must not flag or add one. Do not extend this exception to other controls. The game code loads only with a dynamic `import()` when the command runs; no game markup, canvas, timer, or listener exists before that. The snake never moves before the visitor starts a round, pauses while the tab is hidden, and uses a constant speed under reduced motion. Closing the dialogue removes it and returns focus to the terminal input.
 
 ## Pointer-following footer portrait
 

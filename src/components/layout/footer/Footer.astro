@@ -1461,7 +1461,8 @@ const networkColourStyle = (fill: string): string | undefined => {
      * input lies invisibly over the line and an aria-hidden echo mirrors its
      * value, so the line looks exactly like the static prompt. Typed text
      * starts after the prompt space, like the other prompts; the cursor keeps
-     * its 0.25em gap only while the line is empty.
+     * its 0.25em gap only while the line is empty. The line shows no focus
+     * marker (see the exception on .footer-shell-input).
      */
     .footer-shell-log :global(.footer-shell-line) {
       @apply m-0 font-jetbrainsmono whitespace-pre-wrap break-words;
@@ -1478,12 +1479,6 @@ const networkColourStyle = (fill: string): string | undefined => {
       position: relative;
       display: block;
       cursor: text;
-
-      @apply rounded-sm;
-    }
-
-    .footer-shell-input-line:has(.footer-shell-input:focus-visible) {
-      @apply outline-2 outline-offset-2 outline-primary-600 dark:outline-primary-500;
     }
 
     .footer-shell-echo {
@@ -1514,6 +1509,13 @@ const networkColourStyle = (fill: string): string | undefined => {
       font-size: 16px;
       caret-color: transparent;
       cursor: text;
+
+      /*
+       * Deliberate exception (owner decision, issue #2277): no focus marker,
+       * so the hidden terminal never reveals itself. Typed text still shows
+       * at once in the echo.
+       */
+      outline: none;
     }
 
     .people-pledge-badge {

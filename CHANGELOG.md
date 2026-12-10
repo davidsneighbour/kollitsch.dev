@@ -1,5 +1,68 @@
 # Changelog
 
+## [3.10.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.9.0...v3.10.0) (2026-12-10)
+
+### Feat
+
+* **blog:** add way-finding and tidy the single post layout ([af085bd](https://github.com/davidsneighbour/kollitsch.dev/commit/af085bde3eca170a7acefb50c310439c39a0ac53)), closes [#2253](https://github.com/davidsneighbour/kollitsch.dev/issues/2253)
+* **brand:** use the new KOLLITSCH.dev logo across the site ([651fc74](https://github.com/davidsneighbour/kollitsch.dev/commit/651fc74baefcaf8f17fc95b494c207c569bb8626)), closes [#2256](https://github.com/davidsneighbour/kollitsch.dev/issues/2256)
+* **brand:** widen the header logo to the footer container ([9b72069](https://github.com/davidsneighbour/kollitsch.dev/commit/9b7206910bdece0bfb09a314773ba8cfb1d9b7f4)), references [#2256](https://github.com/davidsneighbour/kollitsch.dev/issues/2256)
+* **footer:** turn the last prompt into a hidden terminal with snake ([02238c1](https://github.com/davidsneighbour/kollitsch.dev/commit/02238c17aefc6e258436112493fb9fa9a5541c0c)), closes [#2277](https://github.com/davidsneighbour/kollitsch.dev/issues/2277)
+* **header:** hand the header wordmark over to the navigation on scroll ([24f9393](https://github.com/davidsneighbour/kollitsch.dev/commit/24f93936341370d03f174f4281e935f7f32f9cb4)), references [#2278](https://github.com/davidsneighbour/kollitsch.dev/issues/2278)
+* **header:** keep the logo as a faint imprint in the hover photo ([454e972](https://github.com/davidsneighbour/kollitsch.dev/commit/454e972e2b8b7b47ce14246141566e5f2d944204)), closes [#2274](https://github.com/davidsneighbour/kollitsch.dev/issues/2274)
+* **skills:** add kdev-maintenance skill ([97310fd](https://github.com/davidsneighbour/kollitsch.dev/commit/97310fd30e3941df9d38a84154a7017e02d026c2)), closes [#2251](https://github.com/davidsneighbour/kollitsch.dev/issues/2251)
+* **theme:** drop the new theme from the toggle as a wavy curtain ([0576a64](https://github.com/davidsneighbour/kollitsch.dev/commit/0576a648dddaf57c4b056d26c99bbbd89ed9f6fe)), closes [#2276](https://github.com/davidsneighbour/kollitsch.dev/issues/2276)
+
+### Content
+
+* **blog:** add post on setting up Myna dictation with i3 ([76e6fd6](https://github.com/davidsneighbour/kollitsch.dev/commit/76e6fd64f40fd62f4b9446f7dd16ffe7c26e8934)), closes [#2254](https://github.com/davidsneighbour/kollitsch.dev/issues/2254)
+* **blog:** show AI policy as a Markdown file block ([f57d603](https://github.com/davidsneighbour/kollitsch.dev/commit/f57d6036153a2e20ea0affc9bd9dbb494eca0ae2)), references [#2253](https://github.com/davidsneighbour/kollitsch.dev/issues/2253)
+
+### Fix
+
+* **brand:** keep the image optimiser off the brand master and favicon ([fe82de3](https://github.com/davidsneighbour/kollitsch.dev/commit/fe82de3983930aa0a6c32b31e2c8a2ecee555a34)), references [#2256](https://github.com/davidsneighbour/kollitsch.dev/issues/2256)
+* **build:** give the CSS minifier the production browser targets ([ae15d60](https://github.com/davidsneighbour/kollitsch.dev/commit/ae15d6050d5834aca966b1ef351a0fa3fca2e316)), closes [#2279](https://github.com/davidsneighbour/kollitsch.dev/issues/2279), references [#2278](https://github.com/davidsneighbour/kollitsch.dev/issues/2278)
+* **ci:** pass explicit lease when pushing Lighthouse history ([04b8327](https://github.com/davidsneighbour/kollitsch.dev/commit/04b83276a22710ac6d91c24e46e43425db020597)), closes [#2250](https://github.com/davidsneighbour/kollitsch.dev/issues/2250)
+* **footer:** drop the focus marker from the hidden terminal input ([3b09566](https://github.com/davidsneighbour/kollitsch.dev/commit/3b09566067179f468c9dfcbe9177594faa81a4d5)), references [#2277](https://github.com/davidsneighbour/kollitsch.dev/issues/2277)
+* **header:** keep one wordmark visible while scrolling back up ([cd93865](https://github.com/davidsneighbour/kollitsch.dev/commit/cd93865e462551b36dd097a78ef5bb0934b9a2aa)), closes [#2278](https://github.com/davidsneighbour/kollitsch.dev/issues/2278)
+* **header:** restore the green step before the logo fades on hover ([82e7aba](https://github.com/davidsneighbour/kollitsch.dev/commit/82e7abac267e58d511006cbb99703be9cb34b887)), closes [#2272](https://github.com/davidsneighbour/kollitsch.dev/issues/2272)
+* **headers:** revalidate files that keep their URL instead of immutable ([dda6df4](https://github.com/davidsneighbour/kollitsch.dev/commit/dda6df4686baf1a117fae7a03a56f7fb976a2f7d)), closes [#2280](https://github.com/davidsneighbour/kollitsch.dev/issues/2280)
+* **security:** drop the archive host regex in decorateArchiveLinksInHtml ([5734e2a](https://github.com/davidsneighbour/kollitsch.dev/commit/5734e2a6a9aeba64a4bfb8f1d47bce3623553216)), references [#2282](https://github.com/davidsneighbour/kollitsch.dev/issues/2282)
+* **security:** resolve two code scanning alerts ([ab8dd07](https://github.com/davidsneighbour/kollitsch.dev/commit/ab8dd07f25dd502398b2d74d9776f2a44eef2569)), closes [#2282](https://github.com/davidsneighbour/kollitsch.dev/issues/2282)
+* **typography:** raise mobile reading size and keep post title above h2 ([abebbbd](https://github.com/davidsneighbour/kollitsch.dev/commit/abebbbda30986a9aece0325ce030e7dd70cfa623)), references [#2253](https://github.com/davidsneighbour/kollitsch.dev/issues/2253)
+
+### Docs
+
+* **agents:** keep each content draft on its own content branch ([3b1aa64](https://github.com/davidsneighbour/kollitsch.dev/commit/3b1aa6402591a6730f12fc700deaacf7f1c0b8d9)), references [#2270](https://github.com/davidsneighbour/kollitsch.dev/issues/2270)
+* **agents:** stop a separate dev server by its process id ([6e9437d](https://github.com/davidsneighbour/kollitsch.dev/commit/6e9437dcfa616848f63184d455654f1d2a2b3dca)), references [#2273](https://github.com/davidsneighbour/kollitsch.dev/issues/2273)
+* **readme:** remove the Commitizen and Biome badges ([7b6e2c3](https://github.com/davidsneighbour/kollitsch.dev/commit/7b6e2c31d7d570e25e980215a2a9c1ba7ed4d2b1)), references [#2275](https://github.com/davidsneighbour/kollitsch.dev/issues/2275)
+
+### Test
+
+* **e2e:** update the header and homepage axe tests ([61787ca](https://github.com/davidsneighbour/kollitsch.dev/commit/61787ca9fcad55c413a2297e219515102daeb7bf)), closes [#2283](https://github.com/davidsneighbour/kollitsch.dev/issues/2283), references [#2278](https://github.com/davidsneighbour/kollitsch.dev/issues/2278)
+
+### Build
+
+* **deploy:** pin the Cloudflare account and check it before deploys ([9955e46](https://github.com/davidsneighbour/kollitsch.dev/commit/9955e46f4b9f5a793991b54ca9663351f1d45ae8)), references [#2281](https://github.com/davidsneighbour/kollitsch.dev/issues/2281)
+* **deploy:** replace Wrangler with the Cloudflare CLI ([4785692](https://github.com/davidsneighbour/kollitsch.dev/commit/4785692672e42ea3396d9490a360c7a64bc8368b)), closes [#2281](https://github.com/davidsneighbour/kollitsch.dev/issues/2281)
+* **deps:** bump cross-spawn from 7.0.6 to 7.1.2 in the npm_and_yarn group across 1 directory ([#2269](https://github.com/davidsneighbour/kollitsch.dev/issues/2269)) ([c18e5d8](https://github.com/davidsneighbour/kollitsch.dev/commit/c18e5d825b80401013a9ef618495e61f79c4f0d4))
+* **deps:** sync package fragments with package.json ([27307bd](https://github.com/davidsneighbour/kollitsch.dev/commit/27307bd9d28531fce6ef1ee434d49101c100a303)), references [#2281](https://github.com/davidsneighbour/kollitsch.dev/issues/2281)
+* **deps:** update actions/setup-node action to v7.2.0 ([#2268](https://github.com/davidsneighbour/kollitsch.dev/issues/2268)) ([51c7da0](https://github.com/davidsneighbour/kollitsch.dev/commit/51c7da09c11bf1ef30e83fa50e058c3702400615))
+* **deps:** update dependencies ([2bb37b6](https://github.com/davidsneighbour/kollitsch.dev/commit/2bb37b662a03948327e75b41fe9a9ed70f9105a2))
+* **deps:** update packages and fix Dependabot alerts ([a77510f](https://github.com/davidsneighbour/kollitsch.dev/commit/a77510f6834a4c56388ec715252601ac20a8e2aa)), references [#2201](https://github.com/davidsneighbour/kollitsch.dev/issues/2201) [#2282](https://github.com/davidsneighbour/kollitsch.dev/issues/2282)
+* **vscode:** update workspace configuration ([84f86e6](https://github.com/davidsneighbour/kollitsch.dev/commit/84f86e694527a4d17d24d231a5fac69d0c8caae7))
+* **vscode:** update workspace configuration ([c7bf600](https://github.com/davidsneighbour/kollitsch.dev/commit/c7bf60074fc3bb95e21c5428209f9cd799d5e617))
+
+### Chore
+
+* **deps:** update all packages to latest installable versions ([fe106a7](https://github.com/davidsneighbour/kollitsch.dev/commit/fe106a742186aec2c3aa07dbd853edf18067201e)), closes [#2249](https://github.com/davidsneighbour/kollitsch.dev/issues/2249), references [#2201](https://github.com/davidsneighbour/kollitsch.dev/issues/2201)
+* **lighthouse:** restore score history from run artifacts ([1d9a3a9](https://github.com/davidsneighbour/kollitsch.dev/commit/1d9a3a9112d077a979caed1145935b601bb37cf7)), references [#2250](https://github.com/davidsneighbour/kollitsch.dev/issues/2250)
+* **lighthouse:** update score history [skip ci] ([32767ad](https://github.com/davidsneighbour/kollitsch.dev/commit/32767ad1cfd0c17e4fe136fd2b7e42d6fa8f2c2c)), references [#2250](https://github.com/davidsneighbour/kollitsch.dev/issues/2250)
+* update screenshot ([374a016](https://github.com/davidsneighbour/kollitsch.dev/commit/374a016221dc20112cd473f8aa0d0ee0581080cd))
+* update screenshot ([56d8e9a](https://github.com/davidsneighbour/kollitsch.dev/commit/56d8e9a069917c60056b82d958b363b15f091a8d))
+* **vale:** turn off proselint.CurlyQuotes ([c4e3c1c](https://github.com/davidsneighbour/kollitsch.dev/commit/c4e3c1c91fa41c8e8e5abdd88b3dbb240d7ee661)), references [#2253](https://github.com/davidsneighbour/kollitsch.dev/issues/2253)
+* **vscode:** stop recommending the Material Icon Theme extension ([602eab4](https://github.com/davidsneighbour/kollitsch.dev/commit/602eab4fd6574b000c3e0b1b50c2f1933438f3ed)), closes [#2275](https://github.com/davidsneighbour/kollitsch.dev/issues/2275)
+
 ## [3.9.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.8.0...v3.9.0) (2026-11-26)
 
 ### Content

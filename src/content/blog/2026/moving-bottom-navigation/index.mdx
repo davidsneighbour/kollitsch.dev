@@ -1,0 +1,122 @@
+---
+fmContentType: blog
+title: A moving bottom navigation with CSS and a little JavaScript
+description: Build a moving bottom navigation prototype with a CSS ellipse, spring-like easing, accessible buttons, and an editable playground with motion and colour controls.
+summary: A white ellipse follows the active icon while the panel changes colour. CSS draws and animates the shape; JavaScript selects the item. Try the original motion, adjust the geometry, and inspect the source in the playground.
+date: 2026-12-07T12:00:00+07:00
+draft: true
+tags:
+  - css
+  - javascript
+  - accessibility
+  - code-playground
+---
+
+import CodePlayground from "@components/content/sourcecode/CodePlayground.astro";
+
+A bottom bar can react to selection without an animation library. In this prototype, a white ellipse slides beneath the active icon, the icon lifts above the bar, and the panel changes colour. Four SVG paths supply the artwork. The movement comes from CSS transitions, with a small script to select the item.
+
+The example starts with the supplied prototype's ellipse, colours, icons, and easing. It adds visible labels, a selection announcement, and controls for experimentation. It is a visual prototype: selecting Home or Explore changes the preview, but it does not open a page.
+
+## Try the prototype
+
+Select an icon, or use the active item slider: 0 is Home, 1 is Explore, 2 is Notifications, and 3 is Profile. Change the motion duration, shape width, shape rise, surface, icon colours, or any panel colour. **Reset all** restores the source files and every control. **Edit code** opens the HTML, CSS, JavaScript, and state file.
+
+The preview uses the existing site's isolated code playground. Settings changes rebuild its document, so the active item control also determines the initial selection after a rebuild. Clicking a preview button changes that preview's current state; it does not write back to the settings file. To compare timings, set a duration and then select a different button inside the preview.
+
+<CodePlayground leaf="2026/moving-bottom-navigation" example="moving-nav" />
+
+## Keep state in CSS custom properties
+
+The script sets a small group of properties on each demo and its bar:
+
+```css
+.navbar {
+  --active-index: 0;
+  --item-count: 4;
+  --shape-width: 138px;
+  --shape-rise: 42px;
+}
+```
+
+The demo also defines `--surface`, `--icon-muted`, `--icon-active`, `--move-duration`, and `--spring`. [CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties) let the stylesheet reuse those values. Declaring them on the demo keeps its palette and motion local. Each preview can therefore use different settings without changing the article or another preview.
+
+## Position the ellipse by index
+
+The bar draws its rise with a pseudo-element. It is an ellipse, rather than an SVG curve or a moving background image:
+
+```css
+.navbar::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--shape-rise));
+  left: calc((100% / var(--item-count)) * (var(--active-index) + 0.5));
+  width: var(--shape-width);
+  height: 84px;
+  border-radius: 50% 50% 42% 42%;
+  background: var(--surface);
+  transform: translateX(-50%);
+  transition: left var(--move-duration) var(--spring);
+}
+```
+
+Divide the bar width by the number of items to get one cell. Adding 0.5 to the zero-based index finds that cell's centre. With four items, the centres are 12.5%, 37.5%, 62.5%, and 87.5%. The translation then centres the ellipse itself on that point. The full source also uses `isolation: isolate` and `z-index: -1` to keep the shape behind the icons within the bar's own stacking context.
+
+The four-column grid must agree with the item count. If you add a fifth item, update both the markup and the grid. Measuring each icon with JavaScript is unnecessary while the cells have equal widths.
+
+## Give the movement a small overshoot
+
+```css
+--move-duration: 560ms;
+--spring: cubic-bezier(0.2, 0.85, 0.22, 1.18);
+```
+
+The last vertical control point exceeds 1, so the [cubic easing curve](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function/cubic-bezier) briefly overshoots its target. This creates a spring-like finish. It is a fixed easing curve, not a physical spring simulation with velocity, mass, or damping.
+
+The active icon uses the same duration and curve for `translateY(-37px) scale(1.08)`. Its colour, background, and shadow transition over 220 milliseconds with `ease`; the panel background transitions over 420 milliseconds. Keeping those timings separate lets the colour settle while the shape completes its movement. The duration control changes the ellipse and icon movement together, while retaining the original colour timings.
+
+Changing the active index transitions `left`, which can require layout work. That trade-off keeps this four-item teaching example easy to inspect. Profile it on target devices before using the effect in a busy interface; a transform-based implementation can be a later optimisation.
+
+## Select one item at a time
+
+Each instance queries only its own buttons. Selection sets one pressed state, updates the index, changes the panel colour, and writes a short status message:
+
+```js
+buttons.forEach((button) => {
+  button.setAttribute('aria-pressed', String(button === selected));
+});
+navbar.style.setProperty('--active-index', String(index));
+demo.style.setProperty('--panel-color', selected.dataset.colour);
+```
+
+The SVG paths use `fill: currentColor`, so changing the frame's colour also changes the icon. The supplied paths stay intact. The script listens for activation on each button and does not move focus after selection.
+
+## Make the prototype usable
+
+Native buttons provide Tab and Shift+Tab movement, plus activation with Enter or Space. The example keeps all four buttons in the normal tab order. It has no arrow-key handler because it does not claim to be a tab list or a menu. The [WAI button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/) describes the relevant activation and pressed-state behaviour.
+
+Each button has a stable accessible name and a visible label. Decorative SVGs have `aria-hidden="true"`. A visible focus ring identifies the focused icon, and `aria-pressed` communicates which preview choice is active. A polite status region announces the selection without shifting focus.
+
+The original muted icon colour is retained for comparison. It has low contrast against white, so the added dark text labels carry the names visibly. The colour controls can create unreadable combinations: they are an experiment, not a contrast guarantee. Test any chosen production palette separately, and check focus visibility with keyboard input. Without JavaScript, the preview retains a static Home illustration and a message explaining the limit.
+
+## Respect reduced motion
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .demo,
+  .navbar::before,
+  .nav-icon-frame {
+    transition: none;
+  }
+}
+```
+
+The [reduced motion media feature](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion) follows the user's system preference. Here it removes the sliding, lifting, and colour transitions, even when the duration slider is set above zero. Selection still updates the final position, colour, pressed state, and status. The preference changes the movement, not access to the controls.
+
+## Turn the prototype into real navigation
+
+The uploaded prototype used a `nav` element and `aria-current="page"` on buttons. This version uses a labelled group of buttons with `aria-pressed`, because no page changes. It demonstrates an appearance rather than an application route.
+
+For actual site navigation, use a `nav` landmark containing links with real `href` destinations. Put `aria-current="page"` on the link for the current route, derive the active index from that route, and keep ordinary link behaviour: opening in a new tab, copying the destination, and navigating without JavaScript. Do not intercept a link only to play the animation.
+
+For switching panels within one page, consider the tabs pattern only if you also implement tab panels, their relationships, and the expected keyboard behaviour. An animated bar does not establish those semantics by itself.

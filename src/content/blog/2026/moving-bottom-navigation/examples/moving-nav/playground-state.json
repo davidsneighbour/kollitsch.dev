@@ -1,0 +1,13 @@
+{
+  "duration": 560,
+  "shapeWidth": 138,
+  "shapeRise": 42,
+  "activeItem": 0,
+  "surface": "#ffffff",
+  "iconMuted": "#a6a7aa",
+  "iconActive": "#34343a",
+  "home": "#fac777",
+  "explore": "#82b9e7",
+  "notifications": "#bddf9e",
+  "profile": "#c88bd0"
+}

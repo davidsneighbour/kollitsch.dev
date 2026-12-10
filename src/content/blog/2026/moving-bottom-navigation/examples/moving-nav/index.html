@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moving bottom navigation prototype</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="index.js"></script>
+</head>
+<body>
+  <div class="demo" data-moving-nav>
+    <div class="stage"><p class="status" role="status">Home selected</p></div>
+    <div class="navbar" role="group" aria-label="Navigation prototype">
+      <div class="nav-items">
+        <button class="nav-button" type="button" aria-label="Home" aria-pressed="true" data-colour="#fac777">
+          <span class="nav-icon-frame">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2v8.3a.5.5 0 0 1-.5.5H15v-6H9v6H3.5a.5.5 0 0 1-.5-.5z"/></svg>
+          </span>
+          <span class="nav-label">Home</span>
+        </button>
+
+        <button class="nav-button" type="button" aria-label="Explore" aria-pressed="false" data-colour="#82b9e7">
+          <span class="nav-icon-frame">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.2 3.8 6.8 6.8 6.8-6.8 1.4 1.4-6.8 6.8 6.8 6.8-1.4 1.4-6.8-6.8-6.8 6.8-1.4-1.4 6.8-6.8-6.8-6.8z"/></svg>
+          </span>
+          <span class="nav-label">Explore</span>
+        </button>
+
+        <button class="nav-button" type="button" aria-label="Notifications" aria-pressed="false" data-colour="#bddf9e">
+          <span class="nav-icon-frame">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.6 2.6 0 0 0 2.45-1.75h-4.9A2.6 2.6 0 0 0 12 22Zm7-5.25-1.75-2.1V10a5.25 5.25 0 0 0-4.25-5.15V3a1 1 0 1 0-2 0v1.85A5.25 5.25 0 0 0 6.75 10v4.65L5 16.75V18h14z"/></svg>
+          </span>
+          <span class="nav-label">Notifi<wbr>cations</span>
+        </button>
+
+        <button class="nav-button" type="button" aria-label="Profile" aria-pressed="false" data-colour="#c88bd0">
+          <span class="nav-icon-frame">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-5 0-8 2.5-8 5.5V21h16v-1.5C20 16.5 17 14 12 14Z"/></svg>
+          </span>
+          <span class="nav-label">Profile</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <p class="instructions">Use Tab to reach each button, then Enter or Space to select it. This preview changes its appearance; it does not open another page.</p>
+  <noscript><p>The Home state is a static illustration. Enable JavaScript to try the prototype.</p></noscript>
+</body>
+</html>

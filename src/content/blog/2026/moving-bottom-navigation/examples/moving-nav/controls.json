@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "controls": [
+    {
+      "id": "duration",
+      "type": "range",
+      "label": "Motion duration",
+      "min": 0,
+      "max": 1200,
+      "step": 1,
+      "unit": "ms"
+    },
+    {
+      "id": "shapeWidth",
+      "type": "range",
+      "label": "Shape width",
+      "min": 80,
+      "max": 200,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "id": "shapeRise",
+      "type": "range",
+      "label": "Shape rise",
+      "min": 20,
+      "max": 56,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "id": "activeItem",
+      "type": "range",
+      "label": "Active item (0 Home, 1 Explore, 2 Notifications, 3 Profile)",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "unit": ""
+    },
+    {
+      "id": "surface",
+      "type": "colour",
+      "label": "Navigation surface"
+    },
+    {
+      "id": "iconMuted",
+      "type": "colour",
+      "label": "Inactive icon",
+      "help": "Original prototype colour. Check contrast after changing the palette."
+    },
+    {
+      "id": "iconActive",
+      "type": "colour",
+      "label": "Active icon"
+    },
+    {
+      "id": "home",
+      "type": "colour",
+      "label": "Home panel"
+    },
+    {
+      "id": "explore",
+      "type": "colour",
+      "label": "Explore panel"
+    },
+    {
+      "id": "notifications",
+      "type": "colour",
+      "label": "Notifications panel"
+    },
+    {
+      "id": "profile",
+      "type": "colour",
+      "label": "Profile panel"
+    }
+  ]
+}

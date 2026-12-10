@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "moving-nav",
+  "title": "Moving navigation playground",
+  "description": "Select an item, change the motion and ellipse, or try another palette. Reset all restores the supplied prototype settings.",
+  "runtime": "vanilla",
+  "entry": "index.html",
+  "activeFile": "styles.css",
+  "state": "playground-state.json",
+  "controls": "controls.json",
+  "hooks": [
+    "[data-moving-nav]",
+    ".navbar",
+    ".nav-button"
+  ],
+  "files": [
+    {
+      "path": "index.html"
+    },
+    {
+      "path": "styles.css"
+    },
+    {
+      "path": "index.js"
+    },
+    {
+      "path": "playground-state.json"
+    }
+  ]
+}

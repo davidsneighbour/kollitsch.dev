@@ -24,6 +24,14 @@ describe('decorateArchiveLinksInHtml', () => {
     expect(html).toContain(getInternetArchiveIconPath());
   });
 
+  it('does not mark links on other hosts that mention the archive host', () => {
+    const html =
+      'Photo by <a href="https://example.com/web.archive.org/web/20231218000000/https://example.org/">Example</a>';
+    expect(decorateArchiveLinksInHtml(html)).not.toContain(
+      'data-archive-link-marker',
+    );
+  });
+
   it('returns HTML without archive links unchanged', () => {
     const html = 'Photo by <a href="https://example.com/">Example</a>';
     expect(decorateArchiveLinksInHtml(html)).toBe(html);

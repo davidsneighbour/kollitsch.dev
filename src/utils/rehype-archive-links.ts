@@ -9,6 +9,8 @@ const require = createRequire(import.meta.url);
 
 let cachedIconPath: string | undefined;
 
+const ARCHIVE_HOST_PATTERN = /\/\/web\.archive\.org\//;
+
 /**
  * Reads the Internet Archive path data from the installed `simple-icons-astro`
  * package, so the mark always matches the registered
@@ -47,7 +49,10 @@ export function rehypeArchiveLinks() {
  * outside the Markdown pipeline (for example `cover.title` captions).
  */
 export function decorateArchiveLinksInHtml(html: string): string {
-  if (!html.includes('web.archive.org')) return html;
+  // Fast path only: skip the HTML parse when no snapshot link can be present.
+  // `decorateArchiveLinks` checks every href against the full snapshot URL
+  // pattern, so other hosts that mention the archive host are never marked.
+  if (!ARCHIVE_HOST_PATTERN.test(html)) return html;
 
   const tree = fromHtml(html, { fragment: true });
   decorateArchiveLinks(tree, getInternetArchiveIconPath());

@@ -50,7 +50,7 @@ async function main(): Promise<void> {
 
   if (envAccountId && envAccountId !== expectedAccountId) {
     throw new Error(
-      `CLOUDFLARE_ACCOUNT_ID is "${envAccountId}", but ${args.configPath} pins "${expectedAccountId}". Unset CLOUDFLARE_ACCOUNT_ID or set it to the pinned account.`,
+      `CLOUDFLARE_ACCOUNT_ID is set to a different account than the one ${args.configPath} pins. Unset CLOUDFLARE_ACCOUNT_ID or set it to the pinned account.`,
     );
   }
 

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "emoji-quotes",
+  "title": "Upright emojis, italic prose",
+  "description": "Compare untreated text, disabled synthesis and an emoji font alias. Results depend on your browser and installed fonts.",
+  "runtime": "vanilla",
+  "entry": "index.html",
+  "activeFile": "styles.css",
+  "state": "playground-state.json",
+  "controls": "controls.json",
+  "hooks": [
+    "#comparison"
+  ],
+  "files": [
+    {
+      "path": "index.html"
+    },
+    {
+      "path": "styles.css"
+    },
+    {
+      "path": "index.js"
+    },
+    {
+      "path": "playground-state.json"
+    }
+  ]
+}

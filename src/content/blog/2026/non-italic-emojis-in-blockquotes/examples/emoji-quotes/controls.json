@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "controls": [
+    {
+      "id": "italic",
+      "type": "switch",
+      "label": "Italic quotation"
+    },
+    {
+      "id": "sample",
+      "type": "text",
+      "label": "Quotation",
+      "maxLength": 300
+    }
+  ]
+}

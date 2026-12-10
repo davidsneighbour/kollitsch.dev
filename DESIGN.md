@@ -558,6 +558,8 @@ Toolbar buttons reuse the shadcn `Button` recipe (`src/components/shared/element
 
 The preview iframe always has a white background: it shows the example's own colours, not the site theme. The editor's syntax colours mirror the Expressive Code themes (`dracula` in dark mode, `light-plus` in light mode) and follow `data-code-theme`. The editor's file tabs take their colours from the same syntax palette (surface, clickable, base, and accent), with a 2px accent underline on the selected tab and the standard `ring-ring/50` focus ring. Like all syntax highlighting they are independent of the site palette and live in `PlaygroundEditor.tsx`, not in this file; comment and inactive-tab colours are raised to at least 4.5:1 contrast.
 
+The `emoji-quotes` article preview uses the existing body-lg size (1.25rem), spacing-md padding (1rem), and a 2px current-colour quotation rule. Its system UI and Georgia font stacks are diagnostic specimens for font fallback, rather than changes to site typography. It inherits the preview surface without extra colour values.
+
 ### Links (prose)
 
 All links site-wide (not just prose) use the `link` color (`text-primary-700`) shifting to `link-hover` (`text-primary-600`) on hover, `link-dark`/`link-dark-hover` in dark mode; the transition is `150ms cubic-bezier(0.25, 0.46, 0.45, 0.94)`. Do not use the CTA/brand primary shade (`primary-800`) for ordinary inline links - that shade is reserved for filled CTA buttons and the brand mark.

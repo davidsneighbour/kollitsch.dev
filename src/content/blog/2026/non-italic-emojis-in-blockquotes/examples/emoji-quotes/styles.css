@@ -1,0 +1,41 @@
+@font-face {
+  font-family: "Quote Emoji";
+  src: local("Apple Color Emoji"), local("Segoe UI Emoji"), local("Noto Color Emoji");
+  font-style: italic;
+  font-weight: 400;
+  unicode-range: U+1F000-1FAFF, U+2600-27BF, U+200D, U+FE0F;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2 {
+  font-size: 1.25rem;
+}
+
+blockquote {
+  margin: 1rem 0;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid currentcolor;
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.no-synthesis, .font-alias {
+  font-synthesis-style: none;
+}
+
+.font-alias {
+  font-family: "Quote Emoji", Georgia, serif;
+}
+
+[data-italic="false"] blockquote {
+  font-style: normal;
+}

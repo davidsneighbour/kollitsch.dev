@@ -1,0 +1,85 @@
+---
+fmContentType: blog
+title: Keep emojis upright in italic blockquotes
+description: Compare two CSS approaches to upright emojis in italic blockquotes, and learn where font synthesis and Unicode ranges reach their limits.
+summary: Italic prose can make an emoji lean too. Compare disabled synthetic italics and a Unicode-range font alias in an editable playground, with the limits of each approach explained.
+date: 2026-12-10T16:30:00+07:00
+draft: true
+tags:
+  - css
+  - typography
+  - unicode
+  - code-playground
+---
+
+import CodePlayground from "@components/content/sourcecode/CodePlayground.astro";
+
+An italic blockquote looks fine until its emojis start leaning along with the words. The browser inherits `font-style: italic` across the text, including characters supplied by a fallback font. If that font has no italic face, the browser may synthesise one by slanting the upright glyphs.
+
+This is a font-selection problem, rather than a UTF-8 encoding problem. CSS cannot select an individual character inside a text node, but it can control synthetic styles and select fonts by Unicode code point.
+
+## Compare the results
+
+The playground shows the same quotation three times: untreated, with synthetic italics disabled, and with a local emoji font alias. Toggle italics to compare the upright baseline, or replace the sample text. It includes a face, a skin-tone modifier, a joined profession, a flag and a variation-selector sequence.
+
+<CodePlayground leaf="2026/non-italic-emojis-in-blockquotes" example="emoji-quotes" />
+
+The untreated version may already look correct on your device. Colour emoji fonts and browser font fallback do not behave identically across platforms. None of these examples adds an artificial skew to manufacture a difference. The local font alias needs one of its named fonts installed; the preview does not download a font.
+
+## Method 1: prevent synthetic italics
+
+Start with the smallest change:
+
+```css
+blockquote {
+  font-style: italic;
+  font-synthesis-style: none;
+}
+```
+
+According to the [MDN reference for font-synthesis-style](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-synthesis-style), this property prevents the browser from fabricating italic or oblique faces. Genuine italic faces remain available. That means the words can stay italic while a fallback emoji font remains upright.
+
+There is a trade-off: if the prose font has no genuine italic face either, its words can become upright too. Load the real italic font file where available. This property also cannot undo a CSS `transform: skew()` applied to the whole quotation.
+
+The broader `font-synthesis: none` also disables other synthetic faces, including synthetic bold. Use that shorthand only when you intend those effects. Test the narrower property in your supported browsers.
+
+## Method 2: choose an emoji font by Unicode range
+
+An `@font-face` rule can give installed emoji fonts a new family name and limit where that family participates in font selection:
+
+```css
+@font-face {
+  font-family: "Quote Emoji";
+  src: local("Apple Color Emoji"),
+    local("Segoe UI Emoji"),
+    local("Noto Color Emoji");
+  font-style: italic;
+  font-weight: 400;
+  unicode-range: U+1F000-1FAFF, U+2600-27BF, U+200D, U+FE0F;
+}
+
+.font-alias {
+  font-family: "Quote Emoji", Georgia, serif;
+  font-synthesis-style: none;
+}
+```
+
+The `font-style` descriptor above advertises the upright source as the face to use for an italic request. It does not draw an italic version of that font. This deliberate alias lets an italic quotation select the upright source. Disabling synthesis keeps the browser from fabricating a slant if it falls back elsewhere.
+
+The [MDN reference for unicode-range](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/unicode-range) explains how those ranges constrain a font face's character coverage. They are font selection rules, not a selector for an entire emoji sequence.
+
+These broad ranges are a demonstration, not a complete emoji catalogue. They also include some symbols that you might prefer to display as text. Joined sequences, modifiers, flags and variation selectors need testing together. Keycaps use ordinary digits, `#` or `*` plus combining characters; adding those base characters to the range can also change ordinary numbers and punctuation. Do not assume that listing more ranges solves sequence detection.
+
+Local font names are not a guarantee that a matching font exists or is accessible. For consistent coverage, consider a licensed, self-hosted font and test its actual glyphs. The [font-style descriptor reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/font-style) describes the matching behaviour behind this alias.
+
+## Method 3: wrap whole emoji sequences at build time
+
+For precise control in Astro, a Rehype transform could use `emoji-regex` to identify complete sequences in text nodes and wrap each match in an element whose style sets `font-style: normal` and `font-synthesis: none`. It would need to skip code and existing wrappers, preserve accessibility and avoid splitting joined sequences.
+
+That approach is mentioned here as a further option. This draft does not implement a transform or add wrappers to the examples.
+
+## Choose the smallest fix that works
+
+Try disabling synthetic italics first, with a genuine italic face for the prose. Use the font alias when explicit font coverage helps and you can test the intended platforms. If exact sequence boundaries matter, the build-time approach offers finer control at the cost of extra markup and processing.
+
+The examples are isolated inside the playground. They do not change blockquotes elsewhere on this website.

@@ -20,6 +20,62 @@ test.describe('SiteTitle brand logo', () => {
   });
 });
 
+test.describe('SiteTitle pointer hover', () => {
+  test('keeps the logo layer above the header photo', async ({ page }) => {
+    await page.goto('/');
+
+    // The `wide` container is its own stacking context (`isolate z-0`), so
+    // the wrapper itself must be lifted above `.site-title-hero::after`.
+    const layer = await page
+      .locator('.site-title-hero .site-title-layer')
+      .evaluate((element) => {
+        const styles = getComputedStyle(element);
+        return { position: styles.position, zIndex: styles.zIndex };
+      });
+    const photo = await page
+      .locator('.site-title-hero')
+      .evaluate((element) => getComputedStyle(element, '::after').zIndex);
+
+    expect(layer.position).toBe('relative');
+    expect(Number(layer.zIndex)).toBeGreaterThan(Number(photo));
+  });
+
+  test('turns every logo colour role primary green', async ({ page }) => {
+    await page.goto('/');
+
+    const primary = await page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--color-primary-600)';
+      document.body.append(probe);
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    });
+
+    await page.locator('.site-title-link').hover();
+
+    // One shape per colour role: foreground, muted, and primary.
+    const logo = page.locator('.site-title-hero .site-title-logo');
+    await expect
+      .poll(() =>
+        logo.evaluate((svg) =>
+          [
+            '#frame',
+            '#surname',
+            '#domain-extension',
+            '#dot',
+          ].map((selector) => {
+            const styles = getComputedStyle(
+              svg.querySelector(selector) as Element,
+            );
+            return selector === '#frame' ? styles.stroke : styles.fill;
+          }),
+        ),
+      )
+      .toEqual([primary, primary, primary, primary]);
+  });
+});
+
 test.describe('SiteTitle scroll-exit reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 

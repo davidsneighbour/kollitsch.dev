@@ -28,7 +28,7 @@ const headlineImage = await getImage(wordmarkArtwork.image);
   ]}
   style={`--headline-bg: url("${headlineImage.src}");`}
 >
-  <div class={setup.classes.containers.wide}>
+  <div class:list={['site-title-layer', setup.classes.containers.wide]}>
     <a
       href={homepageUrl}
       class="site-title-link block"
@@ -50,7 +50,14 @@ const headlineImage = await getImage(wordmarkArtwork.image);
     animation-range: exit 0% exit 100%;
   }
 
-  .site-title-link {
+  /*
+   * Keeps the logo above the hover photo (.site-title-hero::after, z-index
+   * 0). The `wide` container classes include `isolate z-0`, which make the
+   * wrapper its own stacking context, so a z-index on the link inside it
+   * would not lift it above the photo. The wrapper itself must sit higher.
+   * This unlayered rule wins over the layered `z-0` utility.
+   */
+  .site-title-layer {
     position: relative;
     z-index: 1;
   }
@@ -70,17 +77,20 @@ const headlineImage = await getImage(wordmarkArtwork.image);
   }
 
   /*
-   * Hover animation: the header photo grows outward from the logo area
-   * while the logo fades out, so the photo replaces it. The logo is never
-   * recoloured or filled with the photo.
+   * Hover animation: the logo turns primary green, then fades out while the
+   * header photo grows outward from the logo area, so the photo replaces it.
+   * The logo is never filled with the photo.
    *
+   *   0–0.35s   all --logo-* roles switch to primary-600 (a monochrome
+   *             green variant: the one approved exception to brand guide
+   *             section 12.2, see DESIGN.md "Brand Logo")
    *   0–0.9s    ::after clip-path expands from the logo region to the header
    *   0.1–0.45s ::after opacity fades in
-   *   0.35–0.85s logo link fades out
+   *   0.35–0.85s logo link fades out, only after the green has landed
    *
-   * On hover-out the link settles back first (0.6s); the ::after clip-path
-   * takes longer to close (0.75s), so the photo keeps shrinking a beat
-   * after the logo has returned.
+   * On hover-out the link and its colour settle back first (0.6s and
+   * 0.35s); the ::after clip-path takes longer to close (0.75s), so the
+   * photo keeps shrinking a beat after the logo has returned.
    *
    * Gated on (hover: hover) and (pointer: fine) so touch devices are
    * unaffected.
@@ -122,8 +132,24 @@ const headlineImage = await getImage(wordmarkArtwork.image);
       transition: opacity 0.6s cubic-bezier(0.19, 1, 0.22, 1);
     }
 
+    /*
+     * The SVG paints through fill/stroke attributes that read the --logo-*
+     * properties, so changing those properties changes the computed fill
+     * and stroke of every shape, and this transition animates it.
+     */
+    /* stylelint-disable-next-line selector-pseudo-class-no-unknown */
+    .site-title-link :global(.site-title-logo *) {
+      transition:
+        fill 0.35s cubic-bezier(0.19, 1, 0.22, 1),
+        stroke 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
     .site-title-hero:hover .site-title-link,
     .site-title-hero.is-toggle-hover .site-title-link {
+      --logo-foreground: var(--color-primary-600);
+      --logo-muted: var(--color-primary-600);
+      --logo-primary: var(--color-primary-600);
+
       opacity: 0%;
       transition: opacity 0.5s cubic-bezier(0.19, 1, 0.22, 1) 0.35s;
     }

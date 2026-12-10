@@ -5,7 +5,7 @@ created: 2026-07-26T00:00:00+07:00
 updated: 2026-11-26T00:00:00+07:00
 ---
 
-Renders the large header title as the brand combination mark. On pointer hover the header photo grows out behind the logo while the logo fades out. The header fades and lifts as the user scrolls past it.
+Renders the large header title as the brand combination mark. On pointer hover the logo turns primary green, then fades out while the header photo grows out behind it. The header fades and lifts as the user scrolls past it.
 
 ## File locations
 
@@ -44,7 +44,9 @@ The outer `<header class="site-title-hero">` uses a scroll-driven `view()` timel
 ### Hover reveal (`@media (hover: hover) and (pointer: fine)`)
 
 - **Background reveal**: `.site-title-hero::after` holds the header photo (`--headline-bg`). It starts at `clip-path: inset(22% 8% round 48px)` and `opacity: 0%`, and expands to `inset(0% round 0)` over 0.9 seconds (`cubic-bezier(0.785, 0.135, 0.15, 0.86)`), fading in over 0.35 seconds after a 0.1 second delay.
-- **Logo fade-out**: `.site-title-link` fades to 0% over 0.5 seconds after a 0.35 second delay, so the photo replaces the logo instead of being drawn into it.
+- **Green step**: `.site-title-link` sets `--logo-foreground`, `--logo-muted`, and `--logo-primary` to `--color-primary-600` in both themes. The SVG shapes transition `fill` and `stroke` over 0.35 seconds (`cubic-bezier(0.19, 1, 0.22, 1)`). This monochrome green state is the documented exception to brand guide section 12.2 (see `DESIGN.md`, "Brand Logo").
+- **Logo fade-out**: `.site-title-link` fades to 0% over 0.5 seconds after a 0.35 second delay, after the green has landed, so the photo replaces the logo instead of being drawn into it.
+- **Stacking**: the `.site-title-layer` wrapper has `position: relative` and `z-index: 1`, above the photo (`z-index: 0`). The wrapper needs it, not the link, because the `wide` container classes (`isolate z-0`) make the wrapper its own stacking context.
 - `.is-toggle-hover` (set by the theme toggle, see `Header.astro`) keeps the reveal open while the pointer is over the corner theme toggle.
 
 ### Reduced motion

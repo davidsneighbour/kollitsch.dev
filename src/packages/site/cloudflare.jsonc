@@ -1,15 +1,8 @@
 {
   "devDependencies": {
-    // Cloudflare CLI: deploys the Worker from `cloudflare.config.ts` and
-    // replaces Wrangler (https://github.com/davidsneighbour/kollitsch.dev/issues/2281).
     "cf": "1.1.0",
-    // Bundles `src/worker.ts` and packages `dist/` as static assets into
-    // `.cloudflare/output/v1/` (`vite.worker.config.ts`). Version 2 does not
-    // depend on Wrangler (https://github.com/davidsneighbour/kollitsch.dev/issues/2281).
     "@cloudflare/vite-plugin": "2.0.3",
-    // Runs `vite.worker.config.ts`; keep it on the Vite version that Astro uses
-    // (https://github.com/davidsneighbour/kollitsch.dev/issues/2281).
-    "vite": "8.4.1"
+    "vite": "8.4.2"
   },
   "scripts": {
     "deploy": "node src/scripts/maintenance/timed-run.ts --label \"npm run deploy\" -- npm run deploy:pipeline",

@@ -19,7 +19,11 @@
       "basic-ftp": "^6.2.1"
     },
     "@ts-morph/common": {
-      "minimatch": "11.0.8"
-    }
+      "minimatch": "11.0.12"
+    },
+    // GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff: svgo
+    // (via astro) and cheerio-select still require css-what 6 or 7. css-what 8
+    // is ESM-only, which Node.js loads through require(esm).
+    "css-what": "8.1.0"
   }
 }

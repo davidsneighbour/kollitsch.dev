@@ -1,7 +1,7 @@
 {
   "devDependencies": {
     "@ls-lint/ls-lint": "2.3.2",
-    "jsdom": "31.0.1"
+    "jsdom": "31.1.0"
   },
   "scripts": {
     "lint:filenames": "ls-lint"

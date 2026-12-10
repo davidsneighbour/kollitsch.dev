@@ -96,6 +96,7 @@
     "deploy": "node src/scripts/maintenance/timed-run.ts --label \"npm run deploy\" -- npm run deploy:pipeline",
     "deploy:auth-check": "wireit",
     "deploy:build": "wireit",
+    "deploy:bundle": "wireit",
     "deploy:dry-run": "node src/scripts/maintenance/timed-run.ts --label \"npm run deploy:dry-run\" -- npm run deploy:dry-run:pipeline",
     "deploy:dry-run:pipeline": "wireit",
     "deploy:preflight": "wireit",
@@ -109,6 +110,7 @@
     "deploy:preview:prototypes:pipeline": "wireit",
     "deploy:pipeline": "wireit",
     "hosting:check": "wireit",
+    "worker:preview": "wireit",
     "lint:design": "design.md lint DESIGN.md",
     "lint:design:diff": "design.md diff DESIGN.md",
     "docs:api": "typedoc",
@@ -144,9 +146,7 @@
     "hooks:update": "simple-git-hooks",
     "postinstall": "wireit",
     "postinstall:favicons": "node ./src/assets/favicon/regenerate.ts",
-    "update": "wireit",
-    "deploy:bundle": "wireit",
-    "worker:preview": "wireit"
+    "update": "wireit"
   },
   "wireit": {
     "clean:full": {
@@ -342,6 +342,9 @@
         "check"
       ]
     },
+    "deploy:bundle": {
+      "command": "vite build --config vite.worker.config.ts"
+    },
     "deploy:dry-run:pipeline": {
       "command": "npm run deploy:bundle && CF_SEND_TELEMETRY=0 cf deploy --prebuilt --dry-run",
       "dependencies": [
@@ -399,6 +402,9 @@
     "hosting:check": {
       "command": "node src/scripts/hosting/cloudflare-static-assets.ts"
     },
+    "worker:preview": {
+      "command": "vite build --config vite.worker.config.ts && vite preview --config vite.worker.config.ts --port 4400 --strictPort"
+    },
     "prebuild": {
       "dependencies": [
         "build:image-index"
@@ -445,12 +451,6 @@
     },
     "update:pre:submodules": {
       "command": "git submodule update --recursive --remote"
-    },
-    "deploy:bundle": {
-      "command": "vite build --config vite.worker.config.ts"
-    },
-    "worker:preview": {
-      "command": "vite build --config vite.worker.config.ts && vite preview --config vite.worker.config.ts --port 4400 --strictPort"
     }
   },
   "overrides": {
@@ -471,10 +471,11 @@
       "basic-ftp": "^6.2.1"
     },
     "@ts-morph/common": {
-      "minimatch": "11.0.8"
+      "minimatch": "11.0.12"
     },
+    "css-what": "8.1.0",
     "markdownlint-cli2": {
-      "js-yaml": "5.5.1"
+      "js-yaml": "5.6.0"
     },
     "markdownlint-rule-title-case-style": {
       "markdownlint": {
@@ -486,10 +487,16 @@
       "js-yaml": "3.15.2"
     },
     "svgo": "4.1.0",
+    "@astrojs/astro2tsx": {
+      "@napi-rs/wasm-runtime": {
+        "@emnapi/core": "2.0.0-beta.3",
+        "@emnapi/runtime": "2.0.0-beta.3"
+      }
+    },
     "@google/design.md": {
       "zod": "4.6.7"
     },
-    "brace-expansion": "5.1.2",
+    "brace-expansion": "5.1.4",
     "qs": "6.17.1",
     "hono": "4.13.18",
     "@humanwhocodes/crosspost": {
@@ -510,11 +517,11 @@
     "@vitejs/plugin-basic-ssl": "2.3.0",
     "@biomejs/biome": "2.6.10",
     "cspell": "10.7.0",
-    "html-validate": "11.27.0",
+    "html-validate": "11.28.0",
     "@davidsneighbour/imagemin-lint-staged": "3.0.2",
     "lint-staged": "17.7.0",
     "@github/markdownlint-github": "0.8.5",
-    "@dnbhq/markdownlint-config": "2.0.0",
+    "@dnbhq/markdownlint-config": "2.0.1",
     "markdownlint": "0.42.2",
     "markdownlint-cli2": "0.24.2",
     "markdownlint-rule-extended-ascii": "0.2.1",
@@ -523,7 +530,7 @@
     "markdownlint-rule-search-replace": "1.2.0",
     "markdownlint-rule-title-case-style": "0.4.3",
     "@ls-lint/ls-lint": "2.3.2",
-    "jsdom": "31.0.1",
+    "jsdom": "31.1.0",
     "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
     "@dnbhq/secretlint-config": "0.1.1",
     "secretlint": "14.1.0",
@@ -536,11 +543,11 @@
     "lenis": "1.3.30",
     "tinykeys": "4.0.1",
     "@astrojs/check": "0.9.12",
-    "@astrojs/markdown-remark": "7.3.10",
-    "@astrojs/mdx": "8.1.6",
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrojs/mdx": "8.2.0",
     "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.7",
-    "@astrojs/ts-plugin": "1.11.0",
+    "@astrojs/ts-plugin": "1.11.1",
     "@tailwindcss/forms": "0.5.11",
     "@tailwindcss/typography": "0.5.20",
     "@tailwindplus/elements": "1.0.22",
@@ -551,11 +558,11 @@
     "hast-util-from-html": "2.1.0",
     "hast-util-to-html": "9.0.7",
     "@types/yargs": "17.0.35",
-    "astro": "7.4.14",
+    "astro": "7.5.0",
     "astro-expressive-code": "0.44.4",
     "fast-glob": "3.3.3",
     "gray-matter": "4.0.3",
-    "js-yaml": "5.5.1",
+    "js-yaml": "5.6.0",
     "remark-definition-list": "2.0.1",
     "remark-kbd-nested": "0.6.1",
     "tailwindcss": "4.3.5",
@@ -563,17 +570,17 @@
     "vite-plugin-devtools-json": "1.1.2",
     "@tailwindcss/vite": "4.3.5",
     "tw-animate-css": "1.4.0",
-    "@astrojs/markdown-satteri": "0.4.10",
-    "@types/node": "26.6.11",
+    "@astrojs/markdown-satteri": "0.5.0",
+    "@types/node": "26.6.12",
     "cf": "1.1.0",
     "@cloudflare/vite-plugin": "2.0.3",
-    "vite": "8.4.1",
-    "brace-expansion": "5.1.2",
-    "@google/design.md": "0.4.0",
+    "vite": "8.4.2",
+    "brace-expansion": "5.1.4",
+    "@google/design.md": "0.5.0",
     "typedoc": "0.28.20",
     "png-to-ico": "3.0.2",
     "@frontmatter/extensibility": "0.0.18",
-    "@lucide/astro": "1.88.0",
+    "@lucide/astro": "1.89.0",
     "simple-icons-astro": "16.1.0",
     "@resvg/resvg-js": "2.6.2",
     "@types/he": "1.2.3",
@@ -591,11 +598,11 @@
     "@fontsource/changa-one": "5.3.1",
     "@fontsource/exo-2": "5.3.1",
     "chrome-launcher": "1.2.3",
-    "lighthouse": "13.7.0",
+    "lighthouse": "13.8.0",
     "fast-xml-parser": "5.12.1",
-    "playwright": "1.65.2",
+    "playwright": "1.66.0",
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "@vitest/ui": "5.1.2",
@@ -604,8 +611,8 @@
     "cheerio": "1.2.0",
     "vitest": "5.1.2",
     "@playwright/mcp": "0.0.86",
-    "chrome-devtools-mcp": "1.15.0",
-    "mcp-remote": "0.17.4",
+    "chrome-devtools-mcp": "1.16.0",
+    "mcp-remote": "0.18.1",
     "browserslist": "4.29.6",
     "wireit": "0.15.0",
     "@humanwhocodes/crosspost": "1.1.0",
@@ -626,12 +633,12 @@
     "@dnbhq/wordmark": "2.0.6",
     "@codesandbox/sandpack-react": "2.20.0",
     "parse5": "8.1.1",
-    "@astrojs/react": "7.1.9",
-    "@radix-ui/react-slot": "1.5.2",
+    "@astrojs/react": "7.1.10",
+    "@radix-ui/react-slot": "1.5.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "lucide-react": "1.88.0",
-    "radix-ui": "1.8.3",
+    "lucide-react": "1.89.0",
+    "radix-ui": "1.8.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "3.7.3"

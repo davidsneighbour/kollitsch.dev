@@ -1,14 +1,12 @@
 {
   "devDependencies": {
-    "@google/design.md": "0.4.0"
+    "@google/design.md": "0.5.0"
   },
   "scripts": {
     "lint:design": "design.md lint DESIGN.md",
     "lint:design:diff": "design.md diff DESIGN.md"
   },
   "overrides": {
-    // design.md bundles its own zod at runtime; this only replaces the
-    // vulnerable zod 3 copy that npm installs for its type declarations.
     "@google/design.md": {
       "zod": "4.6.7"
     }

@@ -1,7 +1,7 @@
 {
   "devDependencies": {
     "@github/markdownlint-github": "0.8.5",
-    "@dnbhq/markdownlint-config": "2.0.0",
+    "@dnbhq/markdownlint-config": "2.0.1",
     "markdownlint": "0.42.2",
     "markdownlint-cli2": "0.24.2",
     "markdownlint-rule-extended-ascii": "0.2.1",
@@ -16,7 +16,7 @@
   },
   "overrides": {
     "markdownlint-cli2": {
-      "js-yaml": "5.5.0"
+      "js-yaml": "5.6.0"
     },
     "markdownlint-rule-title-case-style": {
       "markdownlint": {

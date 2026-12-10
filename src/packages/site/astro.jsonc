@@ -4,11 +4,11 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@astrojs/markdown-remark": "7.3.10",
-    "@astrojs/mdx": "8.1.6",
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrojs/mdx": "8.2.0",
     "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.7",
-    "@astrojs/ts-plugin": "1.11.0",
+    "@astrojs/ts-plugin": "1.11.1",
     "@tailwindcss/forms": "0.5.11",
     "@tailwindcss/typography": "0.5.20",
     "@tailwindplus/elements": "1.0.22",
@@ -19,11 +19,11 @@
     "hast-util-from-html": "2.1.0",
     "hast-util-to-html": "9.0.7",
     "@types/yargs": "17.0.35",
-    "astro": "7.4.14",
+    "astro": "7.5.0",
     "astro-expressive-code": "0.44.4",
     "fast-glob": "3.3.3",
     "gray-matter": "4.0.3",
-    "js-yaml": "5.5.1",
+    "js-yaml": "5.6.0",
     "remark-definition-list": "2.0.1",
     "remark-kbd-nested": "0.6.1",
     "tailwindcss": "4.3.5",
@@ -31,8 +31,8 @@
     "vite-plugin-devtools-json": "1.1.2",
     "@tailwindcss/vite": "4.3.5",
     "tw-animate-css": "1.4.0",
-    "@astrojs/markdown-satteri": "0.4.10",
-    "@types/node": "26.6.11"
+    "@astrojs/markdown-satteri": "0.5.0",
+    "@types/node": "26.6.12"
   },
   "scripts": {
     "astro": "astro",
@@ -129,6 +129,18 @@
     "gray-matter": {
       "js-yaml": "3.15.2"
     },
-    "svgo": "4.1.0"
+    "svgo": "4.1.0",
+    // @astrojs/astro2tsx 0.1.6 (via @astrojs/ts-plugin and @astrojs/check)
+    // ships emnapi 2.0.0-beta.3, but the hoisted @napi-rs/wasm-runtime picks
+    // up the root @emnapi/runtime 1.11.3. The mismatch makes `astro check`
+    // fail with "convertToTsx is not a function". Same failure class as
+    // https://github.com/withastro/astro/issues/18642. Remove once npm
+    // resolves matching emnapi versions without it.
+    "@astrojs/astro2tsx": {
+      "@napi-rs/wasm-runtime": {
+        "@emnapi/core": "2.0.0-beta.3",
+        "@emnapi/runtime": "2.0.0-beta.3"
+      }
+    }
   }
 }

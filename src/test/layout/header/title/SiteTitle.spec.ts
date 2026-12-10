@@ -74,6 +74,37 @@ test.describe('SiteTitle pointer hover', () => {
       )
       .toEqual([primary, primary, primary, primary]);
   });
+
+  test('blends the logo into the photo only while hovered', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const hero = page.locator('.site-title-hero');
+    const read = () =>
+      hero.evaluate((element) => ({
+        blend: getComputedStyle(
+          element.querySelector('.site-title-layer') as Element,
+        ).mixBlendMode,
+        isolation: getComputedStyle(element).isolation,
+        opacity: getComputedStyle(
+          element.querySelector('.site-title-link') as Element,
+        ).opacity,
+      }));
+
+    expect(await read()).toEqual({
+      blend: 'normal',
+      isolation: 'isolate',
+      opacity: '1',
+    });
+
+    await page.locator('.site-title-link').hover();
+
+    // The logo stays as a faint imprint instead of fading out completely.
+    await expect
+      .poll(read)
+      .toEqual({ blend: 'screen', isolation: 'isolate', opacity: '0.15' });
+  });
 });
 
 test.describe('SiteTitle scroll-exit reduced motion', () => {

@@ -45,6 +45,11 @@ const headlineImage = await getImage(wordmarkArtwork.image);
        (static) scrollport instead of the page's. */
     overflow: clip;
     position: relative;
+
+    /* The logo layer blends only with the photo (::after), never with the
+       page behind the header, even when no animation makes this a
+       stacking context (reduced motion). */
+    isolation: isolate;
     animation: site-title-exit linear both;
     animation-timeline: view();
     animation-range: exit 0% exit 100%;
@@ -77,20 +82,28 @@ const headlineImage = await getImage(wordmarkArtwork.image);
   }
 
   /*
-   * Hover animation: the logo turns primary green, then fades out while the
-   * header photo grows outward from the logo area, so the photo replaces it.
-   * The logo is never filled with the photo.
+   * Hover animation: the logo turns primary green, then sinks into the
+   * header photo as a faint, barely readable green imprint that stays while
+   * hovered. The photo grows outward from the logo area behind it.
    *
    *   0–0.35s   all --logo-* roles switch to primary-600 (a monochrome
-   *             green variant: the one approved exception to brand guide
-   *             section 12.2, see DESIGN.md "Brand Logo")
+   *             green variant), and the logo layer switches to
+   *             mix-blend-mode: screen. Both are approved exceptions to the
+   *             brand rules, see DESIGN.md "Brand Logo".
    *   0–0.9s    ::after clip-path expands from the logo region to the header
    *   0.1–0.45s ::after opacity fades in
-   *   0.35–0.85s logo link fades out, only after the green has landed
+   *   0.35–0.95s logo link drops to 15% opacity, only after the green has
+   *             landed
+   *
+   * `screen` is the cheapest blend mode (a separable per-channel formula)
+   * and has the oldest browser support. No filter is used, to keep the
+   * extra rendering work to the blend alone. Browsers without
+   * mix-blend-mode show the same logo at 15% opacity.
    *
    * On hover-out the link and its colour settle back first (0.6s and
    * 0.35s); the ::after clip-path takes longer to close (0.75s), so the
-   * photo keeps shrinking a beat after the logo has returned.
+   * photo keeps shrinking a beat after the logo has returned. The blend
+   * mode switches off after the photo has closed.
    *
    * Gated on (hover: hover) and (pointer: fine) so touch devices are
    * unaffected.
@@ -150,8 +163,26 @@ const headlineImage = await getImage(wordmarkArtwork.image);
       --logo-muted: var(--color-primary-600);
       --logo-primary: var(--color-primary-600);
 
-      opacity: 0%;
-      transition: opacity 0.5s cubic-bezier(0.19, 1, 0.22, 1) 0.35s;
+      opacity: 15%;
+      transition: opacity 0.6s cubic-bezier(0.19, 1, 0.22, 1) 0.35s;
+    }
+
+    /*
+     * The blend applies only while hovered, so the page does not pay for
+     * it at rest. Where no photo is behind the logo yet, `screen` blends
+     * with nothing (the header is isolated) and looks normal, so it can
+     * switch on at once. On hover-out it switches off after the photo has
+     * closed (0.75s); browsers without allow-discrete switch at once.
+     */
+    .site-title-layer {
+      transition: mix-blend-mode 0s linear 0.75s;
+      transition-behavior: allow-discrete;
+    }
+
+    .site-title-hero:hover .site-title-layer,
+    .site-title-hero.is-toggle-hover .site-title-layer {
+      mix-blend-mode: screen;
+      transition: none;
     }
   }
 

@@ -5,7 +5,7 @@ created: 2026-07-26T00:00:00+07:00
 updated: 2026-11-26T00:00:00+07:00
 ---
 
-Renders the large header title as the brand combination mark. On pointer hover the logo turns primary green, then fades out while the header photo grows out behind it. The header fades and lifts as the user scrolls past it.
+Renders the large header title as the brand combination mark. On pointer hover the logo turns primary green, then stays as a faint green imprint blended into the header photo that grows out behind it. The header fades and lifts as the user scrolls past it.
 
 ## File locations
 
@@ -45,7 +45,7 @@ The outer `<header class="site-title-hero">` uses a scroll-driven `view()` timel
 
 - **Background reveal**: `.site-title-hero::after` holds the header photo (`--headline-bg`). It starts at `clip-path: inset(22% 8% round 48px)` and `opacity: 0%`, and expands to `inset(0% round 0)` over 0.9 seconds (`cubic-bezier(0.785, 0.135, 0.15, 0.86)`), fading in over 0.35 seconds after a 0.1 second delay.
 - **Green step**: `.site-title-link` sets `--logo-foreground`, `--logo-muted`, and `--logo-primary` to `--color-primary-600` in both themes. The SVG shapes transition `fill` and `stroke` over 0.35 seconds (`cubic-bezier(0.19, 1, 0.22, 1)`). This monochrome green state is the documented exception to brand guide section 12.2 (see `DESIGN.md`, "Brand Logo").
-- **Logo fade-out**: `.site-title-link` fades to 0% over 0.5 seconds after a 0.35 second delay, after the green has landed, so the photo replaces the logo instead of being drawn into it.
+- **Faint imprint**: after the green has landed, `.site-title-link` drops to 15% opacity over 0.6 seconds (0.35 second delay), and `.site-title-layer` uses `mix-blend-mode: screen`, so the logo stays as a barely readable imprint in the photo. The blend applies only while hovered; on hover-out it switches off after 0.75 seconds (`transition-behavior: allow-discrete`), when the photo has closed. `.site-title-hero` has `isolation: isolate`, so the blend only sees the photo, also when reduced motion removes the scroll animation. `screen` has the lowest rendering cost of the candidate modes and the oldest browser support, and no filter is used. Browsers without `mix-blend-mode` show the logo at 15% opacity.
 - **Stacking**: the `.site-title-layer` wrapper has `position: relative` and `z-index: 1`, above the photo (`z-index: 0`). The wrapper needs it, not the link, because the `wide` container classes (`isolate z-0`) make the wrapper its own stacking context.
 - `.is-toggle-hover` (set by the theme toggle, see `Header.astro`) keeps the reveal open while the pointer is over the corner theme toggle.
 

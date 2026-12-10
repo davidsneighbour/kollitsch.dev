@@ -7,6 +7,6 @@ updated: 2026-11-26T00:00:00+07:00
 
 The large site title (the brand combination mark) has two independent animated behaviours: a pointer-hover reveal of the header photo behind the logo, and a scroll-exit fade of the whole header. Both are decorative and both are reduced under `prefers-reduced-motion: reduce`.
 
-The logo itself never animates per glyph and is never filled with the photo. On hover it turns primary green as a whole before it fades, the only approved exception to the brand rule against primary colour on the surname, extension, and brackets. The photo fill and the per-letter shatter were removed on 26 November 2026 with the new brand identity (issue #2256).
+The logo itself never animates per glyph and is never filled with the photo. On hover it turns primary green as a whole and then stays as a faint imprint blended into the photo (`mix-blend-mode: screen`), the only approved exception to the brand rules against primary colour on the surname, extension, and brackets, and against effects on the logo. The photo fill and the per-letter shatter were removed on 26 November 2026 with the new brand identity (issue #2256).
 
 See [SiteTitle](../components/layout/header/title/site-title.md) for timings, props, and the reduced-motion behaviour.

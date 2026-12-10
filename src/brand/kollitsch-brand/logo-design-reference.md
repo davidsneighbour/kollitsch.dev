@@ -611,7 +611,7 @@ Final clear-space measurements and minimum reproduction sizes must be recorded i
 - Changing the approved casing.
 - Changing the extension's relative font size.
 - Raising, rotating or stacking the domain extension.
-- Applying the primary colour to the surname, extension or brackets. Site exception: the transient pointer-hover state of the large kollitsch.dev header title, where all roles briefly turn primary green before the logo fades out (see `DESIGN.md`, "Brand Logo").
+- Applying the primary colour to the surname, extension or brackets. Site exception: the transient pointer-hover state of the large kollitsch.dev header title, where all roles turn primary green and the logo then stays as a faint imprint blended into the header photo (see `DESIGN.md`, "Brand Logo").
 - Introducing arbitrary gradients, shadows, outlines or three-dimensional effects.
 - Using insufficiently contrasting colour combinations.
 - Manually modifying generated assets.

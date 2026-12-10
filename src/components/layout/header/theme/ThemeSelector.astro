@@ -212,7 +212,18 @@ const { defaultTheme = 'dark' }: Props = Astro.props;
               const safeIndex = currentIndex >= 0 ? currentIndex : 0;
               const nextTheme =
                 this.themes[(safeIndex + 1) % this.themes.length];
-              theme.setTheme(nextTheme);
+              const apply = () => theme.setTheme(nextTheme);
+              // The curtain (bundled script below) drops the new theme from
+              // the icon; without it the theme switches at once.
+              const curtain = window.kdev.themeCurtain;
+              if (typeof curtain === 'function') {
+                curtain(
+                  apply,
+                  this.btn?.querySelector('.theme-toggle-icon') ?? this.btn,
+                );
+              } else {
+                apply();
+              }
             } catch (error) {
               console.error('theme-selector nextTheme failed:', error);
             }
@@ -243,7 +254,96 @@ const { defaultTheme = 'dark' }: Props = Astro.props;
   })();
 </script>
 
+<script>
+  import {
+    createCurtainPlan,
+    curtainKeyframes,
+  } from '@utils/theme-curtain.pure.ts';
+
+  /*
+   * Theme curtain: the old theme stays as a still snapshot, and the live new
+   * theme (::view-transition-new(root)) is revealed through a clip-path
+   * polygon with a wavy hem that drops from the toggle. The keyframes are
+   * built once per switch and the browser interpolates them, so no script
+   * runs per frame. Reduced motion, hidden tabs, and browsers without View
+   * Transitions switch at once.
+   */
+  const ACTIVE_ATTRIBUTE = 'data-theme-curtain';
+  let activeRun = 0;
+
+  const switchThemeWithCurtain = (
+    update: () => void,
+    origin?: Element | null,
+  ): void => {
+    const root = document.documentElement;
+
+    if (
+      typeof document.startViewTransition !== 'function' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.visibilityState !== 'visible'
+    ) {
+      update();
+      return;
+    }
+
+    activeRun += 1;
+    const run = activeRun;
+    const rect = origin?.getBoundingClientRect();
+    const originX = rect
+      ? (rect.left + rect.width / 2) / window.innerWidth
+      : 1;
+    const plan = createCurtainPlan(originX);
+
+    // Set before the old snapshot is taken: it suspends other view
+    // transition names, so the curtain reveals the whole page at once.
+    root.setAttribute(ACTIVE_ATTRIBUTE, '');
+
+    const transition = document.startViewTransition(update);
+
+    transition.ready
+      .then(() => {
+        root.animate(
+          { clipPath: curtainKeyframes(plan) },
+          {
+            duration: plan.duration,
+            easing: 'linear',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        );
+      })
+      .catch(() => {
+        // Skipped transition: the update has already run.
+      });
+
+    transition.finished.finally(() => {
+      if (run === activeRun) root.removeAttribute(ACTIVE_ATTRIBUTE);
+    });
+  };
+
+  window.kdev = window.kdev || {};
+  window.kdev.themeCurtain = switchThemeWithCurtain;
+</script>
+
 <style is:global>
+  /*
+   * Theme curtain (see the script above). Only while it runs: no cross-fade,
+   * other named elements join the root snapshot, and the new theme starts
+   * fully hidden until the clip-path keyframes take over.
+   */
+  html[data-theme-curtain] * {
+    view-transition-name: none !important;
+  }
+
+  html[data-theme-curtain]::view-transition-old(root),
+  html[data-theme-curtain]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  html[data-theme-curtain]::view-transition-new(root) {
+    clip-path: inset(0 0 100% 0);
+  }
+
   /* Theme toggle: sun/moon morph */
   theme-selector {
     display: inline-flex;

@@ -15,6 +15,8 @@ interface KdevGlobal {
     getSystemTheme: () => 'light' | 'dark';
     resetTheme: () => void;
   };
+  /** Theme curtain transition, set by ThemeSelector.astro. */
+  themeCurtain?: (update: () => void, origin?: Element | null) => void;
 }
 
 /**

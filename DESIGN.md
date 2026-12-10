@@ -312,6 +312,9 @@ components:
   footer-mark-transition:
     duration: "900ms"
     easing: "cubic-bezier(0.19, 1, 0.22, 1)"
+  theme-curtain-transition:
+    duration: "1000ms"
+    easing: "cubic-bezier(0.65, 0, 0.35, 1)"
   scrollbar:
     thumbColor: "{colors.primary}"
     thumbHoverColor: "{colors.link}"
@@ -505,6 +508,8 @@ The "Posts" nav dropdown panel uses the `--popover` token, which in dark mode is
 The header search panel (`NavSearch.astro`) opens and closes on the `nav-search-panel-transition` token: `300ms`, `cubic-bezier(0.19, 1, 0.22, 1)` on `opacity`/`scale`. This is the same strong ease-out curve as `post-preview-transition`, just at a shorter duration suited to the panel's smaller size. The site no longer uses any overshoot/bounce easing anywhere.
 
 The theme toggle uses the `theme-toggle-corner` treatment in the wide header layout. In compact layouts it moves into the sticky nav bar as a plain 44 px icon button next to the hamburger and search buttons, so it cannot collide with the centred logo and stays reachable while scrolling.
+
+Switching the theme with the toggle drops the new theme over the page as a curtain on the `theme-curtain-transition` token. The curtain starts at the toggle, falls from the top to the bottom of the viewport, and has a wavy, dripping lower edge that is different on each click. Each run lasts between 900ms and 1100ms (the token value plus or minus 100ms); the in-out ease is built into the generated `clip-path: polygon()` keyframes, so the animation itself runs with linear timing. It uses a root view transition and runs only under `prefers-reduced-motion: no-preference`, when the browser supports `document.startViewTransition`, and when the tab is visible. In all other cases the theme changes at once.
 
 ### Brand Logo
 

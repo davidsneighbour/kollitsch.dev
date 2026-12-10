@@ -12,6 +12,16 @@ Reason: The effect is a designed part of the top-of-page header interaction, not
 
 Change rule: Do not shrink `.theme-corner .theme-toggle` to a 4rem square or centre its clip geometry on the smaller button. Preserve the full-shell button with a small resting `clip-path` unless the site owner explicitly revises this decision.
 
+## Theme switch curtain
+
+Date: 2026-12-10
+
+Decision: Selecting the theme toggle drops the new theme over the page as a wavy curtain that starts at the toggle and falls from the top to the bottom over about one second (issue #2276). The lower edge is different on each switch. This is a deliberate whimsy effect, approved by the site owner.
+
+Reason: The theme switch is a rare, user-started action, so a short expressive transition adds personality without slowing down reading or navigation.
+
+Change rule: Keep the curtain behind `prefers-reduced-motion: no-preference`, view transition support, and a visible tab, with an instant switch in all other cases. Do not move the geometry into a per-frame script loop; keep it as precomputed `clip-path` keyframes.
+
 ## Dark-mode heading links
 
 Date: 2026-09-12

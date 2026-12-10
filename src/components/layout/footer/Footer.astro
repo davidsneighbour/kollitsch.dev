@@ -471,13 +471,44 @@ const networkColourStyle = (fill: string): string | undefined => {
                 </ul>
               </>
             )}
-            <p
-              class="footer-prompt mt-10"
-              aria-hidden="true"
+            <div
+              class="footer-shell mt-10"
+              data-footer-shell
+              data-prompt-user={promptUser}
             >
-              <span class="footer-prompt-user">{promptUser}:~$</span>
-              <span class="footer-cursor"></span>
-            </p>
+              <div
+                class="footer-shell-log"
+                role="log"
+                aria-live="polite"
+                data-footer-shell-output
+              ></div>
+              <label class="footer-prompt footer-shell-input-line">
+                <span
+                  class="footer-prompt-user"
+                  aria-hidden="true"
+                  >{promptUser}:~$</span
+                >
+                <span
+                  class="footer-shell-echo"
+                  aria-hidden="true"
+                  ><span data-footer-shell-before></span
+                  ><span class="footer-cursor"></span
+                  ><span data-footer-shell-after></span></span
+                >
+                <input
+                  type="text"
+                  class="footer-shell-input"
+                  aria-label="Terminal. Type help and press Enter."
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  enterkeyhint="send"
+                  maxlength="64"
+                  hidden
+                  data-footer-shell-input
+                >
+              </label>
+            </div>
           </section>
         </div>
         <GitHubContributions
@@ -636,15 +667,24 @@ const networkColourStyle = (fill: string): string | undefined => {
 
   <script>
     import { initFooterEyes } from '@components/layout/footer/FooterEyes';
+    import { initFooterTerminal } from '@components/layout/footer/footer-terminal';
 
     let cleanupEyes = () => {
       /* No portrait has been initialised yet. */
     };
+    let cleanupTerminal = () => {
+      /* No terminal has been initialised yet. */
+    };
     document.addEventListener('astro:page-load', () => {
       cleanupEyes();
       cleanupEyes = initFooterEyes();
+      cleanupTerminal();
+      cleanupTerminal = initFooterTerminal();
     });
-    document.addEventListener('astro:before-swap', () => cleanupEyes());
+    document.addEventListener('astro:before-swap', () => {
+      cleanupEyes();
+      cleanupTerminal();
+    });
   </script>
 
   <script>
@@ -1414,6 +1454,66 @@ const networkColourStyle = (fill: string): string | undefined => {
       50% {
         opacity: 0%;
       }
+    }
+
+    /*
+     * Footer terminal easter egg. The last prompt is an input line: a native
+     * input lies invisibly over the line and an aria-hidden echo mirrors its
+     * value, so the line looks exactly like the static prompt. Typed text
+     * starts after the prompt space, like the other prompts; the cursor keeps
+     * its 0.25em gap only while the line is empty.
+     */
+    .footer-shell-log :global(.footer-shell-line) {
+      @apply m-0 font-jetbrainsmono whitespace-pre-wrap break-words;
+
+      line-height: 1.6;
+    }
+
+    .footer-shell-log :global(.footer-shell-output),
+    .footer-shell-log :global(.footer-prompt-user) {
+      @apply text-gray-600 dark:text-gray-400;
+    }
+
+    .footer-shell-input-line {
+      position: relative;
+      display: block;
+      cursor: text;
+
+      @apply rounded-sm;
+    }
+
+    .footer-shell-input-line:has(.footer-shell-input:focus-visible) {
+      @apply outline-2 outline-offset-2 outline-primary-600 dark:outline-primary-500;
+    }
+
+    .footer-shell-echo {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .footer-shell-echo .footer-cursor {
+      margin-left: 0;
+    }
+
+    .footer-shell-echo [data-footer-shell-before]:empty + .footer-cursor {
+      margin-left: 0.25em;
+    }
+
+    /*
+     * Invisible but focusable. 16px stops iOS from zooming in on focus; the
+     * text is never shown, so its size does not change the line.
+     */
+    .footer-shell-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      opacity: 0%;
+      font-size: 16px;
+      caret-color: transparent;
+      cursor: text;
     }
 
     .people-pledge-badge {

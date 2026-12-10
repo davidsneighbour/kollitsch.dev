@@ -52,6 +52,16 @@ Reason: The previous three-column footer (About, Navigation, Connect) read as a 
 
 Change rule: Keep the introduction in the reading face, not in mono. Keep the featured/more split driven by `show.connect` rather than a hard-coded list. Keep the cursor, digit, and sticker-note animations behind `prefers-reduced-motion: no-preference`, keep the sticker note `aria-hidden` and visible without JavaScript, and keep both counters `aria-hidden` with static text for screen readers (`since <date>` and `<n> days`). Keep the author's uptime as a day count, not years and months: it follows the author's decimal birthdays. Do not return to equal-weight social link lists unless the site owner explicitly revises this decision.
 
+## Footer terminal Easter egg
+
+Date: 10 December 2026
+
+Decision: The last footer prompt (`patrick@dnb:~$` with the blinking bar cursor) is a hidden terminal input (issue #2277). Its idle look stays exactly as before. It accepts focus and typing, keeps a short command history (arrow keys), and runs `help`, `game` (alias `snake`), `clear` (also Ctrl+L), and `exit`. Unknown commands print `<command>: command not found`. `game` opens a snake game in a modal dialogue.
+
+Reason: A hidden reward for curious visitors that fits the terminal footer, without changing how the footer looks.
+
+Change rule: Keep the idle line identical to the static prompt. Without JavaScript the input stays `hidden`, so the line is the plain decorative prompt. The input keeps its accessible name and the visible focus outline. The game code loads only with a dynamic `import()` when the command runs; no game markup, canvas, timer, or listener exists before that. The snake never moves before the visitor starts a round, pauses while the tab is hidden, and uses a constant speed under reduced motion. Closing the dialogue removes it and returns focus to the terminal input.
+
 ## Pointer-following footer portrait
 
 Date: 2026-11-13

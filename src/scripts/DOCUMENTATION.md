@@ -62,6 +62,7 @@ Scripts for deployment-provider checks.
 
 | Script | What it does | npm script |
 | --- | --- | --- |
+| `cloudflare-auth-check.ts` | Runs `cf auth whoami` and fails when the active Cloudflare CLI credentials cannot access the `accountId` pinned in `cloudflare.config.ts`, or when `CLOUDFLARE_ACCOUNT_ID` names a different account. Runs before every deploy build. | `npm run deploy:auth-check` |
 | `cloudflare-static-assets.ts` | Checks the generated `dist/` directory against Cloudflare Workers Static Assets limits. Reports regular files, directories, Cloudflare upload entries (files plus directories), total size, largest asset, `_headers` rule and line limits, and `_redirects` count and line limits. | `npm run hosting:check` |
 
 ---

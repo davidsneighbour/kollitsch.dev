@@ -45,12 +45,13 @@ Worker secrets (`RESEND_API_KEY`, `RESEND_FROM`, `RESEND_TO`, `GITHUB_USERNAME`,
 
 ## Deployment
 
-Deployment is local-first with `cf`, not GitHub Actions. From a workstation signed in with `npx cf auth login`:
+Deployment is local-first with `cf`, not GitHub Actions. The workstation is signed in to several Cloudflare accounts: this repository uses the `cf` profile `kollitsch`, bound to the checkout with `npx cf auth activate kollitsch`, and `cloudflare.config.ts` pins `accountId`. Never run `npx cf auth login` here, because it replaces the `default` profile that other projects use. Every deploy script first runs `npm run deploy:auth-check`, which fails when the active profile cannot access the pinned account. Commands:
 
 - `npm run deploy:preview`: upload a non-production Worker version preview.
 - `npm run deploy:dry-run`: build, preflight, and dry-run the deploy.
 - `npm run deploy`: build, preflight, and deploy.
 - `npm run hosting:check`: verify `dist/` against Cloudflare Static Assets limits.
+- `npm run deploy:auth-check`: verify that the active `cf` profile can access the pinned account.
 - `npm run worker:preview`: after `npm run build`, run the bundled Worker locally on port `4400`.
 
 See `documentation/setup/deployment.md` for the full procedure.

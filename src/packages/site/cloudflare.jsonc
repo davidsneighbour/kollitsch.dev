@@ -13,6 +13,7 @@
   },
   "scripts": {
     "deploy": "node src/scripts/maintenance/timed-run.ts --label \"npm run deploy\" -- npm run deploy:pipeline",
+    "deploy:auth-check": "wireit",
     "deploy:build": "wireit",
     "deploy:bundle": "wireit",
     "deploy:dry-run": "node src/scripts/maintenance/timed-run.ts --label \"npm run deploy:dry-run\" -- npm run deploy:dry-run:pipeline",
@@ -31,9 +32,13 @@
     "worker:preview": "wireit"
   },
   "wireit": {
+    "deploy:auth-check": {
+      "command": "node src/scripts/hosting/cloudflare-auth-check.ts"
+    },
     "deploy:build": {
       "command": "npm run build",
       "dependencies": [
+        "deploy:auth-check",
         "check"
       ]
     },
@@ -59,7 +64,10 @@
       ]
     },
     "deploy:preview:build": {
-      "command": "npm run build"
+      "command": "npm run build",
+      "dependencies": [
+        "deploy:auth-check"
+      ]
     },
     "deploy:preview:preflight": {
       "command": "npm run hosting:check",
@@ -74,7 +82,10 @@
       ]
     },
     "deploy:preview:prototypes:build": {
-      "command": "KOLLITSCH_INCLUDE_PROTOTYPES=1 npm run build"
+      "command": "KOLLITSCH_INCLUDE_PROTOTYPES=1 npm run build",
+      "dependencies": [
+        "deploy:auth-check"
+      ]
     },
     "deploy:preview:prototypes:preflight": {
       "command": "npm run hosting:check",

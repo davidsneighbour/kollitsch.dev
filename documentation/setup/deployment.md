@@ -44,12 +44,20 @@ The `www` hostname is attached to the same Worker as the apex hostname. The Work
 
 ## Required local setup
 
-Install dependencies and sign in to Cloudflare on the deploying machine. `cf` keeps its own credentials and does not reuse a Wrangler login:
+The deploying machine is signed in to several Cloudflare accounts, so this repository uses its own `cf` profile. A profile bound to a directory is selected automatically for every `cf` command run in that directory. `cf` keeps its own credentials and does not reuse a Wrangler login.
+
+Install dependencies, then create the profile and bind it to the repository. Before you approve the sign-in, make sure the browser is signed in to the Cloudflare account that owns the `kollitsch.dev` zone (use a private window if another account is signed in):
 
 ```bash
 npm install
-npx cf auth login
+npx cf auth create kollitsch
+npx cf auth activate kollitsch
+npx cf auth whoami
 ```
+
+`whoami` must list account `ee331da3fce411a524e580a704be2c93`. `npx cf auth list` shows the profiles and their bound directories. Other projects keep the `default` profile or their own bound profiles. A checkout in another directory (for example a second working tree of the repository) needs its own `npx cf auth activate kollitsch`.
+
+`cloudflare.config.ts` pins this account as `accountId`. `cf` records it in the Build Output and deploys only to that account, so a wrong sign-in cannot create or change a Worker in another account. `npm run deploy:auth-check` (`src/scripts/hosting/cloudflare-auth-check.ts`) runs `cf auth whoami` and fails within seconds when the active credentials cannot access the pinned account, or when `CLOUDFLARE_ACCOUNT_ID` names a different account. Every deploy script runs it before the build.
 
 Set the Worker secrets before the first production deploy and whenever a value changes. `cf` asks for the secret type (choose secret text) and then for the value:
 
@@ -95,7 +103,7 @@ Use the preview command for test deploys:
 npm run deploy:preview
 ```
 
-This runs the normal cache-preserving build, runs the hosting preflight, bundles the Worker, and uploads a Worker version with the `preview` alias (`cf workers versions create --prebuilt --preview-alias preview`). It does not update the production custom domain.
+This checks the account, runs the normal cache-preserving build, runs the hosting preflight, bundles the Worker, and uploads a Worker version with the `preview` alias (`cf workers versions create --prebuilt --preview-alias preview`). It does not update the production custom domain.
 
 Prototype routes use a stricter preview-only path:
 
@@ -115,15 +123,15 @@ npm run deploy
 
 `npm run deploy` runs the deployment pipeline in this order:
 
-1. `npm run check`
+1. `npm run deploy:auth-check` and `npm run check`
 2. `npm run build`
 3. `npm run hosting:check`
 4. `npm run deploy:bundle` (`vite build --config vite.worker.config.ts`)
 5. `cf deploy --prebuilt`
 
-The final `cf` command only runs after the local checks, production build, Cloudflare hosting preflight, and Worker bundle have completed successfully.
+The final `cf` command only runs after the account check, local checks, production build, Cloudflare hosting preflight, and Worker bundle have completed successfully.
 
-Run a dry run before risky hosting changes and after `cf` or `@cloudflare/vite-plugin` upgrades. It builds and bundles everything, lists the bindings, and uploads nothing:
+Run a dry run before risky hosting changes and after `cf` or `@cloudflare/vite-plugin` upgrades. It checks the account, builds and bundles everything, lists the bindings, and uploads nothing:
 
 ```bash
 npm run deploy:dry-run

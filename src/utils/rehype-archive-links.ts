@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 
 let cachedIconPath: string | undefined;
 
-const ARCHIVE_HOST_PATTERN = /\/\/web\.archive\.org\//;
+const ANCHOR_TAG_PATTERN = /<a[\s>]/i;
 
 /**
  * Reads the Internet Archive path data from the installed `simple-icons-astro`
@@ -49,12 +49,13 @@ export function rehypeArchiveLinks() {
  * outside the Markdown pipeline (for example `cover.title` captions).
  */
 export function decorateArchiveLinksInHtml(html: string): string {
-  // Fast path only: skip the HTML parse when no snapshot link can be present.
-  // `decorateArchiveLinks` checks every href against the full snapshot URL
-  // pattern, so other hosts that mention the archive host are never marked.
-  if (!ARCHIVE_HOST_PATTERN.test(html)) return html;
+  // Skip the parse when the fragment has no link at all. Every href is then
+  // checked against the full snapshot URL pattern in `decorateArchiveLinks`.
+  if (!ANCHOR_TAG_PATTERN.test(html)) return html;
 
   const tree = fromHtml(html, { fragment: true });
-  decorateArchiveLinks(tree, getInternetArchiveIconPath());
-  return toHtml(tree);
+  const decorated = decorateArchiveLinks(tree, getInternetArchiveIconPath());
+  // Keep the original markup when nothing changed, so that the parse and
+  // serialise round trip does not rewrite unrelated HTML.
+  return decorated > 0 ? toHtml(tree) : html;
 }

@@ -267,11 +267,11 @@ function isElement(node: unknown): node is Element {
   );
 }
 
-function decorateAnchor(anchor: Element, iconPath: string): void {
-  if (anchor.properties['dataArchiveLink'] !== undefined) return;
+function decorateAnchor(anchor: Element, iconPath: string): boolean {
+  if (anchor.properties['dataArchiveLink'] !== undefined) return false;
 
   const snapshot = parseArchiveUrl(anchor.properties['href']);
-  if (!snapshot || anchor.children.length === 0) return;
+  if (!snapshot || anchor.children.length === 0) return false;
 
   // hast always stores `className` as a list.
   const existingClasses = anchor.properties['className'];
@@ -290,22 +290,25 @@ function decorateAnchor(anchor: Element, iconPath: string): void {
       text(getArchiveLinkScreenReaderText(snapshot)),
     ]),
   );
+  return true;
 }
 
 /**
  * Marks every Internet Archive snapshot link in a hast tree with the
  * Internet Archive icon, a tooltip, and screen-reader text. Running it
- * twice on the same tree changes nothing.
+ * twice on the same tree changes nothing. Returns the number of links that
+ * this call marked.
  */
 export function decorateArchiveLinks(
   tree: Root | Parent,
   iconPath: string,
-): void {
+): number {
+  let decorated = 0;
   const walk = (node: Root | Parent | Element): void => {
     for (const child of node.children) {
       if (!isElement(child)) continue;
       if (child.tagName === 'a') {
-        decorateAnchor(child, iconPath);
+        if (decorateAnchor(child, iconPath)) decorated += 1;
         continue;
       }
       walk(child);
@@ -313,4 +316,5 @@ export function decorateArchiveLinks(
   };
 
   walk(tree);
+  return decorated;
 }

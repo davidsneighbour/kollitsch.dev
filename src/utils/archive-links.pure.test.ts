@@ -148,4 +148,13 @@ describe('decorateArchiveLinks', () => {
     decorateArchiveLinks(tree, ICON_PATH);
     expect(toHtml(tree)).toBe(once);
   });
+
+  it('returns the number of links it marked', () => {
+    const tree = fromHtml(
+      `<a href="${SNAPSHOT}">a</a> <a href="https://example.com/">b</a> <a href="${SNAPSHOT}">c</a>`,
+      { fragment: true },
+    );
+    expect(decorateArchiveLinks(tree, ICON_PATH)).toBe(2);
+    expect(decorateArchiveLinks(tree, ICON_PATH)).toBe(0);
+  });
 });

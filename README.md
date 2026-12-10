@@ -9,11 +9,6 @@ This is my personal website, (currently) built with Astro and TailwindCSS. This 
 * [Preview of the current state of the website](#preview-of-the-current-state-of-the-website)
 * [Contributing](#contributing)
 
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
-[![Formatted with Biome](https://img.shields.io/badge/Formatted_with-Biome-60a5fa?style=flat&logo=biome)](https://biomejs.dev/)
-[![Linted with Biome](https://img.shields.io/badge/Linted_with-Biome-60a5fa?style=flat&logo=biome)](https://biomejs.dev)
-[![Checked with Biome](https://img.shields.io/badge/Checked_with-Biome-60a5fa?style=flat&logo=biome)](https://biomejs.dev)
-
 ## General notes
 
 * The keywords MUST, MUST NOT, REQUIRED, SHOULD, SHOULD NOT, RECOMMENDED, MAY, and OPTIONAL are to be interpreted as described in [RFC 2119](https://www.ietf.org/rfc/rfc2119.txt). This applies to all documentation, AI instructions, agent prompts, and automation rules in this repository.

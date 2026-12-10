@@ -38,6 +38,8 @@ A `LISTEN` line means a server runs; only the header line means none does. The e
 
 When the work needs its own server (for example `astro preview` of a build, or a temporary HTTP server), start it on a free port from `4400` to `4499`, do the work, and stop it. Playwright starts and stops its own `webServer` on port `4400`.
 
+Stop a separate server by its process id (find it with `ss -ltnp | grep :<port>`, then `kill <pid>`). Do not use `npx astro dev stop` for it: that command ignores `--port` and can stop the server on `4321` instead.
+
 ## Reporting
 
 In the final summary, say which case applied in one short line: the existing server was used (and restarted, if it was), or a server was started and stopped.

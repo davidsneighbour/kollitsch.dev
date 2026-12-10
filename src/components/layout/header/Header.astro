@@ -476,6 +476,108 @@ if (!activeItem && import.meta.env.DEV) {
   })();
 </script>
 
+<script>
+  import { brandMorph } from '@utils/brand-morph.pure.ts';
+
+  let cleanupBrandMorph: (() => void) | undefined;
+
+  /**
+   * Measures the large header wordmark and the navigation wordmark, and
+   * writes the start transform and the scroll range of the hand-over
+   * animation to custom properties. CSS runs the animation on a scroll
+   * timeline, so nothing runs per scroll frame here; this only re-measures
+   * when the header or the navigation changes size.
+   */
+  function initBrandMorph(): void {
+    cleanupBrandMorph?.();
+    cleanupBrandMorph = undefined;
+
+    const hero = document.querySelector<HTMLElement>('.site-title-hero');
+    const header = document.querySelector<HTMLElement>('#site-header');
+    const heroLogo = hero?.querySelector<SVGSVGElement>('.site-title-logo');
+    const brandLogo = header?.querySelector<SVGSVGElement>(
+      '#navbar-brand .navbar-brand-logo',
+    );
+    const trigger = document.querySelector<HTMLElement>('[data-mesh-trigger]');
+    if (!hero || !header || !heroLogo || !brandLogo) return;
+
+    const targets = [hero, header];
+    const disable = (): void => {
+      for (const target of targets) target.removeAttribute('data-brand-morph');
+    };
+
+    const measure = (): void => {
+      // The attribute changes the compact layout (the brand region stays
+      // laid out before the header leaves view), so set it before measuring.
+      for (const target of targets) target.setAttribute('data-brand-morph', '');
+      const paused = [hero, heroLogo, brandLogo];
+      for (const element of paused) element.style.animation = 'none';
+
+      const scrollY = window.scrollY;
+      const heroBox = hero.getBoundingClientRect();
+      const heroLogoBox = heroLogo.getBoundingClientRect();
+      const brandBox = brandLogo.getBoundingClientRect();
+      const headerBox = header.getBoundingClientRect();
+      // The navigation is sticky: take its offset in the page flow from the
+      // element right above it, and the wordmark's offset inside it.
+      const navigationTop =
+        (trigger ?? hero).getBoundingClientRect().bottom + scrollY;
+
+      for (const element of paused) element.style.removeProperty('animation');
+
+      const morph = brandMorph({
+        brand: {
+          left: brandBox.left,
+          top: navigationTop + brandBox.top - headerBox.top,
+          width: brandBox.width,
+        },
+        hero: {
+          left: heroLogoBox.left,
+          top: heroLogoBox.top + scrollY,
+          width: heroLogoBox.width,
+        },
+        rangeEnd: navigationTop,
+        rangeStart: heroBox.top + scrollY,
+      });
+
+      if (!morph) {
+        disable();
+        return;
+      }
+
+      header.style.setProperty('--brand-morph-x', `${morph.x}px`);
+      header.style.setProperty('--brand-morph-y', `${morph.y}px`);
+      header.style.setProperty('--brand-morph-scale', String(morph.scale));
+      for (const target of targets) {
+        target.style.setProperty('--brand-morph-start', `${morph.start}px`);
+        target.style.setProperty('--brand-morph-end', `${morph.end}px`);
+      }
+    };
+
+    let frame = 0;
+    const schedule = (): void => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+
+    measure();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(hero);
+    observer.observe(header);
+
+    cleanupBrandMorph = () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }
+
+  document.addEventListener('astro:page-load', initBrandMorph);
+  document.addEventListener('astro:before-swap', () => {
+    cleanupBrandMorph?.();
+    cleanupBrandMorph = undefined;
+  });
+</script>
+
 <style is:global>
   #site-header {
     container: site-header / inline-size;
@@ -505,6 +607,68 @@ if (!activeItem && import.meta.env.DEV) {
     transition:
       opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
       transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /*
+   * Wordmark hand-over: while the page scrolls from the top of the large
+   * header to the point where this navigation sticks, the navigation
+   * wordmark travels from the large header wordmark to its own place and
+   * shrinks to its own size. The animation is linked to the scroll
+   * position (no easing, no lag), so it follows the scroll directly. The
+   * script above measures the start transform and the scroll range
+   * (--brand-morph-*) and sets [data-brand-morph] when they are valid.
+   * The large wordmark hands over in the first 0.5% of the range (see
+   * SiteTitle.astro). Without support for scroll timelines, and under
+   * reduced motion, the wordmark fades in as before.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      [data-brand-morph] #navbar-brand {
+        opacity: 100%;
+        transform: none;
+        transition: none;
+      }
+
+      /* The link keeps its own hit area in the navigation; the moving
+         picture does not block the large header link (or its hover) below. */
+      #site-header[data-brand-morph] .navbar-brand-logo {
+        pointer-events: none;
+        transform-origin: 0 0;
+        animation: navbar-brand-morph linear both;
+        animation-timeline: scroll(root);
+        animation-range: var(--brand-morph-start) var(--brand-morph-end);
+      }
+
+      /* Compact navigation hides the brand region until the large header
+         leaves view. Keep it laid out, but out of the flow, so the
+         wordmark has a place to travel to without changing the row. */
+      @container site-header (width < 48rem) {
+        #site-header[data-brand-morph]:not([data-scrolled])
+          [data-nav-search-region-left] {
+          display: flex;
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: min(1rem, 16px);
+        }
+      }
+    }
+  }
+
+  @keyframes navbar-brand-morph {
+    0% {
+      opacity: 0%;
+      transform: translate(var(--brand-morph-x), var(--brand-morph-y))
+        scale(var(--brand-morph-scale));
+    }
+
+    0.5% {
+      opacity: 100%;
+    }
+
+    100% {
+      opacity: 100%;
+      transform: none;
+    }
   }
 
   /* Scrolled state: slightly deeper shadow */

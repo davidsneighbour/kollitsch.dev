@@ -108,6 +108,8 @@ The header system is responsible for:
 * The sticky brand is associated with the site title placeholder via `siteTitleId`
 * The sticky brand visibility changes when the site title placeholder enters or leaves view
 * The sticky brand behaviour is driven by viewport visibility, not by arbitrary timeouts
+* With motion allowed and scroll timelines supported, the sticky brand moves and scales from the site title logo to its navigation place, linked directly to the scroll position, and the site title logo fades out at the first scrolled pixels
+* Under reduced motion or without scroll timelines, the sticky brand fades in when the site title placeholder leaves view
 
 ### Mobile navigation behaviour
 
@@ -164,6 +166,10 @@ The header system is responsible for:
   * verifies presence of navigation links
   * verifies theme selector accessibility
   * verifies mobile menu markup hooks
+
+* `brand-morph.pure.test.ts`
+  * verifies the start translation, scale, and scroll range of the wordmark hand-over
+  * verifies that unusable measurements disable the hand-over
 
 * `Progress.test.ts`
   * verifies progress element markup

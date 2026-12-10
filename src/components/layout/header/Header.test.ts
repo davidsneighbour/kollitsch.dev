@@ -149,6 +149,27 @@ describe('mobile menu state', () => {
   });
 });
 
+describe('wordmark hand-over', () => {
+  it('runs only with motion allowed and scroll timelines supported', async () => {
+    const source = await (await import('node:fs/promises')).readFile(
+      new URL('./Header.astro', import.meta.url),
+      'utf8',
+    );
+    const gate = source.indexOf(
+      '@media (prefers-reduced-motion: no-preference)',
+    );
+    const supports = source.indexOf('@supports (animation-timeline: scroll())');
+    const morph = source.indexOf('animation: navbar-brand-morph');
+    expect(gate).toBeGreaterThan(-1);
+    expect(supports).toBeGreaterThan(gate);
+    expect(morph).toBeGreaterThan(supports);
+    expect(source).toContain('animation-timeline: scroll(root)');
+    expect(source).toContain(
+      'animation-range: var(--brand-morph-start) var(--brand-morph-end)',
+    );
+  });
+});
+
 describe('compact scrolled brand', () => {
   it('shows the smaller combination mark in the compact brand', async () => {
     const source = await (await import('node:fs/promises')).readFile(

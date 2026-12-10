@@ -2,10 +2,10 @@
 title: SiteTitle
 tags: []
 created: 2026-07-26T00:00:00+07:00
-updated: 2026-11-26T00:00:00+07:00
+updated: 2026-12-11T00:00:00+07:00
 ---
 
-Renders the large header title as the brand combination mark. On pointer hover the logo turns primary green, then stays as a faint green imprint blended into the header photo that grows out behind it. The header fades and lifts as the user scrolls past it.
+Renders the large header title as the brand combination mark. On pointer hover the logo turns primary green, then stays as a faint green imprint blended into the header photo that grows out behind it. The header fades and lifts as the user scrolls past it, and the logo hands over to the brand in the sticky navigation.
 
 ## File locations
 
@@ -41,6 +41,10 @@ The link to the homepage (`getHomepageUrl()`) contains the inline SVG combinatio
 
 The outer `<header class="site-title-hero">` uses a scroll-driven `view()` timeline (`animation-range: exit 0% exit 100%`) to run the `site-title-exit` keyframes: opacity to zero, `12px` upward, and a slight scale-down. The header uses `overflow: clip`, not `overflow: hidden`, because `hidden` establishes a scroll container that breaks `animation-timeline: view()`. See [Site title animations](../../../../theme/site-title.md).
 
+### Wordmark hand-over
+
+When `Header.astro` sets `data-brand-morph` and the `--brand-morph-start` and `--brand-morph-end` range on the header, the logo runs the `site-title-logo-handoff` keyframes on `animation-timeline: scroll(root)` over that range: it fades out over the first 0.5%, while the navigation brand takes its place and travels to the navigation (see [Header](../header.md)). The fade uses opacity, not visibility, so the link stays in the accessibility tree. It applies only under `prefers-reduced-motion: no-preference` and `@supports (animation-timeline: scroll())`.
+
 ### Hover reveal (`@media (hover: hover) and (pointer: fine)`)
 
 - **Background reveal**: `.site-title-hero::after` holds the header photo (`--headline-bg`). It starts at `clip-path: inset(22% 8% round 48px)` and `opacity: 0%`, and expands to `inset(0% round 0)` over 0.9 seconds (`cubic-bezier(0.785, 0.135, 0.15, 0.86)`), fading in over 0.35 seconds after a 0.1 second delay.
@@ -51,7 +55,7 @@ The outer `<header class="site-title-hero">` uses a scroll-driven `view()` timel
 
 ### Reduced motion
 
-Under `prefers-reduced-motion: reduce`, the scroll-exit animation is turned off and the hover transitions become short opacity-only `ease` transitions.
+Under `prefers-reduced-motion: reduce`, the scroll-exit animation and the wordmark hand-over are turned off and the hover transitions become short opacity-only `ease` transitions.
 
 ## Extending
 

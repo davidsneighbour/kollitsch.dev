@@ -186,6 +186,37 @@ const headlineImage = await getImage(wordmarkArtwork.image);
     }
   }
 
+  /*
+   * Wordmark hand-over (see Header.astro): from the first scrolled pixels,
+   * the navigation wordmark takes this wordmark's place and travels to the
+   * navigation, so this one fades out over the first 0.5% of the same
+   * scroll range. Opacity, not visibility, keeps the link in the
+   * accessibility tree. Header.astro sets [data-brand-morph] and the range.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      /* stylelint-disable-next-line selector-pseudo-class-no-unknown */
+      .site-title-hero[data-brand-morph]
+        .site-title-link
+        :global(.site-title-logo) {
+        animation: site-title-logo-handoff linear both;
+        animation-timeline: scroll(root);
+        animation-range: var(--brand-morph-start) var(--brand-morph-end);
+      }
+    }
+  }
+
+  @keyframes site-title-logo-handoff {
+    0% {
+      opacity: 100%;
+    }
+
+    0.5%,
+    100% {
+      opacity: 0%;
+    }
+  }
+
   @keyframes site-title-exit {
     from {
       opacity: 100%;

@@ -67,7 +67,7 @@
   },
   "wireit": {
     "build": {
-      "command": "npm run build:pagefind && npm run docs:api",
+      "command": "npm run build:pagefind",
       "dependencies": [
         "build:prune-prototypes"
       ]

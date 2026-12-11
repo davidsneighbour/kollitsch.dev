@@ -25,7 +25,7 @@ are served from their documentation-relative paths, so
 http://127.0.0.1:4322/typography.md
 ```
 
-Extensionless routes also work for convenience:
+Routes without the `.md` extension also work:
 
 ```text
 http://127.0.0.1:4322/typography
@@ -47,11 +47,6 @@ sidebar short even as the number of documented components grows. Secondary and
 tertiary groups are indented progressively so nested levels are visually
 distinct from top-level sections. Files directly at the documentation root are
 listed flat, with no group wrapper.
-
-`documentation/api/` holds generated TypeDoc output (see `npm run docs:api`).
-It is never scanned for Markdown or expanded into individual nav entries;
-instead it appears as a single `API reference` link that opens the generated
-site in a new tab.
 
 Override the documentation server host or port with environment variables:
 

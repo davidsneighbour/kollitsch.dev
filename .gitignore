@@ -118,9 +118,6 @@ dist
 
 # End of https://www.toptal.com/developers/gitignore/api/node,astro
 
-# TypeDoc generated API docs
-documentation/api
-
 # Animation-plan scratch pads (improve-animations skill output) — local only
 plans/
 

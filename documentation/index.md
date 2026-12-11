@@ -1,10 +1,9 @@
 # Documentation
 
-Reference documentation for KOLLITSCH.dev, covering site behaviour, content
-conventions, and generated API output.
+Reference documentation for KOLLITSCH.dev, covering site behaviour and content
+conventions.
 
-Use the sidebar to browse by area. `API reference` links to the generated
-TypeDoc output under `documentation/api/` and opens in a new tab.
+Use the sidebar to browse by area.
 
 Key content references include [Frontmatter](content/frontmatter.md),
 [Tags](content/tags.md), [archived links](content/archived-links.md), draft visibility, feed headers,

@@ -20,9 +20,6 @@ const defaultDocumentationRoot = path.join(projectRoot, 'documentation');
 const defaultHost = '192.168.1.201';
 const defaultPort = 4322;
 
-/** Generated API docs live under this folder; treated as a single nav leaf, never expanded. */
-const generatedApiDirName = 'api';
-
 const staticFileContentTypes: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -145,9 +142,7 @@ function buildDocumentationNavTree(
     for (const segment of dirSegments) {
       let child = node.children.get(segment);
       if (!child) {
-        child = newNavNode(
-          segment === generatedApiDirName ? 'API' : titleCase(segment),
-        );
+        child = newNavNode(titleCase(segment));
         node.children.set(segment, child);
       }
       node = child;
@@ -156,10 +151,6 @@ function buildDocumentationNavTree(
   }
 
   return root;
-}
-
-function navGroupPriority(segment: string): number {
-  return segment === generatedApiDirName ? 0 : 1;
 }
 
 function navNodeContainsRoutePath(
@@ -179,10 +170,7 @@ function renderNavPageLink(
 ): string {
   const active = page.routePath === currentRoutePath;
   const ariaCurrent = active ? ' aria-current="page"' : '';
-  const target = page.routePath.startsWith(`/${generatedApiDirName}/`)
-    ? ' target="_blank" rel="noopener"'
-    : '';
-  return `<li><a href="${escapeHtml(page.routePath)}"${ariaCurrent}${target}>${escapeHtml(page.title)}</a></li>`;
+  return `<li><a href="${escapeHtml(page.routePath)}"${ariaCurrent}>${escapeHtml(page.title)}</a></li>`;
 }
 
 function renderNavGroup(
@@ -206,11 +194,7 @@ function renderNavNodeChildren(
     .join('\n');
 
   const childGroups = [...node.children.entries()]
-    .sort(([segmentA, nodeA], [segmentB, nodeB]) => {
-      const priorityDiff = navGroupPriority(segmentA) - navGroupPriority(segmentB);
-      if (priorityDiff !== 0) return priorityDiff;
-      return nodeA.title.localeCompare(nodeB.title);
-    })
+    .sort(([, nodeA], [, nodeB]) => nodeA.title.localeCompare(nodeB.title))
     .map(([segment, child]) => renderNavGroup(segment, child, currentRoutePath))
     .join('\n');
 
@@ -226,21 +210,11 @@ async function fileExists(filePath: string): Promise<boolean> {
   }
 }
 
-async function directoryExists(directoryPath: string): Promise<boolean> {
-  try {
-    const stats = await fs.stat(directoryPath);
-    return stats.isDirectory();
-  } catch {
-    return false;
-  }
-}
-
 async function collectMarkdownFiles(directory: string): Promise<string[]> {
   const entries = await fs.readdir(directory, { withFileTypes: true });
   const files = await Promise.all(
     entries.map(async (entry) => {
       if (entry.isDirectory()) {
-        if (entry.name === generatedApiDirName) return [];
         return collectMarkdownFiles(path.join(directory, entry.name));
       }
       const entryPath = path.join(directory, entry.name);
@@ -268,14 +242,6 @@ export async function listDocumentationPages(
     }),
   );
 
-  if (await directoryExists(path.join(root, generatedApiDirName))) {
-    pages.push({
-      filePath: path.join(root, generatedApiDirName, 'index.html'),
-      routePath: `/${generatedApiDirName}/index.html`,
-      title: 'API reference',
-    });
-  }
-
   return pages;
 }
 
@@ -285,17 +251,6 @@ export async function resolveDocumentationFile(
 ): Promise<string | undefined> {
   const root = path.resolve(documentationRoot);
   const decodedPath = decodeURIComponent(requestPath.split('?')[0] ?? '/');
-
-  if (decodedPath.startsWith(`/${generatedApiDirName}/`)) {
-    const absolutePath = path.resolve(root, `.${decodedPath}`);
-    if (
-      isWithinDirectory(root, absolutePath) &&
-      (await fileExists(absolutePath))
-    ) {
-      return absolutePath;
-    }
-    return undefined;
-  }
 
   const normalizedPath = decodedPath === '/' ? '/index.md' : decodedPath;
   const candidates = normalizedPath.endsWith('.md')

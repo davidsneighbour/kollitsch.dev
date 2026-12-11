@@ -113,7 +113,6 @@
     "worker:preview": "wireit",
     "lint:design": "design.md lint DESIGN.md",
     "lint:design:diff": "design.md diff DESIGN.md",
-    "docs:api": "typedoc",
     "build:favicons": "node src/assets/favicon/regenerate.ts",
     "build:image-index": "node src/scripts/build/build-image-index.ts --images src/assets/images --frontmatter-db .frontmatter/database/mediaDb.json --out src/content/_generated/image-index.json --cache .cache/image-index/cache.json --lqip-width 24 --concurrency 4",
     "build:ogimages": "node src/scripts/build/build-og-images.ts",
@@ -275,7 +274,7 @@
       ]
     },
     "build": {
-      "command": "npm run build:pagefind && npm run docs:api",
+      "command": "npm run build:pagefind",
       "dependencies": [
         "build:prune-prototypes"
       ]
@@ -577,7 +576,6 @@
     "vite": "8.4.2",
     "brace-expansion": "5.1.4",
     "@google/design.md": "0.5.0",
-    "typedoc": "0.28.20",
     "png-to-ico": "3.0.2",
     "@frontmatter/extensibility": "0.0.18",
     "@lucide/astro": "1.89.0",

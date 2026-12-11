@@ -6,7 +6,7 @@ The normal production build is cache-preserving:
 npm run build
 ```
 
-It runs the image-index prebuild, `astro check`, `astro build`, removes the generated `dist/test/` route output, builds the Pagefind search index, and refreshes API documentation. During `astro build`, the `dnb-prune-image-assets` integration removes image files in `dist/assets/` that are not referenced by any generated text output, so source originals emitted while creating responsive variants are not uploaded to Cloudflare. It does not delete `.astro`, `node_modules/.astro`, `.cache/image-index`, or `.cache/social-images`. Social/OG image generation is **not** part of the normal build — see "Social/OG images" below.
+It runs the image-index prebuild, `astro check`, `astro build`, removes the generated `dist/test/` route output, and builds the Pagefind search index. During `astro build`, the `dnb-prune-image-assets` integration removes image files in `dist/assets/` that are not referenced by any generated text output, so source originals emitted while creating responsive variants are not uploaded to Cloudflare. It does not delete `.astro`, `node_modules/.astro`, `.cache/image-index`, or `.cache/social-images`. Social/OG image generation is **not** part of the normal build — see "Social/OG images" below.
 
 Use the clean build only when processed image output must be regenerated from source:
 
@@ -31,7 +31,7 @@ npm run build:ogimages -- --check                    # validate only, no writes;
 npm run build:ogimages -- --file="src/content/blog/2026/example/index.md"  # one or more specific posts
 ```
 
-`--check` is wired into `npm run check` (via the `check:ogimages` wireit task), and `npm run check:ogimages` runs the same check on its own, so a CI run that calls `npm run check` catches missing/stale/orphaned social images. On failure it prints a hint to run `npm run build:ogimages` and commit the result before deploying.
+`--check` is wired into `npm run check` (via the `check:ogimages` `wireit` task), and `npm run check:ogimages` runs the same check on its own, so a CI run that calls `npm run check` catches missing/stale/orphaned social images. On failure it prints a hint to run `npm run build:ogimages` and commit the result before deploying.
 
 Staleness is tracked in a fingerprint manifest at `.cache/social-images/manifest.json` (not tracked in Git) rather than in the filename, since filenames are deterministic. The fingerprint covers title, publish/modified date, resolved background image, dimensions, format, and a `TEMPLATE_VERSION` constant in `src/utils/social-image/template.ts` — bump that constant after any visual change to invalidate every existing image.
 

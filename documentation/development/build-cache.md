@@ -6,7 +6,7 @@ The normal production build is cache-preserving:
 npm run build
 ```
 
-It runs the image-index prebuild, `astro check`, `astro build`, removes the generated `dist/test/` route output, and builds the Pagefind search index. During `astro build`, the `dnb-prune-image-assets` integration removes image files in `dist/assets/` that are not referenced by any generated text output, so source originals emitted while creating responsive variants are not uploaded to Cloudflare. It does not delete `.astro`, `node_modules/.astro`, `.cache/image-index`, or `.cache/social-images`. Social/OG image generation is **not** part of the normal build — see "Social/OG images" below.
+It runs the image-index prebuild, `astro check`, `astro build`, removes the generated `dist/test/` route output, and builds the Pagefind search index. During `astro build`, the `dnb-prune-image-assets` integration removes image files in `dist/assets/` that are not referenced by any generated text output, so source originals emitted while creating responsive variants are not uploaded to Cloudflare. It reads the text output once and looks up the image names in a set; only names it does not find that way go through a full substring search, so the step takes well under a second. It does not delete `.astro`, `node_modules/.astro`, `.cache/image-index`, or `.cache/social-images`. Social/OG image generation is **not** part of the normal build — see "Social/OG images" below.
 
 Use the clean build only when processed image output must be regenerated from source:
 

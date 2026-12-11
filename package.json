@@ -335,10 +335,10 @@
       "command": "node src/scripts/hosting/cloudflare-auth-check.ts"
     },
     "deploy:build": {
-      "command": "npm run build",
+      "command": "npm run build && npm run check:scripts && npm run check:types",
       "dependencies": [
         "deploy:auth-check",
-        "check"
+        "check:ogimages"
       ]
     },
     "deploy:bundle": {

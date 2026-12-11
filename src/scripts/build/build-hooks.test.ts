@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const { execFile } = vi.hoisted(() => ({ execFile: vi.fn() }));
 vi.mock('node:child_process', () => ({ execFile }));
 
-import { buildHooks } from './build-hooks.ts';
+import { buildHooks, collectImageFilenames, findUnreferencedFilenames } from './build-hooks.ts';
 
 const logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn() };
 
@@ -48,5 +48,25 @@ describe('optional follower feed generation', () => {
         await generateFeeds();
         expect(execFile).not.toHaveBeenCalled();
         expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('Skipping feed generation'));
+    });
+});
+
+describe('image asset reference search', () => {
+    it('collects whole image filenames from build output', () => {
+        const text = '<img src="/assets/a.Ab_1-x.webp" srcset="/assets/b.C2.avif 640w, /assets/c.JPG 2x">'
+            + ' url(\\/assets\\/d.png) text without images';
+        expect(collectImageFilenames(text)).toEqual(new Set(['a.Ab_1-x.webp', 'b.C2.avif', 'c.JPG', 'd.png']));
+    });
+
+    it('returns only filenames that the output does not contain', () => {
+        const text = '<img src="/assets/used.Ab1.webp"><a href="/assets/linked.jpeg">';
+        const result = findUnreferencedFilenames(['used.Ab1.webp', 'linked.jpeg', 'unused.Zz9.png'], text);
+        expect(result).toEqual(new Set(['unused.Zz9.png']));
+    });
+
+    it('keeps substring matches like the plain includes() search', () => {
+        // The collected token is "prefix.photo.webp", so only the includes() fallback finds "photo.webp".
+        const result = findUnreferencedFilenames(['photo.webp'], 'see /assets/prefix.photo.webp');
+        expect(result).toEqual(new Set());
     });
 });

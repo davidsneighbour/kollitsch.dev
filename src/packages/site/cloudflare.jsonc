@@ -28,11 +28,15 @@
     "deploy:auth-check": {
       "command": "node src/scripts/hosting/cloudflare-auth-check.ts"
     },
+    // Runs the parts of `check` that `npm run build` does not run itself.
+    // `npm run build` already runs `astro check`, so depending on `check`
+    // would run it twice. The type checks run after the build, because
+    // `astro check` refreshes the generated `.astro` types first.
     "deploy:build": {
-      "command": "npm run build",
+      "command": "npm run build && npm run check:scripts && npm run check:types",
       "dependencies": [
         "deploy:auth-check",
-        "check"
+        "check:ogimages"
       ]
     },
     "deploy:bundle": {

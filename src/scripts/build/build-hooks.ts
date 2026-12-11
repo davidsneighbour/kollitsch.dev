@@ -44,6 +44,51 @@ async function listFiles(root: string): Promise<string[]> {
     return files.flat();
 }
 
+const filenameCharacter = /[A-Za-z0-9._-]/;
+const imageExtensionPattern = /\.(?:avif|gif|jpe?g|png|webp)/gi;
+
+/**
+ * Collects every image-like filename that appears in `text`, in one pass.
+ *
+ * For each image extension it finds, it walks back over filename characters
+ * (`A-Z`, `a-z`, `0-9`, `.`, `_`, `-`) to the start of the name. Astro's
+ * hashed asset names use only these characters.
+ *
+ * @param text - The build output text to scan.
+ * @returns The set of filenames that the text contains.
+ */
+export function collectImageFilenames(text: string): Set<string> {
+    const names = new Set<string>();
+    for (const match of text.matchAll(imageExtensionPattern)) {
+        const end = match.index + match[0].length;
+        let start = match.index;
+        while (start > 0 && filenameCharacter.test(text.charAt(start - 1))) start -= 1;
+        names.add(text.slice(start, end));
+    }
+    return names;
+}
+
+/**
+ * Returns the filenames that `text` does not contain as a substring.
+ *
+ * A fast set lookup finds the filenames that the text uses as whole names.
+ * Only the rest go through the slow `String.includes()` check, so the result
+ * is the same as checking every filename with `includes()`.
+ *
+ * @param filenames - The filenames to look for.
+ * @param text - The build output text to search.
+ * @returns The filenames that do not occur in the text.
+ */
+export function findUnreferencedFilenames(filenames: readonly string[], text: string): Set<string> {
+    const referenced = collectImageFilenames(text);
+    const unreferenced = new Set<string>();
+    for (const filename of filenames) {
+        if (referenced.has(filename) || text.includes(filename)) continue;
+        unreferenced.add(filename);
+    }
+    return unreferenced;
+}
+
 async function pruneUnreferencedImageAssets(outDir: string): Promise<{ count: number; bytes: number }> {
     const assetsDir = path.join(outDir, 'assets');
 
@@ -57,20 +102,25 @@ async function pruneUnreferencedImageAssets(outDir: string): Promise<{ count: nu
     const imageAssets = files.filter((file) => {
         return path.dirname(file) === assetsDir && prunableImageExtensions.has(extname(file).toLowerCase());
     });
+    const imageAssetSet = new Set(imageAssets);
     const searchableFiles = files.filter((file) => {
-        return !imageAssets.includes(file) && searchableOutputExtensions.has(extname(file).toLowerCase());
+        return !imageAssetSet.has(file) && searchableOutputExtensions.has(extname(file).toLowerCase());
     });
 
     const outputText = (
         await Promise.all(searchableFiles.map((file) => readFile(file, 'utf8').catch(() => '')))
     ).join('\n');
 
+    const unreferenced = findUnreferencedFilenames(
+        imageAssets.map((imageAsset) => path.basename(imageAsset)),
+        outputText,
+    );
+
     let count = 0;
     let bytes = 0;
 
     for (const imageAsset of imageAssets) {
-        const filename = path.basename(imageAsset);
-        if (outputText.includes(filename)) continue;
+        if (!unreferenced.has(path.basename(imageAsset))) continue;
 
         const fileStat = await stat(imageAsset);
         await rm(imageAsset);

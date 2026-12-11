@@ -123,8 +123,8 @@ npm run deploy
 
 `npm run deploy` runs the deployment pipeline in this order:
 
-1. `npm run deploy:auth-check` and `npm run check`
-2. `npm run build`
+1. `npm run deploy:auth-check` and `npm run check:ogimages`
+2. `npm run build`, which runs `astro check` once, then `npm run check:scripts` and `npm run check:types`
 3. `npm run hosting:check`
 4. `npm run deploy:bundle` (`vite build --config vite.worker.config.ts`)
 5. `cf deploy --prebuilt`

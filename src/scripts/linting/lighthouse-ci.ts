@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // CI Lighthouse runner — runs mobile + desktop profiles, saves JSON reports, appends scores to src/data/lighthouse/history.json.
-// node src/scripts/linting/lighthouse-ci.ts [--url=...]
+// node src/scripts/linting/lighthouse-ci.ts [--url=...] [--chrome-attempts=3] [--chrome-timeout=60]
 
 import path from 'node:path';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import process from 'node:process';
 import { execSync } from 'node:child_process';
-import { launch } from 'chrome-launcher';
 import lighthouse from 'lighthouse';
+import { launchChromeWithRetry, parsePositiveInteger } from './chrome-launch.ts';
 import { configs, buildLhConfig, extractScores } from '../../config/lighthouse/index.ts';
 
 function arg(flag: string): string | undefined {
@@ -18,6 +18,8 @@ function arg(flag: string): string | undefined {
 }
 
 const url = arg('url') ?? process.env.LH_URL ?? 'https://kollitsch.dev/';
+const chromeAttempts = parsePositiveInteger('chrome-attempts', arg('chrome-attempts'), 3);
+const chromeTimeoutSeconds = parsePositiveInteger('chrome-timeout', arg('chrome-timeout'), 60);
 const outputDir = path.resolve('reports/lighthouse');
 const historyPath = path.resolve('src/data/lighthouse/history.json');
 
@@ -29,7 +31,7 @@ async function runProfile(profileName: string): Promise<Record<string, number>> 
 
   console.log(`Running ${profile.name} — ${profile.description}`);
 
-  const chrome = await launch({ chromeFlags: ['--headless', '--no-sandbox', '--disable-dev-shm-usage'] });
+  const chrome = await launchChromeWithRetry({ attempts: chromeAttempts, timeoutSeconds: chromeTimeoutSeconds });
   let lhr: lighthouse.LH.Result;
   try {
     const result = await lighthouse(url, { port: chrome.port, output: 'json' }, buildLhConfig(profile));

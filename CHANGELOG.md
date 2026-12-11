@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.10.1](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.10.0...v3.10.1) (2026-12-11)
+
+### Fix
+
+* **scripts:** balance the title lines on social images ([033da27](https://github.com/davidsneighbour/kollitsch.dev/commit/033da2736b9de24f2d76e17e1ab661dd502acc01)), closes [#2284](https://github.com/davidsneighbour/kollitsch.dev/issues/2284)
+* **scripts:** drop the site postfix from OG image titles ([0fea512](https://github.com/davidsneighbour/kollitsch.dev/commit/0fea5123c9129e70e6f66dfcad310a22003e6579)), closes [#2255](https://github.com/davidsneighbour/kollitsch.dev/issues/2255)
+
 ## [3.10.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.9.0...v3.10.0) (2026-12-10)
 
 ### Feat

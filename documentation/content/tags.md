@@ -2,7 +2,7 @@
 title: Tags
 tags: []
 created: 2026-07-28T00:00:00+07:00
-updated: 2026-09-16T00:00:00+07:00
+updated: 2026-12-12T00:00:00+07:00
 ---
 
 Tags connect blog posts, tag archive pages, featured tag cards, and the public
@@ -46,7 +46,7 @@ tags: ["astro", "100-days-to-offload"]
 ```
 
 Every tag used by a post can generate a tag archive route. A tag does not need a
-metadata file to be routeable, but metadata files are preferred for tags that
+metadata file to get a route, but metadata files are preferred for tags that
 need a controlled label, aliases, featured-card data, or overview options.
 
 ## Tag Metadata
@@ -82,7 +82,7 @@ cover:
 | `linktitle` | no | Plain-text label used in tag links; falls back to `title` |
 | `aliases` | no | Lowercase alternative ids that resolve to the canonical tag |
 | `badge` | no | Badge presentation metadata; see [Tag Badges](#tag-badges) |
-| `description` | no | Markdown-capable tag description |
+| `description` | yes | Non-empty, Markdown-capable tag description; the tag page shows it in the intro and uses it as the meta description |
 | `featured` | no | Enables the tag card on the tag overview when the tag is present |
 | `weight` | no | Sort weight for featured-tag helpers; defaults to `0` |
 | `cover` | no | Cover image or video metadata for tag cards |
@@ -118,14 +118,14 @@ badge:
 | `class` | no | Extra Tailwind classes as a string or list; appended after the variant classes |
 | `icon.name` | no | Icon name registered in `src/utils/icon-names.ts`, rendered inside the badge via `@components/shared/elements/Icon.astro` |
 | `icon.position` | no | `inline-start` or `inline-end`; defaults to `inline-start` |
-| `icon.color` | no | Optional inline icon colour override |
+| `icon.color` | no | Optional inline CSS `color` override for the icon |
 
 Do not use the old top-level `class` or `icon` fields for new tag metadata.
 Keep presentation metadata under `badge`.
 
 Omit `variant` entirely unless a tag genuinely needs to look different from
 every other tag. The `Badge` component's own default (`variant` unset) already
-renders in the site's green brand colour, so most tags need only `badge.icon`.
+renders in the site's green brand style, so most tags need only `badge.icon`.
 Setting `variant: gray` (or any other named variant) is a deliberate visual
 override, not a neutral/default choice — it was mistakenly applied to a few
 "special" tags (`David's Neighbour`, `Kurzschnitte`, `For the OCD inflicted`)
@@ -140,8 +140,8 @@ The tag overview at `/tags/` has two different tag sets:
 - The search index uses `getTags({ order: 'label-asc', threshold: 1 })`, so it
   can find every tag with at least one post.
 
-The search field displays the note “Showing tags used more than once. Search
-includes all tags.” The visible cloud is intentionally smaller, while search can
+The search field displays the note "Showing tags used more than once. Search
+includes all tags." The visible cloud is intentionally smaller, while search can
 surface single-use tags and tags hidden from the default cloud.
 
 The weighted font-size range is calculated only from tags visible in the default

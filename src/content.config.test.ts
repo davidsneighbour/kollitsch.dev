@@ -165,7 +165,11 @@ describe('blogSchema maintenance', () => {
 // Unknown icon names in content must fail at content validation
 // (`astro sync`/`astro check`), not when a page renders (#2050).
 describe('content icon names', () => {
-  const tag = { id: 'lab-notes', title: 'Lab Notes' };
+  const tag = {
+    description: 'Notes from the lab.',
+    id: 'lab-notes',
+    title: 'Lab Notes',
+  };
   const issueMessages = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
     result.error?.issues.map((issue) => issue.message) ?? [];
 
@@ -209,5 +213,35 @@ describe('content icon names', () => {
       sourcecode: { repo: { icon: 'simple-icons:github', source: 'https://example.com/repo' } },
     };
     expect(blogCollectionSchema.safeParse(registered).success).toBe(true);
+  });
+});
+
+describe('tag description', () => {
+  const tag = { id: 'lab-notes', title: 'Lab Notes' };
+
+  it('is required', () => {
+    const result = tagSchema.safeParse(tag);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(['description']);
+    expect(result.error?.issues[0]?.message).toBe(
+      'Tag `description` frontmatter is required.',
+    );
+  });
+
+  it('must not be empty or only whitespace', () => {
+    const result = tagSchema.safeParse({ ...tag, description: '   ' });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe(
+      'Tag `description` frontmatter MUST NOT be empty.',
+    );
+  });
+
+  it('is trimmed', () => {
+    const result = tagSchema.safeParse({
+      ...tag,
+      description: '  Notes from the lab.  ',
+    });
+    expect(result.success).toBe(true);
+    expect(result.data?.description).toBe('Notes from the lab.');
   });
 });

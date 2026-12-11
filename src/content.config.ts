@@ -138,10 +138,14 @@ export const tagSchema = z
     badge: tagBadge,
     class: z.string().optional(),
     cover: cover,
+    // Every tag file renders a tag page, so it needs a description for the
+    // page intro and the meta description, like a blog post.
     description: z
-      .string()
-      .optional()
-      .transform((val) => val?.trim() ?? undefined),
+      .string({ error: 'Tag `description` frontmatter is required.' })
+      .transform((val) => val.trim())
+      .refine((val) => val.length > 0, {
+        message: 'Tag `description` frontmatter MUST NOT be empty.',
+      }),
     featured: z.boolean().default(false).optional(),
     hideInTagCloud: z.boolean().default(false).optional(),
     icon: tagIcon,

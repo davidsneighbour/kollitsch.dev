@@ -95,7 +95,7 @@ See [Tags](tags.md) for the full tag model, badge presentation metadata,
 | `badge.variant` | no | `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`, `green`, `gray`, or `red` | Shared badge variant; defaults to `default`. |
 | `class` | no | `string` | Legacy top-level presentation class; do not use for new tag metadata. |
 | `cover` | no | object | Same cover object used by blog posts. |
-| `description` | no | `string` | Markdown-capable tag description. |
+| `description` | yes | `string` | Required non-empty, Markdown-capable tag description, trimmed before use. The tag page shows it in the intro and uses it as the meta description. |
 | `featured` | no | `boolean` | Makes the tag eligible for featured tag cards. |
 | `hideInTagCloud` | no | `boolean` | Hides the tag from the default weighted cloud only; see [Tags](tags.md). |
 | `icon` | no | `string` or object | Legacy top-level icon metadata; do not use for new tag metadata. |

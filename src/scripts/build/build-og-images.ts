@@ -104,7 +104,7 @@ export function findUnmatchedFiles(
 interface ParsedPost {
   id: string; // '2026/example-post'
   file: string; // absolute fs path
-  title: string; // plain text, postfixed
+  title: string; // plain text, without the head postfix
   date: Date | undefined;
   lastModified: Date | undefined;
   draft: boolean;
@@ -118,6 +118,30 @@ export function idFromFile(file: string): string {
 
 function stripHtmlTags(value: string): string {
   return value.replace(/<[^>]*>/g, '');
+}
+
+/**
+ * Plain-text title rendered on a post's social image. Uses the same
+ * preference as resolvePostTitle() in src/utils/content.ts (linktitle, then
+ * title, then the fallback; HTML tags stripped). The schema's `title` field
+ * is markdown-rendered to HTML for page display, so the raw (pre-transform)
+ * frontmatter value is used here instead.
+ *
+ * The `head.postfix` from src/data/setup.json is deliberately not appended:
+ * the image already shows the site wordmark, so the postfix would repeat
+ * the site name. See #2255.
+ */
+export function resolveImageTitle(
+  data: Readonly<Record<string, unknown>>,
+  fallback: string,
+): string {
+  const linktitle = data['linktitle'];
+  const title = data['title'];
+  const rawTitle =
+    (typeof linktitle === 'string' && linktitle.trim()) ||
+    (typeof title === 'string' && title.trim()) ||
+    fallback;
+  return stripHtmlTags(rawTitle);
 }
 
 function parsePostFile(file: string): ParsedPost | undefined {
@@ -137,15 +161,7 @@ function parsePostFile(file: string): ParsedPost | undefined {
     return undefined;
   }
 
-  // Image titles use the same plain-text preference as resolvePostTitle()
-  // in src/utils/content.ts (linktitle, then title; HTML tags stripped).
-  // The schema's `title` field is markdown-rendered to HTML for page
-  // display, so the raw (pre-transform) value is used here instead.
-  const rawTitle =
-    (typeof data['linktitle'] === 'string' && data['linktitle'].trim()) ||
-    (typeof data['title'] === 'string' && data['title'].trim()) ||
-    siteTitle;
-  const title = `${stripHtmlTags(rawTitle)}${setupHeadPostfix()}`;
+  const title = resolveImageTitle(data, siteTitle);
 
   return {
     cover: result.data.cover,
@@ -156,22 +172,6 @@ function parsePostFile(file: string): ParsedPost | undefined {
     lastModified: result.data.lastModified,
     title,
   };
-}
-
-let cachedPostfix: string | undefined;
-function setupHeadPostfix(): string {
-  if (cachedPostfix === undefined) {
-    // Deliberately re-read here rather than importing setup.json a second
-    // time: keeps this module's only site.json dependency inside
-    // site-info.ts, matched against the same 'head.postfix' field
-    // src/utils/content.ts uses.
-    const setupPath = path.resolve(process.cwd(), 'src/data/setup.json');
-    const raw = JSON.parse(fs.readFileSync(setupPath, 'utf8')) as {
-      head?: { postfix?: string };
-    };
-    cachedPostfix = raw.head?.postfix ?? '';
-  }
-  return cachedPostfix;
 }
 
 async function loadAllPosts(): Promise<ParsedPost[]> {

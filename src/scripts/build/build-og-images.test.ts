@@ -9,6 +9,7 @@ import {
   idFromFile,
   isImageStale,
   parseArgs,
+  resolveImageTitle,
   shouldGenerateDefault,
   stripSurroundingQuotes,
 } from './build-og-images.ts';
@@ -100,6 +101,40 @@ describe('findUnmatchedFiles', () => {
 
   it('returns an empty list when every path matches', () => {
     expect(findUnmatchedFiles(['/c/a.md'], ['/c/a.md'])).toEqual([]);
+  });
+});
+
+describe('resolveImageTitle', () => {
+  it('prefers linktitle over title', () => {
+    expect(
+      resolveImageTitle({ linktitle: 'Short', title: 'Long title' }, 'Site'),
+    ).toBe('Short');
+  });
+
+  it('uses title when linktitle is missing or blank', () => {
+    expect(resolveImageTitle({ title: 'Post title' }, 'Site')).toBe(
+      'Post title',
+    );
+    expect(resolveImageTitle({ linktitle: '  ', title: 'Post title' }, 'Site')).toBe(
+      'Post title',
+    );
+  });
+
+  it('falls back when neither field is a non-empty string', () => {
+    expect(resolveImageTitle({ title: 42 }, 'Site')).toBe('Site');
+    expect(resolveImageTitle({}, 'Site')).toBe('Site');
+  });
+
+  it('strips HTML tags and trims', () => {
+    expect(
+      resolveImageTitle({ title: '  Using <code>git</code> well ' }, 'Site'),
+    ).toBe('Using git well');
+  });
+
+  it('does not append the site head postfix', () => {
+    const result = resolveImageTitle({ title: 'Post title' }, 'Site');
+    expect(result).toBe('Post title');
+    expect(result).not.toContain('|');
   });
 });
 

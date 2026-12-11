@@ -25,7 +25,7 @@ Resolves the pre-generated social/OG image for a page and emits the matching `<m
 | `alt` | `string` | `openGraph.title` | Alt text used when `return="tag"` or `return="twitter"` |
 | `return` | `"og" \| "twitter" \| "path" \| "url" \| "tag"` | `"og"` | What the component emits: full OG meta tags, Twitter image meta tags, a site-relative web path, an absolute URL, or an `<img>` tag |
 
-Every generated social image is a fixed 1200×630 JPEG (`SOCIAL_IMAGE_WIDTH`/`SOCIAL_IMAGE_HEIGHT` in `paths.ts`); there is no per-call width/height/format override, since the component only resolves an already-generated static file.
+Every generated social image is a fixed 1200×630 JPEG (`SOCIAL_IMAGE_WIDTH`/`SOCIAL_IMAGE_HEIGHT` in `paths.ts`). The component has no per-call width/height/format override, because it only resolves an already-generated static file.
 
 ## Usage
 
@@ -73,8 +73,10 @@ See `npm run build:ogimages` (normal/`--force`/`--check`/`--file=` modes), docum
 - `npm run build:ogimages -- --check` — validates only, writes nothing, exits non-zero on problems (wired into `npm run check`).
 - Staged blog posts trigger incremental generation automatically via lint-staged, which also stages the resulting image additions/deletions in the same commit.
 
+The image shows the plain post title: `linktitle`, else `title`, with HTML tags removed (`resolveImageTitle()` in `src/scripts/build/build-og-images.ts`). It does not append the `head.postfix` from `src/data/setup.json`, because the image already shows the site wordmark.
+
 ## Extending the rendered layout
 
-To change the image layout (typography, colours, spacing), edit `markup()` in `src/utils/social-image/template.ts`. Bump `TEMPLATE_VERSION` in that same file after any visual change, so `build-og-images.ts`'s fingerprint check treats every existing image as stale and regenerates it on the next run. Remember: whenever a Tailwind `leading-*` utility is used in the Satori markup, an explicit `text-*` size must also be set on the same node, or Satori misrenders line height.
+To change the image layout (typography, colours, spacing), edit `markup()` in `src/utils/social-image/template.ts`. Bump `TEMPLATE_VERSION` in that same file after any visual change, so `build-og-images.ts`'s fingerprint check treats every existing image as stale and regenerates it on the next run. Remember: whenever a Tailwind `leading-*` utility is used in the Satori markup, an explicit `text-*` size must also be set on the same node, or Satori renders the line height incorrectly.
 
 The markup sets two values explicitly that Satori would otherwise derive differently since version 0.63: `font-weight:400` on the title, because only the 400 weight of Changa is registered and Satori now synthesises the default bold of `<h1>`, and `margin:20px 0` on the site title, because Satori now computes the default `1em` paragraph margin from the element's own font size. Keep both when you change the layout, or bump `TEMPLATE_VERSION` if the new layout is intended.

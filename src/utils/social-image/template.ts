@@ -18,7 +18,7 @@ type ReactNode = Parameters<typeof satori>[0];
 const log = createLogger({ slug: 'social-image:template' });
 
 /** Bump to invalidate every generated social image after a visual change. */
-export const TEMPLATE_VERSION = 1;
+export const TEMPLATE_VERSION = 2;
 
 const ChangaPath =
   './node_modules/@fontsource/changa-one/files/changa-one-latin-400-normal.woff';
@@ -90,6 +90,10 @@ export function buildOgOptions(width: number, height: number): SatoriOptions {
  * The site title sets `margin:20px 0` explicitly: since Satori 0.63 the default
  * `1em` paragraph margin uses the element's own font size, which moved the
  * footer up by 16px. Both pins keep the layout of the tracked images.
+ *
+ * The title sets `text-wrap:balance` so that its lines have nearly equal
+ * length and no single word is left alone on the last line. Satori applies
+ * it only to text without inline elements; image titles are plain text.
  */
 export function markup(
   title: string,
@@ -115,7 +119,7 @@ export function markup(
     <div style="${containerStyle}" tw="flex flex-col">
       <div style="font-family:'Exo 2',sans-serif;" tw="flex flex-col w-full h-full bg-[#09090b]/40 text-white text-xl">
         <div tw="flex flex-col flex-1 w-full p-10 text-xl">
-          <h1 style="font-family:'Changa';font-weight:400;line-height:1" tw="text-6xl text-white p-0 m-0">${title}</h1>
+          <h1 style="font-family:'Changa';font-weight:400;line-height:1;text-wrap:balance" tw="text-6xl text-white p-0 m-0">${title}</h1>
           <p tw="p-0 m-0 text-xl">by ${siteAuthorName}</p>
         </div>
         <div tw="flex items-center justify-between w-full p-10 text-xl">

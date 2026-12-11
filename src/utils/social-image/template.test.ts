@@ -7,7 +7,7 @@ type VNode = {
   type?: string;
   props?: {
     children?: unknown;
-    style?: { fontWeight?: string; margin?: string };
+    style?: { fontWeight?: string; margin?: string; textWrap?: string };
   };
 };
 
@@ -28,6 +28,11 @@ describe('markup', () => {
   it('renders the title in the registered 400 weight', () => {
     const [h1] = findNodes(tree, (n) => n.type === 'h1');
     expect(h1?.props?.style?.fontWeight).toBe('400');
+  });
+
+  it('balances the title lines so no single word is left on the last line', () => {
+    const [h1] = findNodes(tree, (n) => n.type === 'h1');
+    expect(h1?.props?.style?.textWrap).toBe('balance');
   });
 
   it('pins the site title margin so the footer position stays stable', () => {

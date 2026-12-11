@@ -37,18 +37,19 @@ and the message.
 
 * **Search** — filters by any text in the location, rule, or message.
 * **Severity** — filters to errors, warnings, or suggestions.
-* **Top Rules** (right sidebar) — click a rule to filter the table to just
+* **Top Rules** (right sidebar) — select a rule to filter the table to just
   that rule; the active rule is outlined. Use **Clear Rule** or **Reset** to
   remove the filter.
 
 ## Rule set and tuning
 
-`src/config/.vale.ini` enables `Vale`, `Microsoft`, `Google`, `proselint`, `write-good`, `AIDetection`, `Millennialisms`, and `DNB` for Markdown and MDX. Each change to the upstream rules has a comment in that file. The changes are in four groups:
+`src/config/.vale.ini` enables `Vale`, `Microsoft`, `Google`, `proselint`, `write-good`, `AIDetection`, `Millennialisms`, and `DNB` for Markdown and MDX. Each change to the upstream rules has a comment in that file. The changes are in five groups:
 
 * **Duplicate styles are not listed.** The `DNB` package contains copies of every `alex` rule (`DNB.Insensitive*`) and every `Readability` metric (`DNB.Readability*`). `alex` and `Readability` are therefore not in `BasedOnStyles`.
 * **Duplicate rules are off.** When two rules report the same spans, one of them is set to `NO`. The comment names the rule that stays active.
 * **Rules that require US conventions are off.** British English puts punctuation outside quotation marks, writes dates as "31 July 2016", uses spaced dashes, uses British spelling, and keeps the word after a colon in a sentence-case heading in lowercase.
 * **Rules that flag deliberate voice choices are downgraded.** Expanded forms such as "cannot" (`Microsoft.Contractions`), paragraphs that start with "But" (`proselint.But`, `DNB.OpenlyBut`), and ordinals such as "20th" (`Google.Ordinal`) are not errors.
+* **One file has its own section.** `[**/DESIGN.md]` turns off `proselint.Spelling`. The rule compares British and American spellings of a word across the whole raw file, including code spans and frontmatter. `DESIGN.md` has British prose, and the design.md format fixes its American CSS and token names. Vale comments cannot turn the rule off in frontmatter. The `**/` prefix is necessary because the commit hook passes absolute paths.
 
 `Readability` stays in `Packages` for its opt-in `Readability.Polysyllables` rule. It lists every word of three or more syllables. To use it while you bring a readability score down, add `Readability.Polysyllables = YES` to the end of `src/config/.vale.ini` temporarily, then run:
 
@@ -82,9 +83,11 @@ On 14 November 2026, a full run against `src/content/blog` reported 10,174 alert
 
 The two `ai-in-contributions` errors from that run are fixed. The remaining 25 errors are these known items:
 
+<!-- vale proselint.Spelling = NO -->
 * `2023/pantones-color-of-the-year-peach-fuzz-in-css/index.mdx` and `2025/kurzschnitte-ii-10/index.mdx` (`DNB.Spelling`): American `color` in Pantone's `Color of the Year` branding and in CSS colour tool names. This is intentional.
 * `2026/kurzschnitte-ii-11/index.md` (`proselint.Spelling`): the product name `Kigen Color` next to British "colour" in the same post.
 * `2023/prevent-jsbuild-from-removing-un-unused-javascript-functionality/index.md` (`Microsoft.Spacing`, `Google.Spacing`) and `2024/swiss-made-2069/index.mdx` (`Google.OptionalPlurals`, `Microsoft.Plurals`): the alerts are in the frontmatter `title`. Vale comments cannot suppress frontmatter, and a title change also changes the social image.
+<!-- vale proselint.Spelling = YES -->
 
 Vale comments (`<!-- vale Rule.Name = NO -->`) work in `.md` files. In `.mdx` files with the current set-up, `{/* vale ... */}` comments have no effect.
 

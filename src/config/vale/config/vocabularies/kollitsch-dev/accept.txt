@@ -393,3 +393,7 @@ oEmbed
 URIs
 Lenis
 Matomo
+Shiki
+[Pp]opovers?
+[Tt]extareas
+[Uu]nlayered

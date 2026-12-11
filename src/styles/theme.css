@@ -1238,6 +1238,13 @@
    * and links read as one consistent line weight - see DESIGN.md's
    * `animated-rule` token to retune it.
    *
+   * The line is a top border on a zero-height box, not a background:
+   * browsers round border widths to whole device pixels the same way for
+   * every element, while a background box is rounded edge by edge from its
+   * fractional position. At device pixel ratios other than 1 (desktop
+   * scaling or browser zoom) a 2px background line came out 1 or 2 (or 2 or
+   * 3) device pixels thick depending on where it sat on the page.
+   *
    * The growth direction is set per-element by Site.astro via the
    * `--rule-origin` custom property, based on the heading's *computed*
    * text-align (so it still resolves correctly when alignment is inherited
@@ -1250,15 +1257,15 @@
     content: "";
     display: block;
     margin-block-start: 0.3em;
-    height: var(--rule-thickness, 2px);
-    background: var(--color-gray-300);
+    height: 0;
+    border-block-start: var(--rule-thickness, 2px) solid var(--color-gray-300);
     transform: scaleX(var(--rule-scale-start, 0.4));
     transform-origin: var(--rule-origin, left);
     transition: transform var(--rule-duration, 600ms) var(--ease-out-quart);
   }
 
   :where([data-theme="dark"]) :where(h1, h2, h3, h4, h5, h6)::after {
-    background: var(--color-gray-700);
+    border-block-start-color: var(--color-gray-700);
   }
 
   .typography-reading hr {
@@ -1274,15 +1281,15 @@
   .typography-reading hr::after {
     content: "";
     display: block;
-    height: var(--rule-thickness, 2px);
-    background: var(--color-gray-300);
+    height: 0;
+    border-block-start: var(--rule-thickness, 2px) solid var(--color-gray-300);
     transform: scaleX(var(--rule-scale-start, 0.4));
     transform-origin: center;
     transition: transform var(--rule-duration, 600ms) var(--ease-out-quart);
   }
 
   :where([data-theme="dark"]) .typography-reading hr::after {
-    background: var(--color-gray-700);
+    border-block-start-color: var(--color-gray-700);
   }
 
   :where(h1, h2, h3, h4, h5, h6).rule-visible::after,

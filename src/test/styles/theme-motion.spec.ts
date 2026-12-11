@@ -50,6 +50,33 @@ test.describe('Animated heading/hr rule with motion allowed', () => {
   });
 });
 
+test.describe('Animated heading/hr rule drawing', () => {
+  test('draws the rule as a top border, not a background', async ({ page }) => {
+    await page.goto('/test/heading/');
+
+    const heading = page.locator('h1').first();
+    await expect(heading).toBeVisible();
+
+    // A border width is rounded to whole device pixels the same way for
+    // every element; a 2px background box is rounded edge by edge from its
+    // fractional position and came out 1 or 2 device pixels thick at
+    // display scaling or zoom other than 100%.
+    const rule = await heading.evaluate((element) => {
+      const styles = getComputedStyle(element, '::after');
+      return {
+        backgroundImage: styles.backgroundImage,
+        backgroundColor: styles.backgroundColor,
+        borderTopStyle: styles.borderTopStyle,
+        borderTopWidth: styles.borderTopWidth,
+      };
+    });
+    expect(rule.borderTopStyle).toBe('solid');
+    expect(rule.borderTopWidth).toBe('2px');
+    expect(rule.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(rule.backgroundImage).toBe('none');
+  });
+});
+
 test.describe('Blog listing grid entrance reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 

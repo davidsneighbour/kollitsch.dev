@@ -1,4 +1,5 @@
 ---
+import { splitSwitcherItems } from '@components/content/navigation/breadcrumb-switcher.ts';
 import Icon from '@components/shared/elements/Icon.astro';
 import { stripHtmlTags } from '@utils/content.ts';
 
@@ -26,9 +27,7 @@ const {
   isCurrentPage = false,
 }: Props = Astro.props;
 
-const activeIndex = items.findIndex((item) => item.id === currentId);
-const above = activeIndex > 0 ? items.slice(0, activeIndex) : [];
-const below = activeIndex >= 0 ? items.slice(activeIndex + 1) : [];
+const { above, below } = splitSwitcherItems(items, currentId);
 const hasSwitcher = items.length > 1;
 const panelId = `breadcrumb-switcher-${currentId.replace(/[^a-zA-Z0-9]+/g, '-')}`;
 ---
@@ -65,7 +64,7 @@ const panelId = `breadcrumb-switcher-${currentId.replace(/[^a-zA-Z0-9]+/g, '-')}
         {above.length > 0 && (
           <ul
             data-breadcrumb-switcher-list="above"
-            class="invisible absolute inset-x-0 bottom-full z-20 flex max-h-[min(55vh,32rem)] w-max max-w-[min(90vw,24rem)] -translate-y-1 flex-col overflow-y-auto rounded-sm bg-popover py-1 text-xs text-popover-foreground opacity-0 ring-1 ring-gray-900/10 pointer-events-none transition-[visibility,opacity,transform] duration-200 ease-out group-[.open]/switcher:visible group-[.open]/switcher:translate-y-0 group-[.open]/switcher:opacity-100 group-[.open]/switcher:pointer-events-auto dark:ring-gray-100/10"
+            class="invisible absolute inset-x-0 bottom-full z-40 flex max-h-[min(55vh,32rem,var(--breadcrumb-switcher-space,100vh))] w-max max-w-[min(90vw,24rem)] -translate-y-1 flex-col overflow-y-auto rounded-sm bg-popover py-1 text-xs text-popover-foreground opacity-0 ring-1 ring-gray-900/10 pointer-events-none transition-[visibility,opacity,transform] duration-200 ease-out group-[.open]/switcher:visible group-[.open]/switcher:translate-y-0 group-[.open]/switcher:opacity-100 group-[.open]/switcher:pointer-events-auto dark:ring-gray-100/10"
           >
             {above.map((item) => (
               <li>
@@ -74,8 +73,9 @@ const panelId = `breadcrumb-switcher-${currentId.replace(/[^a-zA-Z0-9]+/g, '-')}
                   data-breadcrumb-switcher-item
                   class="block px-3 py-1.5 text-wrap transition-colors duration-300 ease-in-out hover:text-primary-600 dark:hover:text-primary-400"
                   aria-label={`Go to ${stripHtmlTags(item.label)}`}
+                  title={stripHtmlTags(item.label)}
                 >
-                  <span set:html={item.label} />
+                  <span class="line-clamp-2" set:html={item.label} />
                 </a>
               </li>
             ))}
@@ -84,7 +84,7 @@ const panelId = `breadcrumb-switcher-${currentId.replace(/[^a-zA-Z0-9]+/g, '-')}
         {below.length > 0 && (
           <ul
             data-breadcrumb-switcher-list="below"
-            class="invisible absolute inset-x-0 top-full z-20 flex max-h-[min(55vh,32rem)] w-max max-w-[min(90vw,24rem)] translate-y-1 flex-col overflow-y-auto rounded-sm bg-popover py-1 text-xs text-popover-foreground opacity-0 ring-1 ring-gray-900/10 pointer-events-none transition-[visibility,opacity,transform] duration-200 ease-out group-[.open]/switcher:visible group-[.open]/switcher:translate-y-0 group-[.open]/switcher:opacity-100 group-[.open]/switcher:pointer-events-auto dark:ring-gray-100/10"
+            class="invisible absolute inset-x-0 top-full z-40 flex max-h-[min(55vh,32rem,var(--breadcrumb-switcher-space,100vh))] w-max max-w-[min(90vw,24rem)] translate-y-1 flex-col overflow-y-auto rounded-sm bg-popover py-1 text-xs text-popover-foreground opacity-0 ring-1 ring-gray-900/10 pointer-events-none transition-[visibility,opacity,transform] duration-200 ease-out group-[.open]/switcher:visible group-[.open]/switcher:translate-y-0 group-[.open]/switcher:opacity-100 group-[.open]/switcher:pointer-events-auto dark:ring-gray-100/10"
           >
             {below.map((item) => (
               <li>
@@ -93,8 +93,9 @@ const panelId = `breadcrumb-switcher-${currentId.replace(/[^a-zA-Z0-9]+/g, '-')}
                   data-breadcrumb-switcher-item
                   class="block px-3 py-1.5 text-wrap transition-colors duration-300 ease-in-out hover:text-primary-600 dark:hover:text-primary-400"
                   aria-label={`Go to ${stripHtmlTags(item.label)}`}
+                  title={stripHtmlTags(item.label)}
                 >
-                  <span set:html={item.label} />
+                  <span class="line-clamp-2" set:html={item.label} />
                 </a>
               </li>
             ))}
@@ -106,6 +107,94 @@ const panelId = `breadcrumb-switcher-${currentId.replace(/[^a-zA-Z0-9]+/g, '-')}
 </span>
 
 <script>
+  import {
+    getSwitcherScrollOffset,
+    getSwitcherShift,
+    getSwitcherSpace,
+    type SwitcherSpace,
+  } from '@components/content/navigation/breadcrumb-switcher.ts';
+
+  // Space kept free between a list and the sticky header or viewport edge.
+  const EDGE_GAP_PX = 8;
+  // Smallest height at which a list is still useful (about three items).
+  const MIN_USEFUL_LIST_HEIGHT_PX = 120;
+
+  function getList(
+    el: HTMLElement,
+    position: 'above' | 'below',
+  ): HTMLElement | null {
+    return el.querySelector<HTMLElement>(
+      `[data-breadcrumb-switcher-list="${position}"]`,
+    );
+  }
+
+  function measureSpace(el: HTMLElement): SwitcherSpace {
+    const trigger = el.getBoundingClientRect();
+    const header = document.getElementById('site-header');
+    return getSwitcherSpace({
+      gap: EDGE_GAP_PX,
+      topInset: header ? header.getBoundingClientRect().bottom : 0,
+      triggerBottom: trigger.bottom,
+      triggerTop: trigger.top,
+      viewportHeight: window.innerHeight,
+    });
+  }
+
+  function applySpace(el: HTMLElement, space: SwitcherSpace): void {
+    getList(el, 'above')?.style.setProperty(
+      '--breadcrumb-switcher-space',
+      `${space.above}px`,
+    );
+    getList(el, 'below')?.style.setProperty(
+      '--breadcrumb-switcher-space',
+      `${space.below}px`,
+    );
+  }
+
+  function applyShift(list: HTMLElement | null): void {
+    if (!list) return;
+    list.style.left = '';
+    const rect = list.getBoundingClientRect();
+    const shift = getSwitcherShift({
+      gap: EDGE_GAP_PX,
+      left: rect.left,
+      right: rect.right,
+      viewportWidth: document.documentElement.clientWidth,
+    });
+    if (shift !== 0) list.style.left = `${shift}px`;
+  }
+
+  /**
+   * Keeps both lists between the sticky header and the viewport bottom, and
+   * inside the viewport's left and right edges. The lists never flip sides
+   * (newer items stay above, older items below); a list gets shorter and
+   * scrolls instead, and moves left when it would stick out on the right.
+   * When opening, the page scrolls a little if a list would otherwise be too
+   * short to use.
+   */
+  function fitLists(el: HTMLElement, allowScroll: boolean): void {
+    applyShift(getList(el, 'above'));
+    applyShift(getList(el, 'below'));
+
+    let space = measureSpace(el);
+
+    if (allowScroll) {
+      const neededFor = (list: HTMLElement | null): number =>
+        list ? Math.min(list.scrollHeight, MIN_USEFUL_LIST_HEIGHT_PX) : 0;
+      const offset = getSwitcherScrollOffset({
+        neededAbove: neededFor(getList(el, 'above')),
+        neededBelow: neededFor(getList(el, 'below')),
+        space,
+      });
+      if (offset !== 0) {
+        window.scrollBy({ behavior: 'instant', top: offset });
+        space = measureSpace(el);
+      }
+    }
+
+    applySpace(el, space);
+  }
+
   function closeSwitcher(el: HTMLElement): void {
     el.classList.remove('open');
     el.querySelector<HTMLButtonElement>(
@@ -142,10 +231,9 @@ const panelId = `breadcrumb-switcher-${currentId.replace(/[^a-zA-Z0-9]+/g, '-')}
     )?.setAttribute('aria-expanded', 'true');
 
     syncPanelWidths(el);
+    fitLists(el, true);
 
-    const above = el.querySelector<HTMLElement>(
-      '[data-breadcrumb-switcher-list="above"]',
-    );
+    const above = getList(el, 'above');
     if (above) above.scrollTop = above.scrollHeight;
 
     el.querySelector<HTMLAnchorElement>(':scope > a')?.focus();
@@ -239,8 +327,26 @@ const panelId = `breadcrumb-switcher-${currentId.replace(/[^a-zA-Z0-9]+/g, '-')}
         '[data-breadcrumb-switcher].open',
       )) {
         syncPanelWidths(el);
+        fitLists(el, false);
       }
     });
+
+    let scrollFrame = 0;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (scrollFrame) return;
+        scrollFrame = requestAnimationFrame(() => {
+          scrollFrame = 0;
+          for (const el of document.querySelectorAll<HTMLElement>(
+            '[data-breadcrumb-switcher].open',
+          )) {
+            fitLists(el, false);
+          }
+        });
+      },
+      { passive: true },
+    );
   }
 
   document.addEventListener('astro:page-load', initBreadcrumbSwitchers);

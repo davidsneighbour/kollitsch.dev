@@ -37,8 +37,8 @@
     "biome:check": "biome check",
     "biome:format": "biome format",
     "biome:lint": "biome check --fix",
-    "biome:postinstall": "biome migrate --write",
     "biome:watch": "biome check --watch",
+    "postinstall:biome": "biome migrate --write",
     "lint:spell": "cspell 'src/{*,.*}/**/*.{md,mdx}'",
     "audit:html": "wireit",
     "lint:descriptions": "node src/scripts/linting/lint-descriptions.ts",
@@ -421,6 +421,7 @@
     },
     "postinstall": {
       "dependencies": [
+        "postinstall:biome",
         "postinstall:sharedconfig",
         "postinstall:vscode",
         "postinstall:skills",

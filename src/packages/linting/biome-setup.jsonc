@@ -6,7 +6,9 @@
     "biome:check": "biome check",
     "biome:format": "biome format",
     "biome:lint": "biome check --fix",
-    "biome:postinstall": "biome migrate --write",
-    "biome:watch": "biome check --watch"
+    "biome:watch": "biome check --watch",
+    // Runs on every npm install: updates the "$schema" URL in biome.jsonc to
+    // the installed CLI version. https://github.com/davidsneighbour/kollitsch.dev/issues/2293
+    "postinstall:biome": "biome migrate --write"
   }
 }

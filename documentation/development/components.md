@@ -67,3 +67,5 @@ For keyboard shortcuts, use `tinykeys` and store the unsubscribe function. In As
 ## Source formatting
 
 Run `npm run biome:check` to check the configured source scope and `npm run biome:lint` to apply safe fixes. Biome's Markdown formatter is disabled because version 2.6 rewrites nested YAML frontmatter as Markdown, which can make Astro pages invalid. Markdown remains checked by `markdownlint`, Vale, and typos through lint-staged. The validation gate remains `npm test`, `npx astro check`, and lint-staged; Biome's full check is a separate command.
+
+Every `npm install` runs `postinstall:biome` (`biome migrate --write`). It updates the `$schema` URL in `biome.jsonc` to the installed Biome version, so Biome does not report a schema version mismatch. After a Biome update, commit the changed `biome.jsonc`.

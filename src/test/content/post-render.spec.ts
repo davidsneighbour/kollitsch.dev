@@ -196,7 +196,7 @@ test.describe('Rendered post checks', () => {
     expect(description, `meta description (${post.file})`).toBeTruthy();
     for (const selector of [
       'meta[property="og:description"]',
-      'meta[property="twitter:description"]',
+      'meta[name="twitter:description"]',
     ]) {
       await expect(page.locator(selector)).toHaveAttribute(
         'content',
@@ -212,6 +212,22 @@ test.describe('Rendered post checks', () => {
       request,
       new URL(alternate ?? '').pathname,
       'Markdown alternate',
+    );
+  });
+
+  test('Twitter card tags use name and match Open Graph', async ({ page }) => {
+    await expect(page.locator('meta[property^="twitter:"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      'content',
+      'summary_large_image',
+    );
+    const ogTitle = await page
+      .locator('meta[property="og:title"]')
+      .getAttribute('content');
+    expect(ogTitle, 'og:title').toBeTruthy();
+    await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+      'content',
+      ogTitle ?? '',
     );
   });
 

@@ -18,3 +18,24 @@ describe('OpenGraph component (props contract)', () => {
     expect(regex.test(src)).toBe(true);
   });
 });
+
+describe('OpenGraph and OpenGraphImage (twitter meta attributes)', () => {
+  const load = async (name: string) => {
+    const testDir = path.dirname(fileURLToPath(import.meta.url));
+    return fs.readFile(path.join(testDir, name), 'utf8');
+  };
+
+  it('writes every twitter:* meta tag with name, never property', async () => {
+    for (const file of ['OpenGraph.astro', 'OpenGraphImage.astro']) {
+      const src = await load(file);
+      expect(src, file).toMatch(/name="twitter:/);
+      expect(src, file).not.toMatch(/property="twitter:/);
+    }
+  });
+
+  it('keeps og:* meta tags on property', async () => {
+    const src = await load('OpenGraph.astro');
+    expect(src).toMatch(/property="og:title"/);
+    expect(src).not.toMatch(/name="og:/);
+  });
+});

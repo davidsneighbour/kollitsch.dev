@@ -36,6 +36,7 @@ Copy [the template](../../.agents/skills/kdev-postreview/resources/check-templat
   * the page has one canonical URL, and it and `og:url` equal the production URL of the post;
   * robots is `index, follow`, or `noindex, nofollow, noarchive` for a draft;
   * the meta, Open Graph, and Twitter descriptions are the same, and the Markdown alternate route exists;
+  * all `twitter:*` tags use the `name` attribute, `twitter:card` is `summary_large_image`, and `twitter:title` equals `og:title`;
   * `og:image` and `twitter:image` use the generated post image, not the default, and the image loads;
   * the page has one valid `BlogPosting` block with the rendered title, the source description, and a publication date.
 

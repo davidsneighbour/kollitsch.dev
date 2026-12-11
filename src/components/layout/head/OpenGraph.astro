@@ -31,15 +31,15 @@ const { openGraph }: Props = Astro.props;
   return="og"
 />
 <meta
-  property="twitter:card"
+  name="twitter:card"
   content="summary_large_image"
 >
 <meta
-  property="twitter:title"
+  name="twitter:title"
   content={openGraph.title || 'missing'}
 >
 <meta
-  property="twitter:description"
+  name="twitter:description"
   content={openGraph.description || 'missing'}
 >
 <OpenGraphImage

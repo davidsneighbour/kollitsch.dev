@@ -6,7 +6,7 @@ Review descriptions, summaries, and metadata consumed by the page head.
 
 ## Input
 
-`src/content/blog-schema.ts`, `src/scripts/linting/lint-descriptions.ts`, `src/components/layout/head/Head.astro`, `src/utils/opengraph.ts`, and `src/components/seo/schema/BlogPosting.astro`.
+`src/content/blog-schema.ts`, `src/scripts/linting/lint-descriptions.ts`, `src/components/layout/head/Head.astro`, `src/utils/opengraph.ts`, `src/components/seo/schema/BlogPosting.astro`, and `src/test/content/post-render.spec.ts`.
 
 ## Verify
 
@@ -14,7 +14,7 @@ Non-empty, accurate description; the skill editorial maximum is 160 characters, 
 
 ## Method
 
-Count the trimmed description on the selected post. The repository description script scans all `src/content`, has no file selector, and warns outside 110-160 without failing on length. Distinguish that warning from this skill editorial rule. Inspect head consumers; when rendered metadata is requested or publishing, check the actual page output and report missing render evidence as blocked.
+Count the trimmed description on the selected post, and run `node src/scripts/linting/lint-descriptions.ts POST_PATH`. The script warns outside 110-160 without failing on length. The two ranges are deliberate: 110-160 is the repository warning range, and 140-160 is this skill's editorial target for new or edited descriptions (see `documentation/content/post-review.md`). Report the script warning and the editorial result separately. When rendered metadata is requested or publishing, run `POST=<post> npx playwright test --tsconfig ./tsconfig.playwright.json src/test/content/post-render.spec.ts`; it checks canonical URL, robots, social image, descriptions, and `BlogPosting` structured data against the source. If the spec fails or did not run, rendered metadata is blocked.
 
 ## Output
 

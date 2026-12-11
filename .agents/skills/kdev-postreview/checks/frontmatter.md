@@ -14,7 +14,7 @@ Required fields/types, cover refinements, `linktitle`, dates, enums, and nested 
 
 ## Method
 
-Run `node src/scripts/linting/lint-frontmatter.ts` from the root: it scans all blog posts and has no file selector. Attribute findings to the selected post and report baseline failures separately. Do not use `--soft` as a passing gate. Inspect raw source for rules that parsing normalises, including tag casing and block-list syntax.
+Run `node src/scripts/linting/lint-frontmatter.ts POST_PATH` from the root, with the concrete source path or post directory. Without a path it scans all blog posts; use that only for a batch or archive review, and report baseline failures separately. Exit code 2 means the path is wrong, not that the frontmatter is valid. The script does not run the collection-level `sourcecode.*.icon` check; `npx astro check` and the build do. Do not use `--soft` as a passing gate. Inspect raw source for rules that parsing normalises, including tag casing and block-list syntax.
 
 ## Output
 

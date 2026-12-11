@@ -14,7 +14,7 @@ External reachability, redirect/TLS failures, checker limitations, and internal 
 
 ## Method
 
-Run `lychee --config lychee.toml --require-https --no-progress "POST_PATH"` after substituting the concrete path. This uses the repository workflow HTTPS override. Inspect output/exit status and cached/excluded/accepted URLs. The config accepts 429 and resolves root-relative links against production; image/root-fragment exclusions and source/MDX extraction limit coverage. Verify local routes and page anchors separately. Do not print tokens. Network policy failures block rather than establish broken links.
+Run `lychee --config lychee.toml --require-https --no-progress "POST_PATH"` after substituting the concrete path. This uses the repository workflow HTTPS override. Inspect output/exit status and cached/excluded/accepted URLs. The config accepts 429 and resolves root-relative links against production; image/root-fragment exclusions and source/MDX extraction limit coverage. Verify local routes, their anchors, local media, and page anchors with `POST=<post> npx playwright test --tsconfig ./tsconfig.playwright.json src/test/content/post-render.spec.ts`; it covers the rendered page on the Playwright dev server, including generated links that Lychee never sees. Do not print tokens. Network policy failures block rather than establish broken links.
 
 ## Output
 

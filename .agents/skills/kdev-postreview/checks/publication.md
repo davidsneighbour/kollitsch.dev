@@ -14,7 +14,7 @@ Draft state, intended publication date, route/aliases, rendered page and metadat
 
 ## Method
 
-Inspect draft filtering and route consumers. Review final page output using the required dev-server lifecycle or an authenticated full build; type checking is not render evidence. Run `npm test` and `npx astro check` after changes, then required commit hooks. Hooks may generate/stage assets; inspect their diff. Follow issue/commit/push requirements; deploy only within explicit user authority.
+Inspect draft filtering and route consumers. Review final page output using the required dev-server lifecycle or an authenticated full build; type checking is not render evidence. Run `POST=<post> npx playwright test --tsconfig ./tsconfig.playwright.json src/test/content/post-render.spec.ts` for the route, anchors, local links and media, canonical URL, robots, social image, and structured data; it renders the working tree, not the live site. Run `npm test` and `npx astro check` after changes, then required commit hooks. Hooks may generate/stage assets; inspect their diff. Follow issue/commit/push requirements; deploy only within explicit user authority.
 
 ## Output
 

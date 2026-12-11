@@ -2,16 +2,16 @@
 title: Frontmatter
 tags: []
 created: 2026-07-28T00:00:00+07:00
-updated: 2026-09-16T00:00:00+07:00
+updated: 2026-12-12T00:00:00+07:00
 ---
 
 This page is the complete frontmatter index for Markdown and MDX content in
 this repository. It lists every schema-supported frontmatter property, and also
 records legacy keys that still appear in existing content files.
 
-Use `src/content.config.ts` as the implementation source of truth. When a field
-has a focused documentation page, this index links there instead of repeating
-the full behaviour.
+The implementation is the source of truth. Blog fields are defined in `blogSchema` in `src/content/blog-schema.ts`. `src/content.config.ts` wraps it as `blogCollectionSchema` and adds the `sourcecode.*.icon` check, and it defines the tag and page schemas. When a field has a focused documentation page, this index links there instead of repeating the full behaviour.
+
+To check the frontmatter of one or more posts against `blogSchema`, run `node src/scripts/linting/lint-frontmatter.ts FILE_OR_DIR`. Without a target, it checks all blog posts. It does not run the `sourcecode.*.icon` check, which only the Astro build runs.
 
 ## Collections
 
@@ -37,14 +37,14 @@ Markdown headings or filenames.
 | `category` | no | `string` | Optional category value kept on `post.data`. |
 | `contentFormat` | generated | `md` or `mdx` | Injected by the blog loader from the file extension; do not set by hand. |
 | `cover` | no | object | Cover image or video metadata; see [Article images](article-images.md). |
-| `cover.alt` | no | `string` | Markdown-capable image alt text; only valid for image covers with `cover.title`. |
+| `cover.alt` | no | `string` | Markdown-capable alternative text for the image; only valid for image covers with `cover.title`. |
 | `cover.format` | no | object | Image output settings. |
 | `cover.format.contenttype` | no | `jpg`, `png`, `gif`, `svg`, or `webp` | Requested image content type; defaults to `jpg`. |
 | `cover.format.quality` | no | `1`-`100` | Requested image quality; defaults to `75`. |
 | `cover.src` | for image covers | `string` | Image path or key used by the cover pipeline. Omit it on video covers: they show the cached video thumbnail and ignore `src`. |
 | `cover.title` | no | `string` | Cover caption for image and video covers. For video covers it is also the play button label (falls back to the post title). |
 | `cover.type` | no | `image` or `video` | Cover type; defaults to `image`. |
-| `cover.unsplash` | no | `string` | Unsplash photo id; exactly 11 alphanumeric characters and image-only. |
+| `cover.unsplash` | no | `string` | Photo id from `unsplash.com`; exactly 11 alphanumeric characters and image-only. |
 | `cover.video` | for video covers | object | Video cover metadata. |
 | `cover.video.artist` | no | `string` | Optional artist label for video covers. |
 | `cover.video.hash` | no | `string` | Vimeo unlisted-video hash; see [Vimeo embeds](../components/content/media/vimeo.md). |
@@ -60,13 +60,15 @@ Markdown headings or filenames.
 | `headers` | no | record of strings | Per-post Cloudflare response headers; see [Headers](headers.md). |
 | `lastModified` | no | date | Explicit last-modified date. |
 | `linktitle` | no | `string` | Plain-text shorter link label; must differ from and be shorter than `title`. |
-| `options` | no | nested object | Per-post rendering options; known keys are listed below. |
-| `options.head.components` | no | `date-diff[]`, legacy `lite-youtube[]` | Extra footer-loaded web components required by old content. New YouTube embeds use the MDX `Youtube` component instead; see [YouTube embeds](../components/content/media/youtube.md). |
+| `maintenance` | no | object | Maintenance records. No page renders them. |
+| `maintenance.brokenLinksReviewed` | for `maintenance` | `YYYY-MM-DD` date | Date of the last broken-link review that changed the post. The link review workflow in `.agents/skills/kdev-postreview/resources/link-review.md` sets it. A YAML date is stored as the same `YYYY-MM-DD` string. |
+| `options` | no | nested object | Per-post rendering options. The schema accepts any `options.<section>.<key>` with a string value, but only the key below has a consumer. |
+| `options.head.components` | no | array of `broken-link`, `date-diff`, or `lite-youtube` | Extra web components that [WebComponents](../components/layout/footer/web-components.md) loads in the footer. `broken-link` is required for `<broken-link>` markers in Markdown posts; see `src/components/content/links/README.md`. `date-diff` and `lite-youtube` are legacy values that no post uses at the moment. New YouTube embeds use the MDX `Youtube` component instead; see [YouTube embeds](../components/content/media/youtube.md). |
 | `publisher` | no | `rework` or `validate` | Internal publishing workflow state. |
 | `sourcecode` | no | record | Source-code links; see [SourceCode](../components/content/sourcecode/source-code.md). |
 | `sourcecode.*` | no | `string` or object | Either a direct source string or structured source metadata. |
 | `sourcecode.*.class` | no | `string` | Optional presentation class for the source-code link. |
-| `sourcecode.*.icon` | no | `string` | Optional icon name for the source-code link. |
+| `sourcecode.*.icon` | no | `string` | Optional icon name for the source-code link. It must be registered in `src/utils/icon-names.ts`. |
 | `sourcecode.*.label` | no | `string` | Optional display label for the source-code link. |
 | `sourcecode.*.line` | no | `number` or `string` | Optional source line reference. |
 | `sourcecode.*.source` | for object entries | `string` | Source URL or repository path. |
@@ -87,8 +89,8 @@ See [Tags](tags.md) for the full tag model, badge presentation metadata,
 | `badge` | no | object | Badge presentation metadata for tag links; see [Tags](tags.md). |
 | `badge.class` | no | `string` or `string[]` | Extra Tailwind classes appended after the selected badge variant. |
 | `badge.icon` | no | `string` or object | Icon rendered inside the badge. |
-| `badge.icon.color` | no | `string` | Optional inline icon colour value. |
-| `badge.icon.name` | for object icons | `string` | Icon name registered in `src/utils/icon-names.ts` (e.g. `lucide:tags`). |
+| `badge.icon.color` | no | `string` | Optional inline CSS value for the icon's `color` property. |
+| `badge.icon.name` | for object icons | `string` | Icon name registered in `src/utils/icon-names.ts` (for example `lucide:tags`). |
 | `badge.icon.position` | no | `inline-start` or `inline-end` | Icon position; defaults to `inline-start`. |
 | `badge.variant` | no | `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`, `green`, `gray`, or `red` | Shared badge variant; defaults to `default`. |
 | `class` | no | `string` | Legacy top-level presentation class; do not use for new tag metadata. |
@@ -97,7 +99,7 @@ See [Tags](tags.md) for the full tag model, badge presentation metadata,
 | `featured` | no | `boolean` | Makes the tag eligible for featured tag cards. |
 | `hideInTagCloud` | no | `boolean` | Hides the tag from the default weighted cloud only; see [Tags](tags.md). |
 | `icon` | no | `string` or object | Legacy top-level icon metadata; do not use for new tag metadata. |
-| `icon.color` | no | `string` | Optional inline icon colour value for the legacy top-level icon. |
+| `icon.color` | no | `string` | Optional inline CSS `color` value for the legacy top-level icon. |
 | `icon.name` | for object icons | `string` | Icon name for the legacy top-level icon. |
 | `icon.position` | no | `inline-start` or `inline-end` | Icon position for the legacy top-level icon. |
 | `id` | yes | `string` | Canonical lowercase kebab-case id matching `^[a-z0-9]+(?:-[a-z0-9]+)*$`. |
@@ -132,7 +134,7 @@ migration residue unless a future schema change explicitly adopts them.
 
 When adding, removing, or changing a frontmatter field:
 
-1. Update `src/content.config.ts`.
+1. Update `src/content/blog-schema.ts` for blog fields, or `src/content.config.ts` for tag and page fields.
 2. Update this page so the all-properties index stays complete.
 3. Update the focused documentation page if the field has one.
 4. Add or update tests when the field changes rendered behaviour.

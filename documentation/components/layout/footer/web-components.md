@@ -2,10 +2,10 @@
 title: WebComponents
 tags: []
 created: 2026-07-27T00:00:00+07:00
-updated: 2026-09-16T00:00:00+07:00
+updated: 2026-12-12T00:00:00+07:00
 ---
 
-Conditionally loads vendored JavaScript for optional legacy interactive widgets that a page opts into via frontmatter.
+Conditionally loads local copies of JavaScript for optional legacy interactive widgets that a page opts into via frontmatter.
 
 ## File locations
 
@@ -33,12 +33,14 @@ import WebComponents from '@components/layout/footer/WebComponents.astro';
 
 ## Behaviour
 
-Reads `post.data.options.head.components` (an array of component identifier strings) from the post's frontmatter, defensively narrowing at each level and treating anything malformed as "no components requested". For each identifier present in that list, it emits an `async` `<script>` tag pointing at the matching vendored script:
+Reads `post.data.options.head.components` (an array of component identifier strings) from the post's frontmatter, defensively narrowing at each level and treating anything malformed as "no components requested". For each identifier present in that list, it emits an `async` `<script>` tag pointing at the matching local script:
 
 | Identifier | Script |
 | --- | --- |
 | `date-diff` | `/vendor/datediff.js` |
 | `lite-youtube` | `/vendor/lite-youtube-embed/lite-yt-embed.js` (legacy only) |
+
+`broken-link` does not use the `SCRIPTS` map. When it is present, the component emits a bundled module script that calls `defineBrokenLink()` from `src/scripts/components/broken-link.ts`, which registers the `<broken-link>` custom element.
 
 New blog-post YouTube embeds do not use this opt-in path. Use [`Youtube`](../../content/media/youtube.md) from MDX instead; the component registers the underlying `<lite-youtube>` custom element itself.
 

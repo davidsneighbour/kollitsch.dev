@@ -391,3 +391,5 @@ Resvg
 Linkset
 oEmbed
 URIs
+Lenis
+Matomo

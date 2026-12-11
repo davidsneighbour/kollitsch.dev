@@ -1,9 +1,10 @@
 // @ts-nocheck - chokidar/ignore are transitive deps without declared types here
-import { execFileSync, execSync, spawn } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 import { watch } from 'chokidar';
 import ignore from 'ignore';
 
@@ -17,42 +18,111 @@ const DEV_PORT = 4321;
 // single RESTART sentinel can bounce both.
 const DOCS_PORT = 4322;
 
-// Files and directories to watch that Astro/Vite does not normally pick up.
-// Patterns are relative to the project root.
-const EXTRA_WATCH_PATTERNS = [
+// The Astro CLI entry point. The supervisor runs it with the current Node.js
+// binary instead of through `npx`: `npx` puts `npm exec` and `sh` between the
+// supervisor and Astro, and a SIGTERM to `npx` leaves the Astro process
+// running as an orphan that keeps the port.
+const ASTRO_BIN = path.join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs');
+
+// chokidar 4 and later do not expand globs, so the watch rules below are
+// plain paths, prefixes, and extensions that restartReason() checks.
+
+// Root files that Astro, Vite, or the build read once at start-up.
+const ROOT_CONFIG_FILES = new Set([
   'astro.config.ts',
+  'ec.config.mjs',
   'tsconfig.json',
-  'tailwind.config.*',
-  'postcss.config.*',
-  'biome.json',
+  'biome.jsonc',
   'package.json',
   '.env',
-  '.env.*',
-  'src/data/**/*',
-  'src/config/**/*',
-  'src/scripts/build/**/*',
-  // New files anywhere in src/ (covers additions Vite misses)
-  'src/**/*.ts',
-  'src/**/*.astro',
-  'src/**/*.css',
-];
+]);
+const ROOT_CONFIG_PREFIXES = ['.env.', 'tailwind.config.', 'postcss.config.'];
 
-// Directories where chokidar will track newly added files.
-// (Vite sometimes misses new file additions even in watched directories.)
-const NEW_FILE_WATCH_DIRS = ['src'];
+// Directories below src/ whose files are read outside Vite's module graph.
+const RESTART_DIRS = ['src/data/', 'src/config/', 'src/scripts/build/'];
 
-// Directories/patterns chokidar should always ignore on top of .gitignore.
-const ALWAYS_IGNORED = [
-  '**/node_modules/**',
-  '**/.astro/**',
-  '**/dist/**',
-  '**/.wireit/**',
-  '**/coverage/**',
-  '**/reports/**',
-  '**/public/images/social/**',
-  '**/src/content/_generated/**',
-  '**/.git/**',
-];
+// Files below src/ that astro.config.ts imports. Vite does not reload them.
+const CONFIG_IMPORTED_FILES = new Set([
+  'src/utils/markdown-typography.ts',
+  'src/utils/rehype-archive-links.ts',
+  'src/utils/rehype-heading-anchors.ts',
+]);
+
+// A new file with one of these extensions below src/ restarts the server,
+// because Vite sometimes misses additions. Changes to existing files do not:
+// Vite reloads them itself.
+const NEW_SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.astro', '.css', '.js', '.mjs']);
+
+// Astro picks up new content entries itself.
+const CONTENT_DIRS = ['src/content/blog/', 'src/content/tags/'];
+
+// Path segments and prefixes that never trigger a restart.
+const IGNORED_SEGMENTS = new Set(['node_modules', '.astro', 'dist', '.wireit', 'coverage', 'reports', '.git']);
+const IGNORED_PREFIXES = ['public/images/social/', 'src/content/_generated/'];
+
+// Temporary files that editors and agents write next to the real file while
+// they save it, for example `file.ts.tmp.123.abc`, `file.ts~`, `.file.ts.swp`.
+const EDITOR_TEMP_FILE = /(\.tmp(\.[\w-]+)*|~|\.sw[a-p]|\.bak)$|^\.#|^4913$/;
+
+export type WatchEvent = 'add' | 'change' | 'unlink';
+
+function toPosix(relPath: string): string {
+  return relPath.split(path.sep).join('/');
+}
+
+export function isAlwaysIgnored(relPath: string): boolean {
+  const rel = toPosix(relPath);
+  if (IGNORED_PREFIXES.some((prefix) => rel.startsWith(prefix))) return true;
+  const segments = rel.split('/');
+  if (segments.some((segment) => IGNORED_SEGMENTS.has(segment))) return true;
+  return EDITOR_TEMP_FILE.test(segments[segments.length - 1] ?? '');
+}
+
+function isRootConfigFile(name: string): boolean {
+  return ROOT_CONFIG_FILES.has(name) || ROOT_CONFIG_PREFIXES.some((prefix) => name.startsWith(prefix));
+}
+
+/**
+ * Returns why a file event needs a dev server restart, or null when Astro and
+ * Vite handle the event themselves. `relPath` is relative to the project root.
+ */
+export function restartReason(event: WatchEvent, relPath: string): string | null {
+  const rel = toPosix(relPath);
+  if (isAlwaysIgnored(rel)) return null;
+
+  if (!rel.includes('/')) {
+    return isRootConfigFile(rel) ? `${event} ${rel}` : null;
+  }
+
+  if (RESTART_DIRS.some((dir) => rel.startsWith(dir)) || CONFIG_IMPORTED_FILES.has(rel)) {
+    return `${event} ${rel}`;
+  }
+
+  if (
+    event === 'add' &&
+    rel.startsWith('src/') &&
+    NEW_SOURCE_EXTENSIONS.has(path.extname(rel)) &&
+    !CONTENT_DIRS.some((dir) => rel.startsWith(dir))
+  ) {
+    return `new file: ${rel}`;
+  }
+
+  return null;
+}
+
+/**
+ * The command that starts the supervised Astro dev server. `--ignore-lock`
+ * keeps the server out of Astro's lock file (`.astro/dev.json`), so
+ * `astro dev stop`, `astro dev --force`, and a second `astro dev` from another
+ * terminal or an agent cannot stop it. It also stops Astro from moving itself
+ * to the background when it detects an agent environment.
+ */
+export function astroDevCommand(port: number): { command: string; args: string[] } {
+  return {
+    command: process.execPath,
+    args: [ASTRO_BIN, 'dev', '--port', String(port), '--ignore-lock'],
+  };
+}
 
 // ─── Crash-loop circuit breaker ──────────────────────────────────────────────
 
@@ -140,19 +210,6 @@ async function claimPort(port: number): Promise<void> {
   await waitForPortFree(port);
 }
 
-// Astro tracks a running dev server via its own lock file, keyed by PID
-// rather than by port. A stale server left on a different port (e.g. from an
-// improperly exited previous run) won't be caught by claimPort, but still
-// blocks a new `astro dev` from starting. Clearing the lock unconditionally
-// is a no-op when nothing is running.
-function stopAstroDevLock(): void {
-  try {
-    execFileSync('npx', ['astro', 'dev', 'stop'], { cwd: ROOT, stdio: 'ignore' });
-  } catch {
-    // no lock present, or astro CLI doesn't support the subcommand — ignore
-  }
-}
-
 // ─── Gitignore ───────────────────────────────────────────────────────────────
 
 function loadGitignore(): ReturnType<typeof ignore> {
@@ -197,13 +254,15 @@ const astroServer: ManagedServer = {
   port: DEV_PORT,
   process: null,
   isRestarting: false,
-  spawn: () =>
-    spawn('npx', ['astro', 'dev', '--port', String(DEV_PORT)], {
+  spawn: () => {
+    const { command, args } = astroDevCommand(DEV_PORT);
+    return spawn(command, args, {
       cwd: ROOT,
       stdio: ['inherit', 'inherit', 'pipe'],
       shell: false,
       env: { ...process.env },
-    }),
+    });
+  },
 };
 
 const docsServer: ManagedServer = {
@@ -291,12 +350,14 @@ function restartManagedServer(server: ManagedServer): void {
     });
   };
 
-  if (server.process) {
-    server.process.once('exit', doStart);
-    server.process.kill('SIGTERM');
-    // Force-kill after 5s if it doesn't exit cleanly
+  const child = server.process;
+  if (child) {
+    child.once('exit', doStart);
+    child.kill('SIGTERM');
+    // Force-kill after 5s if it doesn't exit cleanly. Check this child, not
+    // server.process: by then that can be the new server, already started.
     setTimeout(() => {
-      if (server.process) server.process.kill('SIGKILL');
+      if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
     }, 5000);
   } else {
     doStart();
@@ -308,10 +369,6 @@ function doRestart(reason: string, servers: ManagedServer[] = [astroServer]): vo
   for (const server of servers) {
     restartManagedServer(server);
   }
-}
-
-function relativeLabel(filePath: string): string {
-  return path.relative(ROOT, filePath);
 }
 
 // ─── RESTART file poller ─────────────────────────────────────────────────────
@@ -338,60 +395,47 @@ async function main(): Promise<void> {
   const ig = loadGitignore();
 
   setTerminalTitle('Server');
-  stopAstroDevLock();
+  // Claiming the ports stops whatever holds them, including a dev server an
+  // agent started: the server started with `npm run dev` always wins.
   await claimPort(DEV_PORT);
   await claimPort(DOCS_PORT);
   startManagedServer(astroServer);
   startManagedServer(docsServer);
   startRestartFilePoller();
 
-  const watcher = watch(EXTRA_WATCH_PATTERNS, {
+  const toRelative = (filePath: string): string =>
+    path.isAbsolute(filePath) ? path.relative(ROOT, filePath) : filePath;
+
+  const watchOptions = {
     cwd: ROOT,
     persistent: true,
     ignoreInitial: true,
-    ignored: ALWAYS_IGNORED,
+    ignored: (filePath: string) => isAlwaysIgnored(toRelative(filePath)),
     ignorePermissionErrors: true,
     awaitWriteFinish: { stabilityThreshold: 200, pollInterval: 50 },
-  });
-
-  // Also watch project root for newly added source directories
-  const newFileWatcher = watch(NEW_FILE_WATCH_DIRS, {
-    cwd: ROOT,
-    persistent: true,
-    ignoreInitial: true,
-    ignored: ALWAYS_IGNORED,
-    depth: 10,
-    ignorePermissionErrors: true,
-  });
-
-  const onChange = (eventLabel: string) => (filePath: string) => {
-    const abs = path.isAbsolute(filePath) ? filePath : path.join(ROOT, filePath);
-    if (isIgnored(abs, ig)) return;
-    scheduleRestart(`${eventLabel} ${relativeLabel(abs)}`);
   };
 
-  // Config/data/script changes always trigger restart
-  watcher
-    .on('change', onChange('changed'))
-    .on('add', onChange('added'))
-    .on('unlink', onChange('removed'));
+  // Root configuration files (only the root folder itself, not below it).
+  const rootWatcher = watch('.', { ...watchOptions, depth: 0 });
+  // Everything below src/; restartReason() decides what needs a restart.
+  const srcWatcher = watch('src', { ...watchOptions, depth: 10 });
 
-  // New file additions anywhere in watched source dirs trigger restart
-  newFileWatcher.on('add', (filePath) => {
-    const abs = path.isAbsolute(filePath) ? filePath : path.join(ROOT, filePath);
-    if (isIgnored(abs, ig)) return;
-    // Only care about non-content additions (content is already watched by Astro)
-    const rel = path.relative(ROOT, abs);
-    const isContent = rel.startsWith('src/content/blog/') || rel.startsWith('src/content/tags/');
-    if (!isContent) {
-      scheduleRestart(`new file: ${relativeLabel(abs)}`);
-    }
-  });
+  const onEvent = (event: WatchEvent) => (filePath: string) => {
+    const rel = toRelative(filePath);
+    // Root files such as `.env` are gitignored but still need a restart.
+    if (rel.includes(path.sep) && isIgnored(path.join(ROOT, rel), ig)) return;
+    const reason = restartReason(event, rel);
+    if (reason) scheduleRestart(reason);
+  };
+
+  for (const watcher of [rootWatcher, srcWatcher]) {
+    watcher.on('add', onEvent('add')).on('change', onEvent('change')).on('unlink', onEvent('unlink'));
+  }
 
   const shutdown = (signal: string) => {
     console.log(`\x1b[36m[webserver]\x1b[0m ${signal} received, shutting down...`);
-    watcher.close();
-    newFileWatcher.close();
+    rootWatcher.close();
+    srcWatcher.close();
 
     const runningProcesses = managedServers
       .map((server) => {
@@ -414,7 +458,13 @@ async function main(): Promise<void> {
       child.once('exit', onExit);
       child.kill('SIGTERM');
     }
-    setTimeout(() => process.exit(0), 3000);
+    // Do not exit while a child still runs: it would stay behind as an orphan.
+    setTimeout(() => {
+      for (const child of runningProcesses) {
+        if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+      }
+      process.exit(0);
+    }, 5000);
   };
 
   process.on('SIGINT', () => shutdown('SIGINT'));
@@ -423,4 +473,7 @@ async function main(): Promise<void> {
   console.log('\x1b[36m[webserver]\x1b[0m Watching for config/data/script changes outside normal Vite scope...');
 }
 
-main();
+// Start only when run as a script, so tests can import the helpers.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}

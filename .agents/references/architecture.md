@@ -26,7 +26,7 @@ Query helpers live in `src/utils/content.ts` (`getHomepagePosts`, `paginateBlogP
 ## Styling
 
 - One global stylesheet, `src/styles/theme.css`, with Tailwind CSS v4 (`@theme`, `@layer`, `@utility`, `@plugin`, `@custom-variant`).
-- Colour tokens are `oklch`; the Tailwind colour namespace is reset with `--color-*: initial`.
+- Colour tokens are `oklch`. The default Tailwind palette is removed: the theme resets the whole colour namespace to `initial` (`src/styles/theme.css`).
 - Custom utilities include `prose-dnb`, `reading-*`, `scrollbar-red`, `scrollbar-wide`, and `font-changa`; scrollbars use `--sb-*` variables.
 - `DESIGN.md` is the source of truth for design tokens.
 - shadcn/ui (`components.json`, `ui` alias `@components/shared/elements`) uses Radix UI (`radix-ui`, `@radix-ui/react-slot`) as its primitive layer. Do not introduce Base UI packages.
@@ -41,7 +41,7 @@ Query helpers live in `src/utils/content.ts` (`getHomepagePosts`, `paginateBlogP
 | `src/utils/` | Shared helpers with co-located tests |
 | `src/scripts/` | Build-time and maintenance scripts, run with `node` |
 | `src/data/` | Static config (navigation, site meta, redirects, Cloudflare header rules) |
-| `src/config/` | Tool configs (stylelint, cspell, secretlint, markdownlint, and others) |
+| `src/config/` | Tool configurations (`stylelint`, `cspell`, `secretlint`, `markdownlint`, and others) |
 | `src/packages/` | `package.json` fragments (see the `package-json` instruction) |
 | `src/styles/` | Global CSS (`theme.css`) |
 | `src/worker.ts` | Cloudflare Worker (`www` redirect, contact form endpoint) |
@@ -61,7 +61,7 @@ TypeScript path aliases are defined in `tsconfig.json` (`@/*`, `@components/*`, 
 | Change navigation | `src/data/topnavigation.json`, `src/data/footernavigation.json` |
 | Change search/indexing | `src/scripts/build/pagefind-index.ts`, `src/scripts/build/build-pagefind.ts` (index), `pagefindIntegration` in `src/scripts/build/build-hooks.ts` (dev serving) |
 | Add a new blog post | `npm run create:blog` or create in `src/content/blog/` |
-| Change dev server watcher behaviour | `src/scripts/webserver.ts` (`EXTRA_WATCH_PATTERNS`, `NEW_FILE_WATCH_DIRS`, `RESTART_POLL_INTERVAL_MS`); trigger an external restart with `touch RESTART` |
+| Change dev server watcher behaviour | `src/scripts/webserver.ts` (`restartReason()` and the watch rule constants above it, `RESTART_POLL_INTERVAL_MS`); see `documentation/development/dev-server.md`; trigger an external restart with `touch RESTART` |
 | Add a redirect | `src/data/redirects.json` |
 | Change Cloudflare response headers | `src/data/headers.ts` (`headerRules` / `moduleHeaderRules`) |
 

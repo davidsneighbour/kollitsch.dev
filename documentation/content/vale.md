@@ -2,7 +2,7 @@
 title: Vale HTML Report
 tags: []
 created: 2026-09-12T00:00:00+07:00
-updated: 2026-11-14T00:00:00+07:00
+updated: 2026-12-12T00:00:00+07:00
 ---
 
 Vale prose linting has two modes: a terminal-only check for CI/quick feedback
@@ -66,7 +66,9 @@ Vale reports an alert only once when two rules give the same message at the same
 The commit hook (`.lintstagedrc.ts`) runs Vale with `--minAlertLevel=error` on each staged `.md` and `.markdown` file. If Vale finds an error, the commit stops. Warnings and suggestions are shown in the editor and in the report, but the hook does not show them and they do not block the commit.
 
 * The hook checks only the staged files. It does not check the full content base.
-* It does not check `CHANGELOG` files, the generated agent definitions under `.claude/agents/`, or `.mdx` files.
+* It does not check Markdown files in the repository root, except `README.md`. Root files such as `AGENTS.md`, `DESIGN.md`, and `PRODUCT.md` are not checked.
+* It does not check `CHANGELOG.md` files in any folder, the generated agent definitions under `.claude/agents/`, or `.mdx` files.
+* The same file selection applies to `markdownlint-cli2` and `typos`. `src/config/lint-staged/markdown-files.ts` makes the selection; the glob in `.lintstagedrc.ts` matches all `.md` and `.markdown` files.
 * Files with errors from before the hook started to block commits must pass Vale when you next stage them.
 
 To check a file before you commit it, run:

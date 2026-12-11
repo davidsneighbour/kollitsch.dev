@@ -1,6 +1,6 @@
 # [KOLLITSCH.dev*](https://kollitsch.dev/)
 
-This is my personal website, (currently) built with Astro and TailwindCSS. This project serves as a digital garden, blog, and reference for web development, automation, and related topics, mixed with personal insights and experiences.
+KOLLITSCH.dev is my personal website, (currently) built with Astro and TailwindCSS. This project serves as a digital garden, blog, and reference for web development, automation, and related topics, mixed with personal insights and experiences.
 
 * [General notes](#general-notes)
 * [Quickstart](#quickstart)
@@ -13,11 +13,11 @@ This is my personal website, (currently) built with Astro and TailwindCSS. This 
 
 * The keywords MUST, MUST NOT, REQUIRED, SHOULD, SHOULD NOT, RECOMMENDED, MAY, and OPTIONAL are to be interpreted as described in [RFC 2119](https://www.ietf.org/rfc/rfc2119.txt). This applies to all documentation, AI instructions, agent prompts, and automation rules in this repository.
 
-* I am working on Linux Xubuntu 26.04, meaning all code samples in this document are working on Linux Xubuntu 26.04 and any comparable (Debian- and Ubuntu-based) Linux system. If you use another operating system, you are on your own. I assume most tools, scripts, and procedures should work on other systems with the appropriate changes because I use open source programs and scripts and not having versions on all/most OSses will most certainly lead to me not endorsing them.
+* I am working on Linux Xubuntu 26.04, meaning all code samples in this document are working on Linux Xubuntu 26.04 and any comparable (Debian- and Ubuntu-based) Linux system. If you use another operating system, you are on your own. I assume most tools, scripts, and procedures should work on other systems with the appropriate changes because I use open source programs and scripts and not having versions on all or most operating systems will most certainly lead to me not endorsing them.
 
 * Changes to the website and setup that are important are documented in the [release notes on GitHub](https://github.com/davidsneighbour/kollitsch.dev/releases).
 
-* The versioning follows a very sophisticated year based semantic versioning scheme that changed into a number system and now we just use 3000. Patch releases are for bug and content fixes, minor releases are for new features and content updates. Major releases are done once a while --- it's a personal website after all ;]
+* The versioning follows a highly sophisticated year based semantic versioning scheme that changed into a number system and now we just use 3000. Patch releases are for bug and content fixes, minor releases are for new features and content updates. Major releases are done once a while --- it's a personal website after all ;]
 
 ## Quickstart
 

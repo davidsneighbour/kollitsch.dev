@@ -125,7 +125,7 @@ Closes #123
 
 The issue reference may also go in the subject as `type(scope): summary (#123)`.
 
-- Use `Closes #123`, `Fixes #123`, or `Resolves #123` only when the commit fully solves the issue; otherwise use `Refs #123` or `Related to #123`.
+- When the commit fully solves the issue, its message MUST contain `Closes #123`, `Fixes #123`, or `Resolves #123`. Use these keywords only then; otherwise use `Refs #123` or `Related to #123`.
 - Do not reference an issue for files that were merely observed, ignored, deleted as temporary clutter, or deliberately left untracked.
 - Breaking changes must be prefixed `BREAKING CHANGE:` in the body.
 
@@ -150,9 +150,15 @@ Scopes are optional but strongly preferred: a noun naming the affected area (`co
 
 ## After commit
 
-If the commit fully solves the issue: close it, add a short explanation of what changed, and mention the validation commands that passed.
+Never leave a resolved issue open.
 
-If it does not: keep the issue open, comment on what was done and what remains, and mention any new follow-up issues.
+If the commit fully solves the issue: the closing keyword closes it when the commit reaches `main`. After the push, confirm this with `gh issue view <number> --json state`, then add a short comment on what changed and which validation commands passed. If the issue is still open, close it with `gh issue close <number> --comment` and give the commit URL.
+
+GitHub closes issues only from commits on the default branch. An issue resolved by a content draft on a `content/*` branch stays open until the draft is merged; comment on it with the branch and commit instead.
+
+If an issue is resolved without a closing commit (for example, an earlier `Refs` commit finished the work, or an upstream change made the issue obsolete, such as a withdrawn security advisory), close it with `gh issue close <number> --comment` and give the commit URL or the reason. Use `--reason "not planned"` when nothing was implemented.
+
+If the commit does not solve the issue: keep the issue open, comment on what was done and what remains, and mention any new follow-up issues.
 
 ## Final summary
 

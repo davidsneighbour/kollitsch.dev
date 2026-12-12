@@ -1,5 +1,37 @@
 # Changelog
 
+## [3.11.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.10.1...v3.11.0) (2026-12-12)
+
+### Feat
+
+* **postreview:** add focused post validation and fix metadata docs ([f4fdcd0](https://github.com/davidsneighbour/kollitsch.dev/commit/f4fdcd077403894d289b0bfc966733793c667190)), closes [#2103](https://github.com/davidsneighbour/kollitsch.dev/issues/2103)
+
+### Fix
+
+* **breadcrumbs:** keep switcher lists inside the viewport ([b0fcec9](https://github.com/davidsneighbour/kollitsch.dev/commit/b0fcec92985b9021e39476f093c03d4b4d99a196)), closes [#2252](https://github.com/davidsneighbour/kollitsch.dev/issues/2252)
+* **ci:** retry the headless Chrome launch in the Lighthouse CI runner ([8f29cab](https://github.com/davidsneighbour/kollitsch.dev/commit/8f29cabf0e62698e718bb1a0fccfd55188bf61b0)), closes [#2291](https://github.com/davidsneighbour/kollitsch.dev/issues/2291)
+* **config:** lint README.md and make the Markdown hook scope explicit ([953ad91](https://github.com/davidsneighbour/kollitsch.dev/commit/953ad91d419489d70ac1d2ba107ad2c3983bca2c)), closes [#2289](https://github.com/davidsneighbour/kollitsch.dev/issues/2289)
+* **head:** write all twitter meta tags with the name attribute ([f020686](https://github.com/davidsneighbour/kollitsch.dev/commit/f0206864cc9a24ce3e90d0f75aa4924f78a36c0c)), closes [#2295](https://github.com/davidsneighbour/kollitsch.dev/issues/2295)
+* **scripts:** stop dev server restarts on agent edits and orphaned servers ([b35792e](https://github.com/davidsneighbour/kollitsch.dev/commit/b35792ecd8ddf41b31b8d3f2ca9a60e3ed6e5fa1)), closes [#2273](https://github.com/davidsneighbour/kollitsch.dev/issues/2273)
+* **styles:** draw heading rules as borders and keep them on card hover ([a6480d6](https://github.com/davidsneighbour/kollitsch.dev/commit/a6480d62fcfab96c7d188637e8e84e107d55b7c4)), references [#2287](https://github.com/davidsneighbour/kollitsch.dev/issues/2287)
+* **tags:** require a description for every tag file ([cccf85c](https://github.com/davidsneighbour/kollitsch.dev/commit/cccf85cf9032b51ab2a2bd966f3577a09491bd23)), closes [#2294](https://github.com/davidsneighbour/kollitsch.dev/issues/2294)
+
+### Perf
+
+* **build:** speed up the deploy build by 30 seconds ([64bab28](https://github.com/davidsneighbour/kollitsch.dev/commit/64bab2892047c41d43942a38199273a375137e21)), closes [#2290](https://github.com/davidsneighbour/kollitsch.dev/issues/2290)
+
+### Docs
+
+* **agents:** require closing resolved issues ([dcbbdb0](https://github.com/davidsneighbour/kollitsch.dev/commit/dcbbdb06baadf2289c756ecb343032d6f6690162)), closes [#123](https://github.com/davidsneighbour/kollitsch.dev/issues/123) [#2285](https://github.com/davidsneighbour/kollitsch.dev/issues/2285)
+* **design:** record the card rule fix and clear the Vale errors ([3286fa6](https://github.com/davidsneighbour/kollitsch.dev/commit/3286fa65a999cbd79a981e3b7e39efb1840429f2)), closes [#2287](https://github.com/davidsneighbour/kollitsch.dev/issues/2287) [#2288](https://github.com/davidsneighbour/kollitsch.dev/issues/2288)
+* **vale:** describe what the DESIGN.md section prefix does ([3ac6380](https://github.com/davidsneighbour/kollitsch.dev/commit/3ac6380db59e3ccf4bb95c2d75b5145d26f815c3)), references [#2289](https://github.com/davidsneighbour/kollitsch.dev/issues/2289) [#2288](https://github.com/davidsneighbour/kollitsch.dev/issues/2288)
+
+### Build
+
+* **deps:** migrate the Biome schema on every npm install ([ca88460](https://github.com/davidsneighbour/kollitsch.dev/commit/ca8846090ef28d34608f3ed1721613b4e653657c)), closes [#2293](https://github.com/davidsneighbour/kollitsch.dev/issues/2293)
+* **deps:** remove the generated TypeDoc API documentation ([50b1756](https://github.com/davidsneighbour/kollitsch.dev/commit/50b17561d7463b30a53004d54cf77afb4720c187)), closes [#2286](https://github.com/davidsneighbour/kollitsch.dev/issues/2286) [#2201](https://github.com/davidsneighbour/kollitsch.dev/issues/2201)
+* **deps:** update dependencies ([63dea74](https://github.com/davidsneighbour/kollitsch.dev/commit/63dea740156481c91a2298eafb0699afcf915807))
+
 ## [3.10.1](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.10.0...v3.10.1) (2026-12-11)
 
 ### Fix

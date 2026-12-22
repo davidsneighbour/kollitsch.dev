@@ -10,12 +10,14 @@ const frontmatter = post ? post.data : Astro.props["frontmatter"];
 
 // Canonical shadcn/ui field recipes, see "Form Fields" in DESIGN.md.
 const inputClass =
-  "h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40";
+  "h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-gray-700/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40";
 const textareaClass =
-  "flex field-sizing-content min-h-40 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:ring-destructive/40";
+  "flex field-sizing-content min-h-40 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:bg-gray-700/30 dark:aria-invalid:ring-destructive/40";
 const errorClass = "mt-2 text-sm font-normal text-danger empty:hidden";
 const buttonClass =
   "min-h-11 rounded-md bg-primary-800 px-5 py-2.5 text-center text-sm text-white shadow-xs hover:bg-primary-500 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 aria-disabled:cursor-progress aria-disabled:opacity-70";
+const secondaryButtonClass =
+  "min-h-11 rounded-md border border-input px-5 py-2.5 text-center text-sm hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:hover:bg-white/5";
 const linkClass =
   "text-primary-700 underline underline-offset-4 hover:text-primary-600 dark:text-primary-600 dark:hover:text-primary-400";
 ---
@@ -23,8 +25,10 @@ const linkClass =
 <Layout post={post} frontmatter={frontmatter}>
   <ContactPageSchema title={frontmatter?.title} description={frontmatter?.description} />
   <ContactOptionSchema />
+  {/* Opaque in the page colour, so that the animated mesh never runs behind the text. */}
   <div
-    class="not-prose typography-ui isolate grid gap-x-16 gap-y-16 pt-2 pb-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+    data-obscures-mesh
+    class="not-prose typography-ui isolate -mx-1 grid bg-background px-1 gap-x-16 gap-y-16 pt-2 pb-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
   >
     <div data-contact>
       <div data-contact-compose>
@@ -124,9 +128,13 @@ const linkClass =
           >Thank you<span data-contact-name></span>.</Heading
         >
         <p class="mt-4 max-w-[60ch] text-lg text-pretty">
-          Your message is on its way to me. I read every one, and I usually reply within a few days.
+          Your message is on its way to me. I read every one, and I will reply to
+          <strong data-contact-email class="font-medium wrap-anywhere">you</strong>, usually within a few days.
         </p>
-        <button type="button" data-contact-again class={`mt-8 ${buttonClass}`}>Write another message</button>
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <button type="button" data-contact-again class={secondaryButtonClass}>Write another message</button>
+          <a href="/blog/" class={`text-sm ${linkClass}`}>Read the blog</a>
+        </div>
       </div>
     </div>
     <aside aria-label="Social profiles" class="[&_h2]:text-2xl lg:pt-3">
@@ -173,6 +181,34 @@ const linkClass =
       }
     : {};
 
+  // The draft survives navigation in this tab, for example to the privacy
+  // policy. The browser deletes it with the tab; sending deletes it at once.
+  const draftKey = "kdev-contact-draft";
+  const draft = {
+    clear: (): void => {
+      try {
+        sessionStorage.removeItem(draftKey);
+      } catch {
+        // Storage can be blocked. The form works without a draft.
+      }
+    },
+    read: (): unknown => {
+      try {
+        return JSON.parse(sessionStorage.getItem(draftKey) ?? "null");
+      } catch {
+        return null;
+      }
+    },
+    save: (form: HTMLFormElement): void => {
+      try {
+        const { email, firstName, lastName, message } = Object.fromEntries(new FormData(form));
+        sessionStorage.setItem(draftKey, JSON.stringify({ email, firstName, lastName, message }));
+      } catch {
+        // See clear().
+      }
+    },
+  };
+
   function initContactForm(): void {
     const root = document.querySelector<HTMLElement>("[data-contact]");
     const form = root?.querySelector("form");
@@ -186,6 +222,11 @@ const linkClass =
     form.noValidate = true;
     const submitLabel = submit.textContent;
     let sending = false;
+
+    for (const [name, value] of Object.entries(readContactValues(draft.read()))) {
+      const field = form.elements.namedItem(name);
+      if (value && (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) field.value = value;
+    }
 
     const showFieldError = (field: Element | RadioNodeList | null, message = ""): void => {
       if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
@@ -206,10 +247,13 @@ const linkClass =
       return first !== null;
     };
 
-    const showSent = (firstName: string): void => {
+    const showSent = ({ email, firstName }: { email: string; firstName: string }): void => {
       const name = sent.querySelector("[data-contact-name]");
       if (name) name.textContent = firstName ? `, ${firstName}` : "";
+      const address = sent.querySelector("[data-contact-email]");
+      if (address) address.textContent = email || "you";
       form.reset();
+      draft.clear();
       compose.hidden = true;
       sent.hidden = false;
       sent.focus({ preventScroll: true });
@@ -222,12 +266,12 @@ const linkClass =
       failure.textContent = "";
       submit.setAttribute("aria-disabled", "true");
       submit.textContent = "Sending...";
-      const { firstName } = readContactValues(Object.fromEntries(new FormData(form)));
+      const values = readContactValues(Object.fromEntries(new FormData(form)));
 
       try {
         const response = await request();
         if (response.ok) {
-          showSent(firstName);
+          showSent(values);
         } else {
           const body: unknown = await response.json().catch(() => null);
           if (!showErrors(readContactErrors(body))) failure.textContent = failures.delivery;
@@ -238,11 +282,13 @@ const linkClass =
         sending = false;
         submit.removeAttribute("aria-disabled");
         submit.textContent = submitLabel;
-        if (failure.textContent) failure.scrollIntoView({ block: "nearest" });
+        // Keep the message and the retry button on screen together.
+        if (failure.textContent) failure.parentElement?.scrollIntoView({ block: "center" });
       }
     };
 
     form.addEventListener("input", ({ target }) => {
+      draft.save(form);
       if (target instanceof Element && target.hasAttribute("aria-invalid")) showFieldError(target);
     });
 

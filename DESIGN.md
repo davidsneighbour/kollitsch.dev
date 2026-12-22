@@ -450,7 +450,7 @@ Content-first, single-column primary reading path.
 
 * **Content max-width:** `max-w-5xl` (1024px) for article bodies and primary content regions. Text lines stay within comfortable reading length.
 * **CTA max-width:** `max-w-2xl` (672px) for call-to-action blocks, author bios, and narrower focused content.
-* **Horizontal page padding:** `px-6` (24px) at all breakpoints. Does not expand with viewport - consistent breathing room.
+* **Horizontal page padding:** `px-1` (4px) on mobile, `sm:px-2` (8px), and `md:px-3` (12px) from the `wide` container in `src/data/setup.json`. The narrow mobile edge is deliberate (site owner decision, 23 December 2026, issue #2299): it gives small screens the longest possible text lines. Design reviews and detectors MUST NOT flag it.
 * **Spacing scale:** Based on a 4px unit (`--spacing: 0.25rem`). Practical intervals: 4 / 8 / 16 / 24 / 32 / 64px. Vertical rhythm is built from these values; do not introduce intermediate steps.
 * **Responsive strategy:** Mobile-first. Font sizes, reading widths, and layout density all scale up linearly via Tailwind breakpoint utilities (`sm`, `md`, `lg`, `xl`).
 
@@ -534,7 +534,9 @@ On blog post breadcrumbs, the year segment and the post (last) segment each expa
 
 ### Form Fields (Inputs, Textareas)
 
-The footer terminal input is the one exception to the following recipe: it is invisible and has no focus ring (see "Footer Terminal"). Text inputs and textareas use the canonical shadcn/ui `Input`/`Textarea` recipes (`src/components/forms/input.tsx`, `textarea.tsx`, installed via the `shadcn` CLI, not hand-written): `border-input bg-transparent dark:bg-input/30`, `focus-visible:border-ring focus-visible:ring-ring/50`, `placeholder:text-muted-foreground`. This is applied even to plain native `<input>`/`<textarea>` elements driven by vanilla `<script>` (the tags-filter box, the contact form), so these shadcn `.tsx` components exist as the canonical source of the class recipe, and that same literal class string is copied onto native elements rather than hydrating them as React components.
+The footer terminal input is the one exception to the following recipe: it is invisible and has no focus ring (see "Footer Terminal"). Text inputs and textareas use the canonical shadcn/ui `Input`/`Textarea` recipes (`src/components/forms/input.tsx`, `textarea.tsx`, installed via the `shadcn` CLI, not hand-written): `border-input bg-transparent dark:bg-gray-700/30`, `focus-visible:border-ring focus-visible:ring-ring/50`, `placeholder:text-muted-foreground`. This is applied even to plain native `<input>`/`<textarea>` elements driven by vanilla `<script>` (the tags-filter box, the contact form), so these shadcn `.tsx` components exist as the canonical source of the class recipe, and that same literal class string is copied onto native elements rather than hydrating them as React components.
+
+The field border token `--input` is `gray-500` in both themes, so that the edge of a field reaches at least 3:1 against the page (site owner decision, 23 December 2026, issue #2299). `--border` stays pale, because it separates content and does not mark a control. The dark fill uses `gray-700` directly, so a border change does not change the fill.
 
 The Pagefind search field on `/find/` (`Search.astro`) is styled through Pagefind's own class names instead of the shadcn recipe: a white field with `gray-900` text and a `gray-600` placeholder in light mode, `bg-white/5` with `text-white` and a `gray-400` placeholder in dark mode, and `primary-700` text on `primary-50` for the "Load more results" button in light mode (AA contrast).
 
@@ -549,10 +551,11 @@ browser/plugin default (a plain white box in both themes).
 
 `/connect/` (`src/layouts/ContentPageConnect.astro`) puts the form first and the social profiles second, in the document order and on small screens. From `lg` up, the two share a 3:2 grid with a `gap-16` gap. The form side has the page's main `h2` (`text-4xl sm:text-5xl`) and a `text-lg` introduction; the profile heading is `text-2xl`, so it stays secondary.
 
+* **Mesh:** the whole area is opaque in the page colour (`bg-background`, `data-obscures-mesh`), without a card border or shadow, so the animated mesh never runs behind text that a visitor reads or writes.
 * **Targets:** the submit button and each profile link are at least 44px high. Fields keep the shared recipe above.
 * **Field errors** use `text-danger` at `text-sm`, weight 400, directly below the field. All errors show together, and the first invalid field gets focus in the centre of the screen.
 * **Delivery failures** show once in `text-danger`, directly above the submit button, and never mark a field.
-* **Success** replaces the form with a confirmation in the normal text colours. Do not use `success` for this text: in light mode it reaches only 3.11:1 on the page background.
+* **Success** replaces the form with a confirmation in the normal text colours. It repeats the reply address, and has an outlined "Write another message" button (`border-input`) and a link to the blog. Do not use `success` for this text: in light mode it reaches only 3.11:1 on the page background.
 
 ### Gimmick Effects
 

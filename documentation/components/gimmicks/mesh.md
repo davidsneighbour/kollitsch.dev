@@ -18,11 +18,13 @@ This document is intentionally more thorough than a typical entry in this tree: 
 | Renderer | `src/components/gimmicks/mesh-renderer.ts` (loaded on demand: canvas, particles, physics, pointer, Lenis, theme, animation loop) |
 | Global mount point | `src/layouts/Site.astro` (first child of `<body>` — see [Why it has to stay first](#why-it-has-to-stay-first-in-siteastro)) |
 | Activation sentinel | `src/components/layout/header/Header.astro` (`<div data-mesh-trigger>`, right after `<SiteTitle />`) |
-| Opaque boxes that hide the mesh from the pointer | `src/components/content/article/Post.astro`, `src/components/content/article/Preview.astro` (both carry `data-obscures-mesh`) |
+| Opaque boxes that hide the mesh from the pointer | `src/components/content/article/Post.astro`, `src/components/content/article/Preview.astro`, `src/layouts/ContentPageConnect.astro` (all carry `data-obscures-mesh`) |
 | Data | none |
 | Tests | `src/components/gimmicks/Mesh.test.ts` (unit: activation, reuse, pause, reduced motion, theme, cleanup, view-transition reinitialisation), `src/test/gimmicks/Mesh.spec.ts` (e2e: renderer not requested before the trigger, `prefers-reduced-motion` fade duration, static frame, no pointer reactivity) |
 
 ## Props
+
+<!-- vale proselint.Spelling = NO -->
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -42,6 +44,8 @@ This document is intentionally more thorough than a typical entry in this tree: 
 | `fadeDuration` | `string` | `"900ms"` | CSS `transition-duration` for the box's opacity fade |
 | `fadeEasing` | `string` | `"ease"` | CSS `transition-timing-function` for the fade; accepts a `linear(...)` multi-stop curve for a shape a single `cubic-bezier()` can't express (see [The fade curve](#the-fade-curve-a-three-phase-linear-curve)) |
 | `density` | `{ desktop?, tablet?, mobile?: { particles?: number; connectionRadius?: number } }` | `{ desktop: 110/135, tablet: 70/115, mobile: 40/95 }` (particles/connectionRadius) | Particle count and connection reach per breakpoint tier (`min-width: 1024px` / `768px` / below) |
+
+<!-- vale proselint.Spelling = YES -->
 
 Two internal constants are **not** props — deliberately, since they are the kind of value only touched while actively redesigning the physics feel, not during ordinary visual tuning: `CONCAVE_DEPTH` (how deep the top-edge "bowl" recesses, near the top of the `<script>` block) and the containment margin/strength/damping constants inside `updateParticles()`. See [Where to change what](#where-to-change-what).
 
@@ -68,7 +72,7 @@ import Mesh from '@components/gimmicks/Mesh.astro';
 />
 ```
 
-This is, verbatim, the single live call in `Site.astro` — the site renders exactly one instance, globally, and every page inherits it. There is no per-page usage; tune the effect by editing that one call.
+The example is, verbatim, the single live call in `Site.astro` — the site renders exactly one instance, globally, and every page inherits it. No page has its own call; tune the effect by editing that one call.
 
 ## Behaviour
 
@@ -82,7 +86,7 @@ This is, verbatim, the single live call in `Site.astro` — the site renders exa
 
 #### Ambient drift (motion, not gravity)
 
-There is no gravity in this system. The bottom-heavy look could easily read as "things fall and settle", but nothing pulls particles downward frame after frame — every particle's vertical position is chosen once, at creation, from a distribution that happens to favour the bottom (see [Bottom bias](#bottom-bias-and-the-concave-ceiling)). The only ongoing motion is **ambient drift**: each particle's `angle` takes a tiny random turn every frame, and the particle is nudged slightly in that direction. Combined with heavy damping, this produces a slow, aimless wander, never a fall or a bounce.
+This system has no gravity. The bottom-heavy look could easily read as "things fall and settle", but nothing pulls particles downward frame after frame — every particle's vertical position is chosen once, at creation, from a distribution that happens to favour the bottom (see [Bottom bias](#bottom-bias-and-the-concave-ceiling)). The only ongoing motion is **ambient drift**: each particle's `angle` takes a tiny random turn every frame, and the particle is nudged slightly in that direction. Combined with heavy damping, this produces a slow, aimless wander, never a fall or a bounce.
 
 - **Damping ("friction")** — every particle's velocity is multiplied by `0.94` each frame, after all forces are applied. This is what turns "got pushed" into "settles back to a slow drift" instead of sliding forever or stopping dead.
 - **Containment** — a gentle, linear (not eased) push-back activating only within 40px (`margin`) of an edge — left, right, bottom, and the particle's own top ceiling (below). A soft boundary, not a wall.
@@ -111,7 +115,7 @@ Two independent pauses: the rAF loop stops immediately when the tab is backgroun
 
 ### Content boxes and pointer suppression
 
-`Post.astro` (the full article box) and `Preview.astro` (post-preview cards) carry `data-obscures-mesh`, a plain boolean attribute doing two jobs: it documents that their `bg-card` background is deliberately opaque so the mesh cannot show through it (see [Why these two boxes are opaque](#why-these-two-boxes-are-opaque)), and it drives the pointer handler — on every `pointermove`, `document.elementFromPoint()` checks what is actually under the cursor; if that element is inside something carrying `data-obscures-mesh`, the pointer is treated as "not over any visible dots" (no push, no glow), because dots hidden under an opaque card should not be disturbable by something the visitor cannot see. Add the attribute to any future opaque box and both behaviours follow with no change to this component.
+`Post.astro` (the full article box) and `Preview.astro` (post-preview cards) carry `data-obscures-mesh`, a plain boolean attribute doing two jobs: it documents that their `bg-card` background is deliberately opaque so the mesh cannot show through it (see [Why these two boxes are opaque](#why-these-two-boxes-are-opaque)), and it drives the pointer handler — on every `pointermove`, `document.elementFromPoint()` checks what is actually under the cursor; if that element is inside something carrying `data-obscures-mesh`, the pointer is treated as "not over any visible dots" (no push, no glow), because dots hidden under an opaque card should not react to something the visitor cannot see. Add the attribute to any future opaque box and both behaviours follow with no change to this component.
 
 ### The formulas
 
@@ -215,7 +219,7 @@ The box's own opacity fade is plain CSS (`transition: opacity var(--mesh-fade-du
 
 ### Guaranteeing full connectivity (Union-Find and bridging)
 
-Because connections are just "any two particles currently within `connectionRadius`", it is possible — rare, but possible — for randomly-placed dots to form two or more clusters with no connecting line between them, even though every dot has plenty of connections within its own cluster. Fixed every frame, inside `draw()`:
+Because connections are just "any two particles currently within `connectionRadius`", it is possible — rare, but possible — for randomly placed dots to form two or more clusters with no connecting line between them, even though every dot has plenty of connections within its own cluster. Fixed every frame, inside `draw()`:
 
 1. While drawing ordinary proximity connections, each drawn connection also records its two particles as belonging together in a **disjoint-set / Union-Find** structure (`class UnionFind`).
 2. Particles are grouped by root. One group: nothing further happens — the common case, costing nothing beyond the bookkeeping already done in step 1.

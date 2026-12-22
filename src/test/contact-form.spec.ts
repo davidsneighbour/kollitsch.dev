@@ -22,6 +22,7 @@ test.describe('Contact form submission states', () => {
     await submitContactForm(page, 'success');
 
     await expect(sent(page)).toContainText('Thank you, Ada.');
+    await expect(sent(page)).toContainText('reply to ada@example.com');
     await expect(sent(page)).toBeFocused();
     await expect(page.locator('#contact-form')).toBeHidden();
   });
@@ -73,10 +74,27 @@ test.describe('Contact form submission states', () => {
 
       await expect(failure(page)).toContainText(text);
       await expect(failure(page)).toBeInViewport();
+      await expect(page.getByRole('button', { name: 'Send message' })).toBeInViewport();
       await expect(invalidFields(page)).toHaveCount(0);
       await expect(page.getByLabel('Message')).toHaveValue('Hello there.');
     });
   }
+
+  test('the text survives a visit to the privacy policy, until it is sent', async ({ page }) => {
+    await page.goto('/connect/');
+    await page.getByLabel('Message').fill('A long thought.');
+    await page.locator('a[href="/privacy-policy/#32-contact-form"]').click();
+    await expect(page).toHaveURL(/privacy-policy/);
+    await page.goBack();
+    await expect(page.getByLabel('Message')).toHaveValue('A long thought.');
+
+    await page.getByLabel('First name').fill('Ada');
+    await page.locator('#email').fill('ada@example.com');
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(sent(page)).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('Message')).toHaveValue('');
+  });
 
   test('the form still works after client-side navigation away and back', async ({ page }) => {
     await page.goto('/connect/');

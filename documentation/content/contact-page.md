@@ -30,6 +30,10 @@ The browser and the Worker use the same validation module. Change rules and mess
 
 Only an entry in `errors` marks a field. The confirmation and the introduction both say that a reply usually comes within a few days; change both together.
 
+## Draft
+
+The browser script keeps the text of an unsent form in `sessionStorage` under the key `kdev-contact-draft`. The text survives navigation in the same tab. Sending the message or closing the tab deletes it. The privacy policy describes this key; change both together.
+
 ## Test the states in development
 
 The development server never sends an email. Add these query parameters to `/connect/`:

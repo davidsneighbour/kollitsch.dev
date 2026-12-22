@@ -400,3 +400,6 @@ Shiki
 Colorxs
 Oklab
 Brotli
+[Dd]eclustering
+[Ss]moothstep
+[Oo]ffscreen

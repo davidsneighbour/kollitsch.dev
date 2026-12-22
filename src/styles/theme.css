@@ -353,7 +353,7 @@
   --destructive: var(--color-red-600); /* error */
   --destructive-foreground: var(--color-gray-50);
   --border: var(--color-gray-200);
-  --input: var(--color-gray-200);
+  --input: var(--color-gray-500); /* 3:1 or more on every page surface, see "Form Fields" in DESIGN.md */
   --ring: var(--color-primary-600);
   --chart-1: var(--color-primary-600);
   --chart-2: var(--color-red-600);
@@ -407,7 +407,7 @@
   --destructive: var(--color-red-600); /* danger state: stays red, independent of primary */
   --destructive-foreground: var(--color-gray-50);
   --border: var(--color-gray-700); /* border-dark */
-  --input: var(--color-gray-700);
+  --input: var(--color-gray-500); /* 3:1 or more on every page surface, see "Form Fields" in DESIGN.md */
 
   /* Focus rings need to stay bright/visible against dark surfaces, so this
    * uses primary-500 rather than the -800 fill shade. */

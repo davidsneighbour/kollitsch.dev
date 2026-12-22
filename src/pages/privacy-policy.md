@@ -1,7 +1,7 @@
 ---
 layout: "@layouts/ContentPage.astro"
 title: Privacy Policy
-description: This is the privacy policy for kollitsch.dev, outlining data collection, usage, and your rights.
+description: The privacy policy for kollitsch.dev, outlining data collection, usage, and your rights.
 cover: 
   src: privacy.jpg
 date: 2025-07-23T05:47:42.802Z
@@ -20,7 +20,7 @@ date: 2025-07-23T05:47:42.802Z
 * [5. Legal position (my informal opinion)](#5-legal-position-my-informal-opinion)
 * [6. Final notes](#6-final-notes)
 
-Last updated: July 28, 2026
+Last updated: December 23, 2026
 
 ## 1. Definitions
 
@@ -43,7 +43,7 @@ Last updated: July 28, 2026
 
 ### 3.1. YouTube
 
-* Embedded videos use *privacy-enhanced mode*, which limits tracking unless you interact with the video. I am also using a component that loads the video only when you click it. There is no data transfer to YouTube until you play the video.
+* Embedded videos use *privacy-enhanced mode*, which limits tracking unless you interact with the video. I am also using a component that loads the video only when you select it. No data is transferred to YouTube until you play the video.
 * You can read [YouTube's privacy policy](https://www.youtube.com/howyoutubeworks/privacy/) for more details.
 
 ### 3.2. Vimeo
@@ -57,7 +57,7 @@ Last updated: July 28, 2026
 * If you use the contact form, the data you provide (email, name, message) is *only used to respond* to your request. It's not shared or used for any other purpose.
 * Contact form submissions are sent to a Cloudflare Worker endpoint at `/api/send-email`, which forwards the message via Resend using server-side credentials.
 * Spam protection is handled by validation and a hidden honeypot field. The current delivery path is the Cloudflare Worker endpoint plus Resend.
-* *There is no predefined time limit* for storing submitted messages. Messages may be kept indefinitely for communication or reference purposes.
+* Submitted messages are stored *without a predefined time limit*. Messages may be kept indefinitely for communication or reference purposes.
 
 ### 3.3. Matomo analytics
 
@@ -91,19 +91,20 @@ Last updated: July 28, 2026
 ## 4. Local storage use
 
 * `kdev-theme` stores the selected colour theme (`light`, `dark`, or `auto`).
-* `mastodon_instance_url` stores the Mastodon server you choose after clicking a share link. It is read only when you click, pre-fills the next server prompt, and stays in your browser. The selected server is contacted only after you confirm the share.
+* `mastodon_instance_url` stores the Mastodon server you choose after selecting a share link. It is read only when you select one, pre-fills the next server prompt, and stays in your browser. The selected server is contacted only after you confirm the share.
+* `kdev-contact-draft` keeps the text of an unsent contact form in the session storage of your browser tab, so that you do not lose it when you open another page. It is deleted when you send the message or close the tab.
 * In development mode only, the breakpoint/dev toolbar may store `devBarHidden`, `devBarPosition`, and `devBarOpacity`; `hideDevBar` is an older migrated key.
 * This data is stored only in your browser and is *not sent to my server* by these preference features.
 
 ## 5. Legal position (my informal opinion)
 
-* This site follows principles of *data minimization*, *purpose limitation*, and *transparency*.
+* This site follows principles of *data minimisation*, *purpose limitation*, and *transparency*.
 * No ads, no fingerprinting, no invasive tracking.
-* This is a *best-effort, plain-language privacy policy*, not a legal document.
+* You are reading a *best-effort, plain-language privacy policy*, not a legal document.
 * If more complex features (user accounts, payments, sensitive data) are added, I update this policy.
 
 ## 6. Final notes
 
 * If cookies ever show up unintentionally (for example due to a third-party embed), they are removed or amended as soon as discovered.
 * You're encouraged to review your browser's privacy settings if concerned about external scripts or embeds.
-* The fact that you are reading until this line is astonishing and I appreciate your interest in privacy!
+* The fact that you are reading until this line is astonishing and I appreciate your interest in privacy.

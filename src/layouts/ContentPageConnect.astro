@@ -1,6 +1,4 @@
 ---
-// @todo refactor
-
 import Heading from "@components/content/typography/Heading.astro";
 import SocialProfileList from "@components/features/social/SocialProfileList.astro";
 import ContactOptionSchema from "@components/seo/schema/ContactOption.astro";
@@ -8,399 +6,297 @@ import ContactPageSchema from "@components/seo/schema/ContactPage.astro";
 import Layout from "@layouts/ContentPage.astro";
 
 const { post } = Astro.props;
-let frontmatter;
-if (post) {
-  frontmatter = post.data;
-} else {
-  frontmatter = Astro.props["frontmatter"];
-}
-const isDev = import.meta.env.DEV;
+const frontmatter = post ? post.data : Astro.props["frontmatter"];
+
+// Canonical shadcn/ui field recipes, see "Form Fields" in DESIGN.md.
+const inputClass =
+  "h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40";
+const textareaClass =
+  "flex field-sizing-content min-h-40 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:ring-destructive/40";
+const errorClass = "mt-2 text-sm font-normal text-danger empty:hidden";
+const buttonClass =
+  "min-h-11 rounded-md bg-primary-800 px-5 py-2.5 text-center text-sm text-white shadow-xs hover:bg-primary-500 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 aria-disabled:cursor-progress aria-disabled:opacity-70";
+const linkClass =
+  "text-primary-700 underline underline-offset-4 hover:text-primary-600 dark:text-primary-600 dark:hover:text-primary-400";
 ---
 
 <Layout post={post} frontmatter={frontmatter}>
   <ContactPageSchema title={frontmatter?.title} description={frontmatter?.description} />
   <ContactOptionSchema />
-  <div class="not-prose typography-ui isolate">
-    <div class="mx-auto grid max-w-7xl grid-cols-1 lg:grid-cols-2">
-      <div class="px-6 pt-24 pb-20 sm:pt-32 lg:static lg:px-8 lg:py-48">
-        <div class="mx-auto max-w-xl lg:mx-0 lg:max-w-lg">
-          <Heading level={2} class="text-4xl sm:text-5xl"> Get in touch </Heading>
-          <slot />
-          <SocialProfileList />
-        </div>
-      </div>
-      <form
-        name="contact"
-        method="POST"
-        action="/api/send-email"
-        class="px-6 pt-20 pb-24 sm:pb-32 lg:px-8 lg:py-48"
-        novalidate
-      >
-        <div class="mx-auto max-w-xl lg:mr-0 lg:max-w-lg">
-          <p class="mt-4 text-sm font-medium hidden" data-form-status role="status" aria-live="polite"></p>
-          <div class="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
-            <div>
-              <label for="first-name" class="block text-sm/6">First name</label>
-              <div class="mt-2.5">
-                <input
-                  type="text"
-                  name="first-name"
-                  id="first-name"
-                  autocomplete="given-name"
-                  required
-                  enterkeyhint="next"
-                  aria-required="true"
-                  aria-describedby="first-name-error"
-                  class="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40"
-                />
-              </div>
-              <p
-                id="first-name-error"
-                data-error-for="first-name"
-                class="mt-2 text-sm text-red-400 hidden"
-                role="alert"
-              >
-              </p>
-            </div>
-            <div>
-              <label for="last-name" class="block text-sm/6">Last name</label>
-              <div class="mt-2.5">
-                <input
-                  type="text"
-                  name="last-name"
-                  id="last-name"
-                  autocomplete="family-name"
-                  enterkeyhint="next"
-                  aria-describedby="last-name-error"
-                  class="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40"
-                />
-              </div>
-              <p id="last-name-error" data-error-for="last-name" class="mt-2 text-sm text-red-400 hidden" role="alert">
-              </p>
-            </div>
-            <div class="sm:col-span-2">
-              <label for="email" class="block text-sm/6">Email</label>
-              <div class="mt-2.5">
-                <input
-                  type="email"
-                  name="email"
-                  id="email"
-                  autocomplete="email"
-                  enterkeyhint="next"
-                  required
-                  aria-required="true"
-                  aria-describedby="email-error"
-                  class="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40"
-                />
-              </div>
-              <p id="email-error" data-error-for="email" class="mt-2 text-sm text-red-400 hidden" role="alert"></p>
-            </div>
-            <div class="sm:col-span-2">
-              <label for="message" class="block text-sm/6">Message</label>
-              <div class="mt-2.5">
-                <textarea
-                  name="message"
-                  id="message"
-                  rows="4"
-                  required
-                  aria-required="true"
-                  enterkeyhint="enter"
-                  aria-describedby="message-error"
-                  class="flex field-sizing-content min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:ring-destructive/40"
-                ></textarea>
-              </div>
-              <p id="message-error" data-error-for="message" class="mt-2 text-sm text-red-400 hidden" role="alert"></p>
-            </div>
-          </div>
-          <div class="mt-8 flex justify-end">
-            <button
-              type="submit"
-              class="rounded-md bg-primary-800 px-3.5 py-2.5 text-center text-sm text-white shadow-xs hover:bg-primary-500 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
-              >Send message</button
-            >
-          </div>
-        </div>
-        <p class="text-answer-1238jf">
-          <label>
-            Don't fill this out if you're human:
-            <input name="fvsdg4" type="text" />
-          </label>
+  <div
+    class="not-prose typography-ui isolate grid gap-x-16 gap-y-16 pt-2 pb-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+  >
+    <div data-contact>
+      <div data-contact-compose>
+        <Heading level={2} class="text-4xl sm:text-5xl">Get in touch</Heading>
+        <p class="mt-4 max-w-[60ch] text-lg text-pretty">
+          I prefer written contact before you cold call me&nbsp;;) Tell me what it is about, and I will
+          reply by email, usually within a few days.
         </p>
-      </form>
+        <noscript>
+          <p class="mt-4 text-danger">
+            This form needs JavaScript. Without it, please write to me through one of my profiles on
+            this page.
+          </p>
+        </noscript>
+        <form
+          id="contact-form"
+          name="contact"
+          method="POST"
+          action="/api/send-email"
+          aria-label="Contact form"
+          class="mt-8 grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2"
+        >
+          <div>
+            <label for="first-name" class="mb-2 block text-sm/6">First name</label>
+            <input
+              type="text"
+              name="firstName"
+              id="first-name"
+              autocomplete="given-name"
+              required
+              enterkeyhint="next"
+              aria-describedby="first-name-error"
+              class={inputClass}
+            />
+            <p id="first-name-error" class={errorClass}></p>
+          </div>
+          <div>
+            <label for="last-name" class="mb-2 block text-sm/6">Last name (optional)</label>
+            <input
+              type="text"
+              name="lastName"
+              id="last-name"
+              autocomplete="family-name"
+              enterkeyhint="next"
+              aria-describedby="last-name-error"
+              class={inputClass}
+            />
+            <p id="last-name-error" class={errorClass}></p>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="email" class="mb-2 block text-sm/6">Email</label>
+            <input
+              type="email"
+              name="email"
+              id="email"
+              autocomplete="email"
+              enterkeyhint="next"
+              required
+              aria-describedby="email-error"
+              class={inputClass}
+            />
+            <p id="email-error" class={errorClass}></p>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="message" class="mb-2 block text-sm/6">Message</label>
+            <textarea
+              name="message"
+              id="message"
+              rows="6"
+              required
+              enterkeyhint="enter"
+              aria-describedby="message-error"
+              class={textareaClass}></textarea>
+            <p id="message-error" class={errorClass}></p>
+          </div>
+          <p class="hidden">
+            <label>
+              Don't fill this out if you're human:
+              <input name="honeyPot" type="text" tabindex="-1" autocomplete="off" />
+            </label>
+          </p>
+          <div class="sm:col-span-2">
+            <p class="mb-4 text-sm font-normal text-danger empty:hidden" data-contact-failure role="alert"></p>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+              <button type="submit" class={buttonClass}>Send message</button>
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                I use your details only to reply. See the <a
+                  href="/privacy-policy/#32-contact-form"
+                  class={linkClass}>privacy policy</a>.
+              </p>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div data-contact-sent tabindex="-1" class="outline-none" hidden>
+        <Heading level={2} class="text-4xl wrap-break-word sm:text-5xl"
+          >Thank you<span data-contact-name></span>.</Heading
+        >
+        <p class="mt-4 max-w-[60ch] text-lg text-pretty">
+          Your message is on its way to me. I read every one, and I usually reply within a few days.
+        </p>
+        <button type="button" data-contact-again class={`mt-8 ${buttonClass}`}>Write another message</button>
+      </div>
     </div>
+    <aside aria-label="Social profiles" class="[&_h2]:text-2xl lg:pt-3">
+      <slot />
+      <SocialProfileList />
+    </aside>
   </div>
 </Layout>
 
-<style>
-  @reference "@styles/theme.css";
+<script>
+  import {
+    type ContactErrors,
+    readContactErrors,
+    readContactValues,
+    textValue,
+    validateContact,
+  } from "@utils/contact-form.pure.ts";
 
-  .text-answer-1238jf {
-    @apply hidden;
-  }
-</style>
+  const failures = {
+    connection:
+      "The connection failed, so I cannot confirm that your message was sent. Your text is still here. Please check your connection and try again.",
+    delivery:
+      "Your message could not be sent. Your text is still here. Please try again later, or write to me through one of my profiles on this page.",
+  };
 
-{isDev && (
-  <script>
-    /** Config via URL:
-    //   ?scenario=success|email-missing|invalid-email|message-missing|server-500|network
-    //   &preview=1 to render on load
-    //   &toolbar=1 to show mini toolbar
-     */
-    const form = document.querySelector('form[name="contact"]');
-    if (!form) {
-      console.error('Dev form tester: form[name="contact"] not found.');
-    } else {
-      const formEl = form as HTMLFormElement;
-      type FormResult = { ok: boolean; message?: string; error?: string; status?: number };
-      const url = new URL(location.href);
-      const scenario = url.searchParams.get('scenario') || 'success';
-      const preview = ['1','true','yes','on'].includes((url.searchParams.get('preview')||'').toLowerCase());
-      const toolbar = ['1','true','yes','on'].includes((url.searchParams.get('toolbar')||'').toLowerCase());
-
-      const statusEl = form.querySelector('[data-form-status]');
-      const errorEls = new Map(
-        Array.from(form.querySelectorAll('[data-error-for]')).map((el) => [el.getAttribute('data-error-for'), el])
-      );
-      const required = ['first-name','email','message'];
-      const keywords = {
-        'first-name': ['first name','firstname'],
-        'last-name': ['last name','lastname'],
-        email: ['email'],
-        message: ['message'],
-      };
-
-      const setStatus = (type: 'success' | 'error', message: string) => {
-        if (!statusEl) return;
-        statusEl.textContent = message;
-        statusEl.classList.remove('hidden','text-red-400','text-green-400');
-        statusEl.setAttribute('role', type === 'error' ? 'alert' : 'status');
-        statusEl.classList.add(type === 'error' ? 'text-red-400' : 'text-green-400');
-      };
-      const clearStatus = () => {
-        if (!statusEl) return;
-        statusEl.textContent = '';
-        statusEl.classList.add('hidden');
-        statusEl.classList.remove('text-red-400','text-green-400');
-        statusEl.setAttribute('role','status');
-      };
-      const clearFieldErrors = () => {
-        for (const [name, el] of errorEls) {
-          if (!name) continue;
-          el.textContent = '';
-          el.classList.add('hidden');
-          const field = form.querySelector(`[name="${name}"]`);
-          field?.removeAttribute('aria-invalid');
-          field?.classList.remove('outline-red-500','focus:outline-red-500');
-        }
-      };
-      const setFieldError = (name: string, message: string) => {
-        const field = form.querySelector(`[name="${name}"]`);
-        const el = errorEls.get(name);
-        if (!field || !el) return;
-        el.textContent = message;
-        el.classList.remove('hidden');
-        field.setAttribute('aria-invalid','true');
-        field.classList.add('outline-red-500','focus:outline-red-500');
-      };
-      const handleError = (message?: string) => {
-        const msg = message || 'Something went wrong. Please try again later.';
-        setStatus('error', msg);
-        if (!message) { required.forEach(n => setFieldError(n, msg)); return; }
-        const lowered = msg.toLowerCase();
-        let matched = false;
-        for (const [name, keys] of Object.entries(keywords)) {
-          if (keys.some(k => lowered.includes(k))) { setFieldError(name, msg); matched = true; }
-        }
-        if (!matched) required.forEach(n => setFieldError(n, msg));
-      };
-
-      const simulate = (sc: string): FormResult => {
-        switch (sc) {
-          case 'success':        return { ok: true, message: 'Thank you for your message!' };
-          case 'email-missing':  return { ok: false, error: 'Email is required.' };
-          case 'invalid-email':  return { ok: false, error: 'Please enter a valid email address.' };
-          case 'message-missing':return { ok: false, error: 'Message is required.' };
-          case 'server-500':     return { ok: false, status: 500, error: 'Internal Server Error' };
-          case 'network':        throw Object.assign(new Error('Simulated network error'), { isNetworkError: true });
-          default:               return { ok: false, error: `Unknown scenario: ${sc}` };
-        }
-      };
-
-      // Intercept submit in dev to avoid any network traffic.
-      form.addEventListener('submit', async (ev) => {
-        ev.preventDefault();
-        clearStatus(); clearFieldErrors();
-        try {
-          await new Promise(r => setTimeout(r, 250));
-          const result = simulate(scenario);
-          if (result.ok) { setStatus('success', result.message || 'OK'); formEl.reset(); }
-          else { handleError(result.error || 'Error'); }
-        } catch (e) {
-          handleError('Network error. Please try again in a moment.');
-        }
-      }, { capture: true });
-
-      // Optional toolbar
-      if (toolbar) {
-        const container = form.querySelector('.mx-auto') || form;
-        const bar = document.createElement('div');
-        bar.style.position = 'sticky';
-        bar.style.top = '0';
-        bar.style.zIndex = '50';
-        bar.style.display = 'flex';
-        bar.style.flexWrap = 'wrap';
-        bar.style.gap = '.5rem';
-        bar.style.padding = '.5rem';
-        bar.style.marginBottom = '.75rem';
-        bar.style.background = 'rgba(2,6,23,.8)';
-        bar.style.border = '1px solid rgba(148,163,184,.3)';
-        bar.style.borderRadius = '.5rem';
-        const addBtn = (label: string, sc: string) => {
-          const b = document.createElement('button');
-          b.type = 'button'; b.textContent = label;
-          b.style.padding = '.35rem .6rem';
-          b.style.border = '1px solid rgba(148,163,184,.4)';
-          b.style.borderRadius = '.375rem';
-          b.addEventListener('click', () => {
-            clearStatus(); clearFieldErrors();
-            try {
-              const r = simulate(sc);
-              r.ok ? setStatus('success', r.message || 'OK') : handleError(r.error || 'Error');
-            } catch { handleError('Network error. Please try again in a moment.'); }
-          });
-          return b;
-        };
-        bar.append(
-          addBtn('Success','success'),
-          addBtn('Email missing','email-missing'),
-          addBtn('Invalid email','invalid-email'),
-          addBtn('Message missing','message-missing'),
-          addBtn('Server 500','server-500'),
-          addBtn('Network','network'),
-        );
-        const clearBtn = addBtn('Clear','__clear__');
-        clearBtn.addEventListener('click', () => { clearStatus(); clearFieldErrors(); });
-        bar.append(clearBtn);
-        container.prepend(bar);
+  /**
+   * Development only: answer without network traffic, so that no email is sent.
+   *   ?scenario=success|email-missing|invalid-email|message-missing|server-500|network
+   *   &preview=1 renders the scenario on load
+   *   &toolbar=1 shows a button for each scenario
+   */
+  const scenarios: Record<string, () => Response> = import.meta.env.DEV
+    ? {
+        "email-missing": () => Response.json({ errors: { email: "Email is required." } }, { status: 400 }),
+        "invalid-email": () =>
+          Response.json({ errors: { email: "Please enter a valid email address." } }, { status: 400 }),
+        "message-missing": () => Response.json({ errors: { message: "Message is required." } }, { status: 400 }),
+        network: () => {
+          throw new TypeError("Simulated network error");
+        },
+        "server-500": () =>
+          Response.json({ error: "Unable to send your message right now. Please try again later." }, { status: 502 }),
+        success: () => Response.json({ message: "Thank you for your message!" }),
       }
+    : {};
 
-      // Optional preview on load
-      if (preview) {
-        try {
-          const r = simulate(scenario);
-          r.ok ? setStatus('success', r.message || 'OK') : handleError(r.error || 'Error');
-        } catch { handleError('Network error. Please try again in a moment.'); }
+  function initContactForm(): void {
+    const root = document.querySelector<HTMLElement>("[data-contact]");
+    const form = root?.querySelector("form");
+    const compose = root?.querySelector<HTMLElement>("[data-contact-compose]");
+    const sent = root?.querySelector<HTMLElement>("[data-contact-sent]");
+    const failure = root?.querySelector<HTMLElement>("[data-contact-failure]");
+    const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (!root || !form || !compose || !sent || !failure || !submit) return;
+
+    // The script shows its own messages. Without it, the browser checks stay on.
+    form.noValidate = true;
+    const submitLabel = submit.textContent;
+    let sending = false;
+
+    const showFieldError = (field: Element | RadioNodeList | null, message = ""): void => {
+      if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+      const output = document.getElementById(`${field.id}-error`);
+      if (output) output.textContent = message;
+      if (message) field.setAttribute("aria-invalid", "true");
+      else field.removeAttribute("aria-invalid");
+    };
+
+    const showErrors = (errors: ContactErrors): boolean => {
+      for (const field of ["firstName", "lastName", "email", "message"] as const) {
+        showFieldError(form.elements.namedItem(field), errors[field]);
       }
-    }
-  </script>
-)}
+      const first = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+      // Centre the field: a plain focus can leave it under the sticky header.
+      first?.focus({ preventScroll: true });
+      first?.scrollIntoView({ block: "center" });
+      return first !== null;
+    };
 
-{!isDev && (
-  <script>
-    const form = document.querySelector('form[name="contact"]');
-    if (!form) {
-      // Silent in prod
-    } else {
-      const formEl = form as HTMLFormElement;
-      type FormResult = { error?: string; message?: string };
-      const statusEl = form.querySelector('[data-form-status]');
-      const submitButton = form.querySelector('button[type="submit"]');
-      const errorEls = new Map(
-        Array.from(form.querySelectorAll('[data-error-for]')).map((el) => [el.getAttribute('data-error-for'), el])
-      );
-      const required = ['first-name','email','message'];
-      const keywords = {
-        'first-name': ['first name','firstname'],
-        'last-name': ['last name','lastname'],
-        email: ['email'],
-        message: ['message'],
-      };
+    const showSent = (firstName: string): void => {
+      const name = sent.querySelector("[data-contact-name]");
+      if (name) name.textContent = firstName ? `, ${firstName}` : "";
+      form.reset();
+      compose.hidden = true;
+      sent.hidden = false;
+      sent.focus({ preventScroll: true });
+      sent.scrollIntoView({ block: "center" });
+    };
 
-      const setStatus = (type: 'success' | 'error', message: string) => {
-        if (!statusEl) return;
-        statusEl.textContent = message;
-        statusEl.classList.remove('hidden','text-red-400','text-green-400');
-        statusEl.setAttribute('role', type === 'error' ? 'alert' : 'status');
-        statusEl.classList.add(type === 'error' ? 'text-red-400' : 'text-green-400');
-      };
-      const clearStatus = () => {
-        if (!statusEl) return;
-        statusEl.textContent = '';
-        statusEl.classList.add('hidden');
-        statusEl.classList.remove('text-red-400','text-green-400');
-        statusEl.setAttribute('role','status');
-      };
-      const clearFieldErrors = () => {
-        for (const [name, el] of errorEls) {
-          if (!name) continue;
-          el.textContent = '';
-          el.classList.add('hidden');
-          const field = formEl.querySelector(`[name="${name}"]`);
-          field?.removeAttribute('aria-invalid');
-          field?.classList.remove('outline-red-500','focus:outline-red-500');
+    const deliver = async (request: () => Response | Promise<Response>): Promise<void> => {
+      if (sending) return;
+      sending = true;
+      failure.textContent = "";
+      submit.setAttribute("aria-disabled", "true");
+      submit.textContent = "Sending...";
+      const { firstName } = readContactValues(Object.fromEntries(new FormData(form)));
+
+      try {
+        const response = await request();
+        if (response.ok) {
+          showSent(firstName);
+        } else {
+          const body: unknown = await response.json().catch(() => null);
+          if (!showErrors(readContactErrors(body))) failure.textContent = failures.delivery;
         }
-      };
-      const setFieldError = (name: string, message: string) => {
-        const field = formEl.querySelector(`[name="${name}"]`);
-        const el = errorEls.get(name);
-        if (!field || !el) return;
-        el.textContent = message;
-        el.classList.remove('hidden');
-        field.setAttribute('aria-invalid','true');
-        field.classList.add('outline-red-500','focus:outline-red-500');
-      };
-      const handleError = (message?: string) => {
-        const msg = message || 'Something went wrong. Please try again later.';
-        setStatus('error', msg);
-        if (!message) { required.forEach(n => setFieldError(n, msg)); return; }
-        const lowered = msg.toLowerCase();
-        let matched = false;
-        for (const [name, keys] of Object.entries(keywords)) {
-          if (keys.some(k => lowered.includes(k))) { setFieldError(name, msg); matched = true; }
+      } catch {
+        failure.textContent = failures.connection;
+      } finally {
+        sending = false;
+        submit.removeAttribute("aria-disabled");
+        submit.textContent = submitLabel;
+        if (failure.textContent) failure.scrollIntoView({ block: "nearest" });
+      }
+    };
+
+    form.addEventListener("input", ({ target }) => {
+      if (target instanceof Element && target.hasAttribute("aria-invalid")) showFieldError(target);
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      const values = readContactValues(data);
+      failure.textContent = "";
+      if (showErrors(validateContact(values))) return;
+
+      void deliver(() => {
+        if (import.meta.env.DEV) {
+          const name = new URLSearchParams(location.search).get("scenario") ?? "success";
+          return (scenarios[name] ?? scenarios["success"]!)();
         }
-        if (!matched) required.forEach(n => setFieldError(n, msg));
-      };
-
-      form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        clearStatus(); clearFieldErrors();
-
-        const formData = new FormData(formEl);
-        const payload = {
-          firstName: (formData.get('first-name') || '').toString().trim(),
-          lastName: (formData.get('last-name') || '').toString().trim(),
-          email: (formData.get('email') || '').toString().trim(),
-          message: (formData.get('message') || '').toString().trim(),
-          honeyPot: (formData.get('fvsdg4') || '').toString().trim(),
-        };
-
-        try {
-          submitButton?.setAttribute('disabled','true');
-          submitButton?.classList.add('opacity-70');
-
-          const response = await fetch(formEl.action, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-
-          let result: FormResult = {};
-          try { result = await response.json(); } catch {}
-
-          if (response.ok) {
-            setStatus('success', result.message || 'Thank you for your message!');
-            formEl.reset();
-          } else {
-            const errorMessage = result && (result.error || result.message);
-            handleError(typeof errorMessage === 'string' ? errorMessage : undefined);
-          }
-        } catch {
-          handleError('Network error. Please try again in a moment.');
-        } finally {
-          submitButton?.removeAttribute('disabled');
-          submitButton?.classList.remove('opacity-70');
-        }
+        return fetch(form.action, {
+          body: JSON.stringify({ ...values, honeyPot: textValue(data["honeyPot"]) }),
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          method: "POST",
+        });
       });
+    });
+
+    root.querySelector("[data-contact-again]")?.addEventListener("click", () => {
+      sent.hidden = true;
+      compose.hidden = false;
+      form.querySelector<HTMLElement>("#first-name")?.focus();
+    });
+
+    if (import.meta.env.DEV) {
+      const params = new URLSearchParams(location.search);
+      if (params.get("toolbar") === "1") {
+        const bar = document.createElement("div");
+        bar.className = "mb-6 flex flex-wrap gap-2 text-sm";
+        for (const [name, respond] of Object.entries(scenarios)) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "rounded-md border border-input px-2 py-1";
+          button.textContent = name;
+          button.addEventListener("click", () => {
+            sent.hidden = true;
+            compose.hidden = false;
+            showErrors({});
+            void deliver(respond);
+          });
+          bar.append(button);
+        }
+        root.prepend(bar);
+      }
+      const preview = scenarios[params.get("scenario") ?? "success"];
+      if (params.get("preview") === "1" && preview) void deliver(preview);
     }
-  </script>
-)}
+  }
+
+  // The site uses client-side navigation: run for each visit, not only once.
+  document.addEventListener("astro:page-load", initContactForm);
+</script>

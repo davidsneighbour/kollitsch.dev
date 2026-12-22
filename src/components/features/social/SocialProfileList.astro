@@ -17,7 +17,7 @@ const { items = socialNetworksFor('connect'), class: className = '' }: Props =
   Astro.props;
 ---
 
-<ul class={`mt-6 space-y-4 ${className}`}>
+<ul class={`mt-4 space-y-3 ${className}`}>
   {items.map((network) => (
     <li>
       <IconLink
@@ -26,13 +26,13 @@ const { items = socialNetworksFor('connect'), class: className = '' }: Props =
         target={social.defaults.target}
         rel={mergeRel(social.defaults.rel, network.profile.rel)}
         class={`size-5 ${network.classes.fill}`}
-        linkClass="font-medium"
+        linkClass="min-h-11 text-base font-medium"
       >
         {network.profile.handle
           ? `${network.label}: ${network.profile.handle}`
           : network.label}
       </IconLink>
-      <p class="ml-7 text-sm text-gray-600 dark:text-gray-400">
+      <p class="-mt-2 ml-7 text-sm text-gray-600 dark:text-gray-400">
         {network.profile.title}
       </p>
     </li>

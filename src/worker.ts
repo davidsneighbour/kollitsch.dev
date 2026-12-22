@@ -1,4 +1,5 @@
 import { githubContributions, type ContributionsEnv } from './github-contributions.ts';
+import { readContactValues, textValue, validateContact } from './utils/contact-form.pure.ts';
 import { isSocialSpecPath, SOCIALSPEC_CORS_HEADERS } from './utils/socialspec.pure.ts';
 
 interface AssetFetcher {
@@ -12,19 +13,10 @@ interface Env extends ContributionsEnv {
   RESEND_TO: string;
 }
 
-interface ContactPayload {
-  firstName?: unknown;
-  lastName?: unknown;
-  email?: unknown;
-  message?: unknown;
-  honeyPot?: unknown;
-}
-
 const contactPath = '/api/send-email';
 const apexHostname = 'kollitsch.dev';
 const wwwHostname = `www.${apexHostname}`;
 const resendEndpoint = 'https://api.resend.com/emails';
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function redirectWwwToApex(url: URL): Response {
   url.hostname = apexHostname;
@@ -42,10 +34,6 @@ function jsonResponse(body: Record<string, unknown>, init: ResponseInit = {}): R
   });
 }
 
-function textValue(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => {
     switch (char) {
@@ -61,40 +49,6 @@ function escapeHtml(value: string): string {
         return '&#39;';
     }
   });
-}
-
-function validatePayload(payload: ContactPayload): {
-  firstName: string;
-  lastName: string;
-  email: string;
-  message: string;
-} {
-  const firstName = textValue(payload.firstName);
-  const lastName = textValue(payload.lastName);
-  const email = textValue(payload.email);
-  const message = textValue(payload.message);
-
-  if (textValue(payload.honeyPot)) {
-    throw new Error('Bot submission rejected.');
-  }
-
-  if (!firstName) {
-    throw new Error('First name is required.');
-  }
-
-  if (!email) {
-    throw new Error('Email is required.');
-  }
-
-  if (!emailPattern.test(email)) {
-    throw new Error('Please enter a valid email address.');
-  }
-
-  if (!message) {
-    throw new Error('Message is required.');
-  }
-
-  return { firstName, lastName, email, message };
 }
 
 async function sendContactEmail(request: Request, env: Env): Promise<Response> {
@@ -119,23 +73,23 @@ async function sendContactEmail(request: Request, env: Env): Promise<Response> {
     );
   }
 
-  let payload: ContactPayload;
+  let payload: unknown;
 
   try {
-    payload = (await request.json()) as ContactPayload;
+    payload = await request.json();
   } catch {
     return jsonResponse({ error: 'Invalid JSON payload.' }, { status: 400 });
   }
 
-  let contact;
+  if (textValue((payload as { honeyPot?: unknown } | null)?.honeyPot)) {
+    return jsonResponse({ error: 'Bot submission rejected.' }, { status: 400 });
+  }
 
-  try {
-    contact = validatePayload(payload);
-  } catch (error) {
-    return jsonResponse(
-      { error: error instanceof Error ? error.message : 'Invalid form payload.' },
-      { status: 400 },
-    );
+  const contact = readContactValues(payload);
+  const errors = validateContact(contact);
+
+  if (Object.keys(errors).length > 0) {
+    return jsonResponse({ error: 'Please check the marked fields.', errors }, { status: 400 });
   }
 
   const fullName = [contact.firstName, contact.lastName].filter(Boolean).join(' ');

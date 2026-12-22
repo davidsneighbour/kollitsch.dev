@@ -25,15 +25,15 @@ actionable the way a PR-blocking check should be.
 | `live-site.spec.ts` | robots.txt directives, homepage loads without console/page errors, Matomo initialises |
 | `critical-pages.spec.ts` | `/about/`, `/connect/`, `/uses/` respond 200 |
 | `pagefind-search.spec.ts` | the `/find/` search overlay returns results (Pagefind's index only exists post-build, so this can't run against the local dev server) |
-| `link-crawl.spec.ts` | every internal (same-origin) link in primary nav and the footer resolves without a 4xx/5xx |
+| `link-crawl.spec.ts` | every internal (same-origin) link in primary navigation and the footer resolves without a 4xx/5xx |
 | `structured-data.spec.ts` | a live blog post page includes a valid `BlogPosting` JSON-LD block |
 | `accessibility.spec.ts` | axe-core (WCAG 2.1 AA) on `/`, `/blog/`, `/connect/`, `/find/` |
 
 `src/test/contact-form.spec.ts` (a regular, non-live e2e spec) covers the
-contact form's success/error UI states via `ContentPageConnect.astro`'s
-dev-only `?scenario=` simulator, which intercepts submit and never reaches the
-network—the form posts to the Cloudflare Worker contact endpoint backed by the Resend REST API
-(`src/worker.ts`), so a live test that actually submits
+contact form's validation, error, and success states through the dev-only
+`?scenario=` responses in `ContentPageConnect.astro`. They replace only the
+network request, so no email is sent. The form posts to the Cloudflare Worker
+contact endpoint backed by the Resend REST API (`src/worker.ts`), so a live test that actually submits
 it would send a real email.
 
 ## Deliberately not covered here

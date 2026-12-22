@@ -34,6 +34,9 @@ const {
 }: Props = Astro.props;
 
 const hasSlot = !!Astro.slots['default'];
+// Beside a text label the icon is decorative. Brand icons contain a <title>,
+// which would otherwise repeat the network name in the accessible name.
+const iconAttrs = hasSlot ? ({ 'aria-hidden': 'true' } as const) : {};
 
 // Cast per element to avoid prop-type conflicts (notably the 'type' prop).
 const anchorAttrs = rest as unknown as HTMLAttributes<'a'>;
@@ -45,14 +48,14 @@ const buttonAttrs = {
 
 {as === 'button' ? (
   <button class={`flex items-center gap-2 ${linkClass}`} {...buttonAttrs}>
-    {iconPosition === 'prefix' && <Icon name={icon} class={iconClass} />}
+    {iconPosition === 'prefix' && <Icon name={icon} class={iconClass} {...iconAttrs} />}
     {hasSlot && <slot />}
-    {iconPosition === 'postfix' && <Icon name={icon} class={iconClass} />}
+    {iconPosition === 'postfix' && <Icon name={icon} class={iconClass} {...iconAttrs} />}
   </button>
 ) : (
   <a class={`flex items-center gap-2 ${linkClass}`} {...anchorAttrs}>
-    {iconPosition === 'prefix' && <Icon name={icon} class={iconClass} />}
+    {iconPosition === 'prefix' && <Icon name={icon} class={iconClass} {...iconAttrs} />}
     {hasSlot && <slot />}
-    {iconPosition === 'postfix' && <Icon name={icon} class={iconClass} />}
+    {iconPosition === 'postfix' && <Icon name={icon} class={iconClass} {...iconAttrs} />}
   </a>
 )}

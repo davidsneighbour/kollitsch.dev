@@ -545,6 +545,15 @@ elements directly and does **not** generate a `.form-input` utility class - a
 stray `class="form-input"` does nothing and silently falls back to the
 browser/plugin default (a plain white box in both themes).
 
+### Contact Page
+
+`/connect/` (`src/layouts/ContentPageConnect.astro`) puts the form first and the social profiles second, in the document order and on small screens. From `lg` up, the two share a 3:2 grid with a `gap-16` gap. The form side has the page's main `h2` (`text-4xl sm:text-5xl`) and a `text-lg` introduction; the profile heading is `text-2xl`, so it stays secondary.
+
+* **Targets:** the submit button and each profile link are at least 44px high. Fields keep the shared recipe above.
+* **Field errors** use `text-danger` at `text-sm`, weight 400, directly below the field. All errors show together, and the first invalid field gets focus in the centre of the screen.
+* **Delivery failures** show once in `text-danger`, directly above the submit button, and never mark a field.
+* **Success** replaces the form with a confirmation in the normal text colours. Do not use `success` for this text: in light mode it reaches only 3.11:1 on the page background.
+
 ### Gimmick Effects
 
 `TvHead.astro` may use the generated Canvas UI `Glitch` React island (`src/components/gimmicks/glitch.tsx`) for background-image treatment. The plain background image must remain the base layer at `z-index: 0`; the Glitch island is an enhancement with `mix-blend-mode: multiply` at `z-index: 1` that uses a duplicate hidden image source, so a blank or white canvas cannot replace the background image. The Glitch island must not wrap the YouTube player or foreground overlay image. Additional CSS overlays such as `tv-head-effect-static` and tint classes stay in the separate background-effect layer above the Glitch output.

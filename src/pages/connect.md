@@ -28,4 +28,4 @@ aliases:
 publisher: rework
 ---
 
-## Follow my exploits on Social Media
+## Follow my exploits on social media

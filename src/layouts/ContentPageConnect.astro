@@ -1,12 +1,22 @@
 ---
 import Heading from "@components/content/typography/Heading.astro";
 import SocialProfileList from "@components/features/social/SocialProfileList.astro";
+import { getSocialNetwork, social } from "@data/social.ts";
+import { mergeRel } from "@utils/social.pure.ts";
 import ContactOptionSchema from "@components/seo/schema/ContactOption.astro";
 import ContactPageSchema from "@components/seo/schema/ContactPage.astro";
 import Layout from "@layouts/ContentPage.astro";
 
 const { post } = Astro.props;
 const frontmatter = post ? post.data : Astro.props["frontmatter"];
+
+// The way out when the form cannot send a message.
+const fallback = getSocialNetwork("whatsapp").profile;
+const fallbackAttributes = {
+  href: fallback.url,
+  rel: mergeRel(social.defaults.rel, fallback.rel),
+  target: social.defaults.target,
+};
 
 // Canonical shadcn/ui field recipes, see "Form Fields" in DESIGN.md.
 const inputClass =
@@ -15,9 +25,9 @@ const textareaClass =
   "flex field-sizing-content min-h-40 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:bg-gray-700/30 dark:aria-invalid:ring-destructive/40";
 const errorClass = "mt-2 text-sm font-normal text-danger empty:hidden";
 const buttonClass =
-  "min-h-11 rounded-md bg-primary-800 px-5 py-2.5 text-center text-sm text-white shadow-xs hover:bg-primary-500 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 aria-disabled:cursor-progress aria-disabled:opacity-70";
+  "min-h-11 rounded-md bg-primary-800 px-5 py-2.5 text-center text-sm text-white shadow-xs hover:bg-primary-500 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 dark:focus-visible:outline-primary-500 aria-disabled:cursor-progress aria-disabled:opacity-70";
 const secondaryButtonClass =
-  "min-h-11 rounded-md border border-input px-5 py-2.5 text-center text-sm hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:hover:bg-white/5";
+  "min-h-11 rounded-md border border-input px-5 py-2.5 text-center text-sm hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700 dark:focus-visible:outline-primary-500 dark:hover:bg-white/5";
 const linkClass =
   "text-primary-700 underline underline-offset-4 hover:text-primary-600 dark:text-primary-600 dark:hover:text-primary-400";
 ---
@@ -39,8 +49,9 @@ const linkClass =
         </p>
         <noscript>
           <p class="mt-4 text-danger">
-            This form needs JavaScript. Without it, please write to me through one of my profiles on
-            this page.
+            This form needs JavaScript. Without it, please <a
+              {...fallbackAttributes}
+              class="font-medium underline underline-offset-4">message me on WhatsApp</a>.
           </p>
         </noscript>
         <form
@@ -112,10 +123,15 @@ const linkClass =
           </p>
           <div class="sm:col-span-2">
             <p class="mb-4 text-sm font-normal text-danger empty:hidden" data-contact-failure role="alert"></p>
+            <template data-contact-fallback>
+              Your message could not be sent. Your text is still here. Please try again later, or <a
+                {...fallbackAttributes}
+                class="font-medium underline underline-offset-4">message me on WhatsApp</a>.
+            </template>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
               <button type="submit" class={buttonClass}>Send message</button>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
-                I use your details only to reply. See the <a
+              <p class="max-w-[44ch] text-sm text-gray-600 dark:text-gray-400">
+                I use your details to reply, and I keep the message for reference. See the <a
                   href="/privacy-policy/#32-contact-form"
                   class={linkClass}>privacy policy</a>.
               </p>
@@ -124,16 +140,19 @@ const linkClass =
         </form>
       </div>
       <div data-contact-sent tabindex="-1" class="outline-none" hidden>
-        <Heading level={2} class="text-4xl wrap-break-word sm:text-5xl"
+        <Heading level={2} class="text-4xl wrap-anywhere sm:text-5xl"
           >Thank you<span data-contact-name></span>.</Heading
         >
         <p class="mt-4 max-w-[60ch] text-lg text-pretty">
           Your message is on its way to me. I read every one, and I will reply to
           <strong data-contact-email class="font-medium wrap-anywhere">you</strong>, usually within a few days.
         </p>
+        <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">
+          Is the address wrong? Write another message and correct it there. Your details stay filled in.
+        </p>
         <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
           <button type="button" data-contact-again class={secondaryButtonClass}>Write another message</button>
-          <a href="/blog/" class={`text-sm ${linkClass}`}>Read the blog</a>
+          <a href="/blog/" class={`inline-flex min-h-11 items-center text-sm ${linkClass}`}>Read the blog</a>
         </div>
       </div>
     </div>
@@ -153,12 +172,8 @@ const linkClass =
     validateContact,
   } from "@utils/contact-form.pure.ts";
 
-  const failures = {
-    connection:
-      "The connection failed, so I cannot confirm that your message was sent. Your text is still here. Please check your connection and try again.",
-    delivery:
-      "Your message could not be sent. Your text is still here. Please try again later, or write to me through one of my profiles on this page.",
-  };
+  const connectionFailure =
+    "The connection failed, so I cannot confirm that your message was sent. Your text is still here. Please check your connection and try again.";
 
   /**
    * Development only: answer without network traffic, so that no email is sent.
@@ -215,17 +230,22 @@ const linkClass =
     const compose = root?.querySelector<HTMLElement>("[data-contact-compose]");
     const sent = root?.querySelector<HTMLElement>("[data-contact-sent]");
     const failure = root?.querySelector<HTMLElement>("[data-contact-failure]");
+    const fallback = root?.querySelector<HTMLTemplateElement>("[data-contact-fallback]");
     const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-    if (!root || !form || !compose || !sent || !failure || !submit) return;
+    if (!root || !form || !compose || !sent || !failure || !fallback || !submit) return;
 
     // The script shows its own messages. Without it, the browser checks stay on.
     form.noValidate = true;
     const submitLabel = submit.textContent;
     let sending = false;
 
-    for (const [name, value] of Object.entries(readContactValues(draft.read()))) {
+    const showFieldValue = (name: string, value: string): void => {
       const field = form.elements.namedItem(name);
-      if (value && (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) field.value = value;
+      if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.value = value;
+    };
+
+    for (const [name, value] of Object.entries(readContactValues(draft.read()))) {
+      if (value) showFieldValue(name, value);
     }
 
     const showFieldError = (field: Element | RadioNodeList | null, message = ""): void => {
@@ -252,7 +272,8 @@ const linkClass =
       if (name) name.textContent = firstName ? `, ${firstName}` : "";
       const address = sent.querySelector("[data-contact-email]");
       if (address) address.textContent = email || "you";
-      form.reset();
+      // Name and address stay, so that a wrong address is easy to correct.
+      showFieldValue("message", "");
       draft.clear();
       compose.hidden = true;
       sent.hidden = false;
@@ -274,10 +295,10 @@ const linkClass =
           showSent(values);
         } else {
           const body: unknown = await response.json().catch(() => null);
-          if (!showErrors(readContactErrors(body))) failure.textContent = failures.delivery;
+          if (!showErrors(readContactErrors(body))) failure.replaceChildren(fallback.content.cloneNode(true));
         }
       } catch {
-        failure.textContent = failures.connection;
+        failure.textContent = connectionFailure;
       } finally {
         sending = false;
         submit.removeAttribute("aria-disabled");
@@ -315,7 +336,7 @@ const linkClass =
     root.querySelector("[data-contact-again]")?.addEventListener("click", () => {
       sent.hidden = true;
       compose.hidden = false;
-      form.querySelector<HTMLElement>("#first-name")?.focus();
+      form.querySelector<HTMLElement>("#email")?.focus();
     });
 
     if (import.meta.env.DEV) {

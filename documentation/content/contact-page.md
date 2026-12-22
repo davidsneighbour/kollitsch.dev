@@ -25,14 +25,14 @@ The browser and the Worker use the same validation module. Change rules and mess
 | --- | --- | --- | --- |
 | Sent | `200` | `message` | A confirmation replaces the form and gets focus |
 | Invalid fields | `400` | `error`, `errors` by field | Each error below its field; focus on the first one |
-| Delivery failure | `502` | `error` | One message above the button; the text is kept |
+| Delivery failure | `502` | `error` | One message above the button with a link to WhatsApp; the text is kept |
 | No connection | none | none | One message above the button; the text is kept |
 
 Only an entry in `errors` marks a field. The confirmation and the introduction both say that a reply usually comes within a few days; change both together.
 
 ## Draft
 
-The browser script keeps the text of an unsent form in `sessionStorage` under the key `kdev-contact-draft`. The text survives navigation in the same tab. Sending the message or closing the tab deletes it. The privacy policy describes this key; change both together.
+The browser script keeps the text of an unsent form in `sessionStorage` under the key `kdev-contact-draft`. The text survives navigation in the same tab. Sending the message or closing the tab deletes it. After sending, name and address stay in the form until the page is left, so that a visitor can correct a wrong address. The privacy policy describes this key; change both together.
 
 ## Test the states in development
 

@@ -450,6 +450,7 @@ Content-first, single-column primary reading path.
 
 * **Content max-width:** `max-w-5xl` (1024px) for article bodies and primary content regions. Text lines stay within comfortable reading length.
 * **CTA max-width:** `max-w-2xl` (672px) for call-to-action blocks, author bios, and narrower focused content.
+* **Heading links:** `h2` to `h4` with an `id` have a scroll margin of 80px (`--spacing(20)`), so the 57px sticky header never covers the target of a link.
 * **Horizontal page padding:** `px-1` (4px) on mobile, `sm:px-2` (8px), and `md:px-3` (12px) from the `wide` container in `src/data/setup.json`. The narrow mobile edge is deliberate (site owner decision, 23 December 2026, issue #2299): it gives small screens the longest possible text lines. Design reviews and detectors MUST NOT flag it.
 * **Spacing scale:** Based on a 4px unit (`--spacing: 0.25rem`). Practical intervals: 4 / 8 / 16 / 24 / 32 / 64px. Vertical rhythm is built from these values; do not introduce intermediate steps.
 * **Responsive strategy:** Mobile-first. Font sizes, reading widths, and layout density all scale up linearly via Tailwind breakpoint utilities (`sm`, `md`, `lg`, `xl`).
@@ -554,7 +555,8 @@ browser/plugin default (a plain white box in both themes).
 * **Mesh:** the whole area is opaque in the page colour (`bg-background`, `data-obscures-mesh`), without a card border or shadow, so the animated mesh never runs behind text that a visitor reads or writes.
 * **Targets:** the submit button and each profile link are at least 44px high. Fields keep the shared recipe above.
 * **Field errors** use `text-danger` at `text-sm`, weight 400, directly below the field. All errors show together, and the first invalid field gets focus in the centre of the screen.
-* **Delivery failures** show once in `text-danger`, directly above the submit button, and never mark a field.
+* **Delivery failures** show once in `text-danger`, directly above the submit button, and never mark a field. The text links to WhatsApp as the other way to reach the site owner (decision of 23 December 2026, issue #2300).
+* **Button focus** on this page uses a 2px `primary-700` outline in light mode and `primary-500` in dark mode. `primary-500` reaches only 2.14:1 on the light page background.
 * **Success** replaces the form with a confirmation in the normal text colours. It repeats the reply address, and has an outlined "Write another message" button (`border-input`) and a link to the blog. Do not use `success` for this text: in light mode it reaches only 3.11:1 on the page background.
 
 ### Gimmick Effects

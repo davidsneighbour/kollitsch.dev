@@ -34,11 +34,34 @@ test.describe('Contact form submission states', () => {
     await expect(sent(page).getByRole('heading')).toBeInViewport();
   });
 
+  test('a long unbroken name does not widen the page on a phone', async ({ page }) => {
+    await page.setViewportSize({ height: 844, width: 390 });
+    await page.goto('/connect/');
+    await page.getByLabel('First name').fill('A'.repeat(60));
+    await page.locator('#email').fill('ada@example.com');
+    await page.getByLabel('Message').fill('Hello there.');
+    await page.getByRole('button', { name: 'Send message' }).click();
+
+    await expect(sent(page)).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+
+  test('a delivery failure links to another channel', async ({ page }) => {
+    await submitContactForm(page, 'server-500');
+
+    await expect(
+      failure(page).getByRole('link', { name: 'message me on WhatsApp' }),
+    ).toHaveAttribute('href', /^https:\/\/wa\.me\//);
+  });
+
   test('another message can be written after the confirmation', async ({ page }) => {
     await submitContactForm(page, 'success');
     await page.getByRole('button', { name: 'Write another message' }).click();
 
-    await expect(page.getByLabel('First name')).toBeFocused();
+    // Only the message is cleared, so that a wrong address is easy to correct.
+    await expect(page.locator('#email')).toBeFocused();
+    await expect(page.locator('#email')).toHaveValue('ada@example.com');
+    await expect(page.getByLabel('First name')).toHaveValue('Ada');
     await expect(page.getByLabel('Message')).toHaveValue('');
   });
 

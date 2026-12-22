@@ -94,6 +94,8 @@ After the installation, Myna shows one more message:
 
 > This desktop cannot set up the shortcut. Bind this command to a key in its settings: `gdbus call --session --dest com.canonical.Myna.Dictation --object-path /com/canonical/Myna/Dictation --method com.canonical.Myna.Dictation.Toggle`
 
+![Myna's How to dictate screen says the desktop cannot set up the shortcut.](myna-shortcut-warning.png)
+
 Myna knows how to add its shortcut on GNOME, but not on i3. The good news is that the shortcut only calls a D-Bus method, so i3 can do that too. I use Ctrl+Shift+Alt+Q:
 
 ```plaintext

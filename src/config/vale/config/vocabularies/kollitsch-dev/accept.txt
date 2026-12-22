@@ -397,3 +397,6 @@ Shiki
 [Pp]opovers?
 [Tt]extareas
 [Uu]nlayered
+Colorxs
+Oklab
+Brotli

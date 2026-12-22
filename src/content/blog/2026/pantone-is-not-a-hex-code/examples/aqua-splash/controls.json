@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "controls": [
+    {
+      "id": "brightness",
+      "type": "range",
+      "label": "Illustrative brightness",
+      "help": "Scales RGB channels, not measured illumination.",
+      "min": 30,
+      "max": 120,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "id": "warmth",
+      "type": "range",
+      "label": "Illustrative warm/cool shift",
+      "help": "Negative is cooler; zero is neutral; positive is warmer. No kelvin scale.",
+      "min": -60,
+      "max": 60,
+      "step": 1,
+      "unit": ""
+    }
+  ]
+}

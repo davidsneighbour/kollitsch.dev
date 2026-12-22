@@ -46,7 +46,7 @@ const sourceFiles = descriptor.files
   data-playground-example={descriptor.exampleId}
   aria-labelledby={titleId}
   class:list={[
-    'not-prose my-8 grid gap-4 rounded-lg bg-card p-4 text-sm text-card-foreground ring-1 ring-gray-900/10 sm:p-6 md:text-base dark:bg-black/20 dark:text-gray-200 dark:ring-gray-100/10',
+    'not-prose my-8 grid grid-cols-1 gap-4 rounded-lg bg-card p-4 text-sm text-card-foreground ring-1 ring-gray-900/10 sm:p-6 md:text-base dark:bg-black/20 dark:text-gray-200 dark:ring-gray-100/10',
     className,
   ]}
 >
@@ -68,18 +68,46 @@ const sourceFiles = descriptor.files
     client:visible
     descriptor={descriptor}
   >
-    <details class="group grid gap-3">
-      <summary class="cursor-pointer text-sm">
-        Source files ({sourceFiles.map((file) => file.name).join(', ')})
-      </summary>
-      <div class="mt-3 grid gap-3">
-        {sourceFiles.map((file) => (
-          <Code code={file.code} lang={file.lang} title={file.name} />
-        ))}
-      </div>
+    <details class="group grid min-w-0 grid-cols-1 gap-3">
+      <summary class="cursor-pointer text-sm">Source files</summary>
+      {
+        sourceFiles.length > 1 ? (
+          <fieldset class="mt-3 flex min-w-0 flex-wrap">
+            <legend class="sr-only">Source files</legend>
+            {sourceFiles.map((file, index) => (
+              <>
+                <label class="cursor-pointer break-all border-b-2 border-transparent px-3 py-2 font-mono text-xs has-checked:border-primary-700 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-inset dark:has-checked:border-primary-500">
+                  <input
+                    class="sr-only"
+                    type="radio"
+                    name={`${descriptor.anchorId}-source-file`}
+                    checked={index === 0}
+                  />
+                  {file.name}
+                </label>
+                <div data-source-panel class="order-last w-full min-w-0">
+                  <Code code={file.code} lang={file.lang} />
+                </div>
+              </>
+            ))}
+          </fieldset>
+        ) : (
+          sourceFiles.map((file) => (
+            <div class="mt-3">
+              <Code code={file.code} lang={file.lang} title={file.name} />
+            </div>
+          ))
+        )
+      }
     </details>
   </CodePlaygroundIsland>
 </section>
+
+<style>
+  label:not(:has(:checked)) + [data-source-panel] {
+    display: none;
+  }
+</style>
 
 <script>
   // Settings links use the hash for playground settings, not an element id,

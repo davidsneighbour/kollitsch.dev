@@ -571,6 +571,10 @@ Toolbar buttons reuse the shadcn `Button` recipe (`src/components/shared/element
 
 The preview iframe always has a white background: it shows the example's own colours, not the site theme. The editor's syntax colours mirror the Expressive Code themes (`dracula` in dark mode, `light-plus` in light mode) and follow `data-code-theme`. The editor's file tabs take their colours from the same syntax palette (surface, clickable, base, and accent), with a 2px accent underline on the selected tab and the standard `ring-ring/50` focus ring. Like all syntax highlighting they are independent of the site palette and live in `PlaygroundEditor.tsx`, not in this file; comment and inactive-tab colours are raised to at least 4.5:1 contrast.
 
+Read-only source tabs wrap on narrow screens. They use monospaced labels, a 2px underline in `primary-700` or `primary-500` in dark mode, and the `ring-ring/50` keyboard focus ring. Only the selected Expressive Code panel is shown.
+
+The Aqua Splash article's isolated educational preview uses `#85ced1`, `rgb(133 206 209)`, and rounded `hsl(182.37 45.24% 67.06%)` swatches. Its illustrative RGB adjustment affects only a fourth swatch. Captions remain outside the swatches, on white with `#171717` text and outlines. The preview uses system fonts, a 1rem body and padding, a 1.25rem heading, 0.875rem code, 1.6 line height, 4rem swatches, a 1rem grid gap, and a 0.5rem caption gap. Its two columns expand to four from 600px. Below 600px, the preview uses 0.5rem padding and heading margin, a 1rem heading, and 2rem swatches to keep the adjustable sample in view. These values apply inside the example iframe.
+
 ### Links (prose)
 
 All links site-wide (not just prose) use the `link` colour (`text-primary-700`) shifting to `link-hover` (`text-primary-600`) on hover, `link-dark`/`link-dark-hover` in dark mode; the transition is `150ms cubic-bezier(0.25, 0.46, 0.45, 0.94)`. Do not use the CTA/brand primary shade (`primary-800`) for ordinary inline links - that shade is reserved for filled CTA buttons and the brand mark.

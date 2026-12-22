@@ -1,0 +1,131 @@
+---
+fmContentType: blog
+title: Pantone is not a HEX code
+subtitle: Aqua Splash and the limits of translating physical colour into pixels
+description: Use Pantone's 2027 Aqua Splash to explore why a physical colour needs an sRGB approximation, how HEX and OKLCH describe it, and what changes on screen.
+summary: Aqua Splash makes a useful starting point for a common web design question. A cotton colour standard and a CSS colour value serve different purposes. Try the editable example, and see why changing notation cannot recover a physical colour match.
+date: 2026-12-23T06:12:11+07:00
+maintenance:
+  brokenLinksReviewed: 2026-12-23
+cover:
+  type: image
+  src: postimages/postimage-for-pantone-is-not-a-hex-code.jpg
+  alt: Light blue pencils over a grid of blue and green squares
+  title: A row of light blue colored pencils arranged over a grid of blue and green squares
+tags:
+  - css
+  - colours
+  - pantone
+  - code-playground
+---
+
+import CodePlayground from '@components/content/sourcecode/CodePlayground.astro';
+
+{/*<!-- vale proselint.Spelling = NO -->*/}
+
+On 1 December 2026, [Pantone announced Aqua Splash as its Colour of the Year for 2027](https://www.pantone.com/articles/press-releases/pantone-announces-color-of-the-year-2027-aqua-splash). The blue-green shade has the reference PANTONE 14-4812; its [cotton edition is 14-4812 TCX](https://www.pantone.com/color-finder/14-4812-tcx).
+
+{/*<!-- vale proselint.Spelling = YES -->*/}
+
+As a web developer living on a tropical island, I have two immediate reactions: that looks familiar, and what's the HEX code?
+
+A usable starting point is `#85CED1`. The qualification matters: this is a **published sRGB approximation**, not a verified physical colour match.
+
+## One digital colour, three notations
+
+{/*<!-- vale proselint.Spelling = NO -->*/}
+
+[Colorxs lists `#85CED1` and RGB values of 133, 206, and 209](https://www.colorxs.com/color/pantone-14-4812-tcx-aqua-splash) for Aqua Splash. These are third-party values. Pantone's public colour finder identifies the cotton standard, but hides the numeric sRGB and HEX fields behind its colour-data service. I have not verified this approximation against Pantone's licensed data or measured a physical swatch.
+
+{/*<!-- vale proselint.Spelling = YES -->*/}
+
+| Representation | Value |
+| --- | --- |
+| Physical reference | PANTONE 14-4812 TCX, Aqua Splash |
+| CSS HEX approximation | `#85CED1` |
+| CSS RGB notation | `rgb(133 206 209)` |
+| CSS HSL notation, rounded | `hsl(182.37 45.24% 67.06%)` |
+
+The last three describe the same sRGB colour, within the rounding of the HSL values. Converting HEX to RGB or HSL is a numerical operation. Choosing that sRGB colour to represent a cotton sample is a separate decision.
+
+{/*<!-- vale proselint.Spelling = NO -->*/}
+
+[CSS defines hexadecimal colours in sRGB](https://www.w3.org/TR/css-color-4/#hex-notation). A HEX code alone is not a universal colour measurement: outside CSS, the application and colour profile also matter.
+
+{/*<!-- vale proselint.Spelling = YES -->*/}
+
+## Your monitor is not a piece of cotton
+
+{/*<!-- vale proselint.Spelling = NO -->*/}
+
+Pantone provides several colour systems for different materials. Its [TCX references identify cotton textile standards](https://www.pantone.com/hk/en-hk/articles/technical/pantone-numbering-explained), rather than printing-ink recipes or pixel values.
+
+{/*<!-- vale proselint.Spelling = YES -->*/}
+
+Cotton reflects the light that reaches it. A display produces light using red, green, and blue components. The fabric's dyes, surface, and texture affect its appearance, together with the light source and the surrounding colours. On screen, calibration, brightness, the display's capabilities, and the room all affect what you see.
+
+Pantone itself warns that its online swatches are computer simulations and may not match the physical standards. For production work involving fabric, use the appropriate physical reference and agreed viewing conditions.
+
+## Try the digital approximation
+
+The first three swatches below use HEX, RGB, and HSL. They should look the same. The fourth starts with the same approximation, then changes its RGB channels using the controls.
+
+<CodePlayground leaf="2026/pantone-is-not-a-hex-code" example="aqua-splash" />
+
+**The lighting simulation is illustrative.** Brightness scales the encoded RGB channels; the warm/cool control adds red and removes blue, or does the reverse. Values are rounded and clipped to 0-255. These operations do not model cotton reflectance, a real lamp's spectrum, colour temperature in kelvin, or your eyes' adaptation. Even the unchanged reference is a screen colour.
+
+Use the controls to explore a visual change, and select **Reset all** to restore the starting conditions. The source files are available in the playground. The fixed swatches also remain visible without JavaScript.
+
+## The limits of a display gamut
+
+A gamut is the range of colours a system can represent. Some physical colour targets fall outside sRGB. Reproducing them requires a choice of an in-gamut replacement, often called gamut mapping. This general limitation does **not** establish whether Aqua Splash itself falls outside sRGB: that would need suitable reference measurements.
+
+Different lookup services may use different source data, viewing assumptions, profiles, or mapping methods. An identifier such as `14-4812 TCX` is a catalogue reference, not a set of coordinates from which a browser can calculate an exact match.
+
+## Does OKLCH solve this?
+
+{/*<!-- vale proselint.Spelling = NO -->*/}
+
+[Modern CSS supports more than sRGB](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value). `color(display-p3 ...)` can describe colours beyond sRGB. `lab()` and `lch()` use CIELAB coordinates, while `oklab()` and `oklch()` use Oklab coordinates, designed for improved perceptual uniformity.
+
+{/*<!-- vale proselint.Spelling = YES -->*/}
+
+Those tools help with palettes and colour manipulation. Converting `#85CED1` to OKLCH still starts from the same sRGB approximation. It does not recover measurements of cotton or reveal a more accurate Pantone match.
+
+A measured reference under specified conditions could support a better display representation. The display would still need to reproduce it. Wider gamut gives us more room; it does not make fabric and pixels interchangeable.
+
+## What I would put in my CSS
+
+For this example, I would keep the source and the limitation beside the value:
+
+{/*<!-- vale proselint.Spelling = NO -->*/}
+
+```css
+:root {
+  /* PANTONE 14-4812 TCX, Aqua Splash.
+   * Third-party sRGB approximation from Colorxs, checked 7 December 2026.
+   * Not verified against Pantone's licensed data or a physical swatch.
+   */
+  --color-aqua-splash: #85ced1;
+}
+```
+
+{/*<!-- vale proselint.Spelling = YES -->*/}
+
+For a client project, agree the digital value with the client and record it in the design tokens. Check text contrast separately: a brand colour is not automatically a suitable text or button colour.
+
+Calling the value an **sRGB approximation** makes the decision clear. The Pantone reference identifies the physical target. The CSS value records the digital choice.
+
+## Sources and verification
+
+Checked on 7 December 2026:
+
+{/*<!-- vale proselint.Spelling = NO -->*/}
+
+- [Pantone's announcement, dated 1 December 2026](https://www.pantone.com/articles/press-releases/pantone-announces-color-of-the-year-2027-aqua-splash): the selection, year, and announcement date.
+- [Pantone's Aqua Splash colour finder](https://www.pantone.com/color-finder/14-4812-tcx): the name, cotton library, and simulation warning; numeric colour data is not publicly shown.
+- [Colorxs Aqua Splash entry](https://www.colorxs.com/color/pantone-14-4812-tcx-aqua-splash): the third-party sRGB approximation. RGB and HSL notation were also recalculated from HEX for this article.
+- [W3C CSS Colour Module Level 4](https://www.w3.org/TR/css-color-4/): colour spaces, sRGB notation, and gamut mapping.
+- [MDN CSS colour reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value): CSS notations and limits of device reproduction.
+
+{/*<!-- vale proselint.Spelling = YES -->*/}

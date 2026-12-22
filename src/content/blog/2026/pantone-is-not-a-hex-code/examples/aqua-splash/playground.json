@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "aqua-splash",
+  "title": "Three notations, one digital colour",
+  "description": "Compare the fixed sRGB approximation with an illustrative lighting simulation. This is not a physical Pantone match.",
+  "runtime": "vanilla",
+  "entry": "index.html",
+  "activeFile": "index.js",
+  "state": "playground-state.json",
+  "controls": "controls.json",
+  "hooks": ["#simulation", "#result"],
+  "files": [
+    { "path": "index.html" },
+    { "path": "styles.css" },
+    { "path": "index.js" },
+    { "path": "playground-state.json" }
+  ]
+}

@@ -3,11 +3,18 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import reactRenderer from '@astrojs/react/server.js';
 import { createDescriptor } from '@utils/code-playground.schema.ts';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { JSDOM } from 'jsdom';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import CodePlayground from './CodePlayground.astro';
 import CodePlaygroundIsland from './CodePlaygroundIsland.tsx';
+
+// The container test covers the source selector, not Expressive Code rendering.
+vi.mock('astro-expressive-code/components', () => ({ Code: 'pre' }));
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const leaf = '2026/halftone-typography-with-css';
@@ -33,6 +40,33 @@ const render = (): string =>
   );
 
 describe('CodePlayground component', () => {
+  it('renders a labelled source option for each visible file, with only the first checked', async () => {
+    const container = await AstroContainer.create();
+    container.addServerRenderer({
+      name: '@astrojs/react',
+      renderer: reactRenderer,
+    });
+    container.addClientRenderer({
+      entrypoint: '@astrojs/react/client.js',
+      name: '@astrojs/react',
+    });
+    const html = await container.renderToString(CodePlayground, {
+      props: { example: 'halftone', leaf },
+    });
+    const { document } = new JSDOM(html).window;
+    const options = [
+      ...document.querySelectorAll<HTMLInputElement>(
+        'details input[type="radio"]',
+      ),
+    ];
+    const visibleFiles = descriptor.files.filter((file) => !file.hidden);
+    expect(
+      options.map((input) => input.labels?.[0]?.textContent?.trim()),
+    ).toEqual(visibleFiles.map((file) => file.path.slice(1)));
+    expect(new Set(options.map((input) => input.name)).size).toBe(1);
+    expect(options.filter((input) => input.checked)).toEqual([options[0]]);
+  });
+
   it('exports typed props and hydrates the island when visible', () => {
     const src = readFileSync(path.join(here, 'CodePlayground.astro'), 'utf8');
     expect(src).toContain('export interface Props');

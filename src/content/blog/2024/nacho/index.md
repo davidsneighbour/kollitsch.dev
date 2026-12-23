@@ -7,7 +7,7 @@ date: 2024-09-22T16:28:51+07:00
 tags:
   - chemistry
   - useless-knowledge
-  - quicky
+  - quickie
   - 100-days-to-offload
 cover:
   src: postimages/postimage-for-nacho.jpg

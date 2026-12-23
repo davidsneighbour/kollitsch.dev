@@ -7,7 +7,7 @@ description: >-
   a year.
 date: 2023-11-26T19:23:44+07:00
 tags:
-  - kollitsch-dev
+  - kdev
   - 100-days-to-offload
 cover:
   src: postimages/postimage-for-well-well-well-not-so-fast.jpg

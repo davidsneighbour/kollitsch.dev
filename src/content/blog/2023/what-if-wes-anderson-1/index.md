@@ -12,7 +12,7 @@ tags:
   - wes-anderson
   - video
   - 100-days-to-offload
-  - artificial-intelligence
+  - ai
 cover:
   type: video
   title: What if Wes Anderson directed a Star Wars movie?

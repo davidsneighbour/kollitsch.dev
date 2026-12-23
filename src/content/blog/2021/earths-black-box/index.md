@@ -6,7 +6,7 @@ description: >-
   record every step we take towards this catastrophe.
 date: 2021-12-10T18:25:14+07:00
 tags:
-  - link
+  - links
   - earth
   - logging
 cover:

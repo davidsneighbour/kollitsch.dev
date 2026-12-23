@@ -8,7 +8,7 @@ date: 2023-03-09T18:57:48+07:00
 tags:
   - netlify
   - design
-  - logo
+  - logos
   - 100-days-to-offload
 cover:
   src: postimages/postimage-for-netlifys-new-logo.png

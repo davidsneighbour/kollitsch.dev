@@ -21,3 +21,16 @@
 /tags/kollitsch.de/  /tags/davidsneighbour/  301
 /tags/colors/        /tags/colours/          301
 /tags/synthesizer/   /tags/synthesiser/      301
+
+# Redirect near-duplicate tags to the tag that replaced them
+/tags/tailwind/                 /tags/tailwind-css/      301
+/tags/node-js/                  /tags/node/              301
+/tags/artificial-intelligence/  /tags/ai/                301
+/tags/link/                     /tags/links/             301
+/tags/quicky/                   /tags/quickie/           301
+/tags/kollitsch-dev/            /tags/kdev/              301
+/tags/movie/                    /tags/movies/            301
+/tags/trailer/                  /tags/trailers/          301
+/tags/logo/                     /tags/logos/             301
+/tags/electronic/               /tags/electronic-music/  301
+/tags/snapd/                    /tags/snap/              301

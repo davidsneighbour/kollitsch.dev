@@ -13,7 +13,7 @@ date: 2024-10-27T20:42:56+07:00
 tags:
   - bambie
   - godzilla
-  - movie
+  - movies
   - animation
   - 100-days-to-offload
 

@@ -4,7 +4,7 @@ title: 'Music to Program to, Part 10'
 description: Floating Points - Ocotillo
 tags:
   - programming-music
-  - electronic
+  - electronic-music
   - floating-points
   - 100-days-to-offload
 date: 2024-08-25T18:41:03+07:00

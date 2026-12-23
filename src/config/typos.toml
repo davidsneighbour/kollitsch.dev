@@ -10,7 +10,7 @@ extend-ignore-identifiers-re = [
 ]
 
 [default.extend-words]
-# "quicky" is an established tag slug used across several posts
+# "quicky", former slug of the tag "quickie", kept as a redirect source (public/_redirects)
 quicky = "quicky"
 # "Tilda" Swinton, actor name (src/content/blog/2023/what-if-wes-anderson-2/index.md)
 tilda = "tilda"

@@ -11,12 +11,10 @@ export type TagGroup = 'topic' | 'format' | 'series';
 export const formatTagIds: readonly string[] = [
   'bookmarks',
   'how-to',
-  'link',
   'links',
   'me-now',
   'notes',
   'quickie',
-  'quicky',
   'today-i-learned',
   'video',
 ];
@@ -27,7 +25,6 @@ export const seriesTagIds: readonly string[] = [
   'davidsneighbour',
   'for-the-ocd-inflicted',
   'kdev',
-  'kollitsch-dev',
   'kurzschnitte',
   'lab-notes',
   'laboratory',

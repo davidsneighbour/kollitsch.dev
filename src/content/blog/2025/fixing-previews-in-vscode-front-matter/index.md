@@ -12,7 +12,7 @@ summary: >-
   ensures proper previews by setting fmContentType across all Markdown files.
 date: 2025-02-08T14:09:39+07:00
 tags:
-  - node-js
+  - node
   - frontmatter
   - gohugo
   - 100-days-to-offload

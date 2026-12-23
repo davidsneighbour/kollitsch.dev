@@ -150,6 +150,16 @@ The page shows the tags in three groups, each with its own heading and cloud: to
 
 The weighted font-size range is calculated for each group, and only from tags visible in the default cloud. Search-only matches use the smallest size instead of affecting the scale.
 
+## Renaming or merging tags
+
+Counts use the tag as it is written in each post, so an alias alone does not merge two tags. To rename or merge a tag:
+
+1. Change the tag in every post that uses it.
+2. Add a `301` redirect from the old tag page to the new one in `public/_redirects`.
+3. Remove the old id from `src/data/tag-groups.ts` if it is listed there.
+
+`src/data/tag-groups.test.ts` fails when a post or a group uses a redirected tag, or when a redirect points to a tag without posts.
+
 ## Hiding Noisy Tags
 
 Use `hideInTagCloud: true` when a tag is useful for post metadata or archives

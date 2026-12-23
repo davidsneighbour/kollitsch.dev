@@ -8,7 +8,7 @@ publishdate: 2021-11-16T19:52:00+07:00
 tags:
   - shell
   - electron
-  - link
+  - links
 cover:
   src: postimages/postimage-for-hyper-shell.png
   title: "Hyper shell"

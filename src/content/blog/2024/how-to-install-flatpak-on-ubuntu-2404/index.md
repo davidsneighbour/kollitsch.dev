@@ -14,7 +14,7 @@ tags:
   - how-to
   - ubuntu-2404
   - flatpak
-  - quicky
+  - quickie
   - 100-days-to-offload
 cover:
   src: postimages/postimage-for-how-to-install-flatpak-on-ubuntu-2404.jpg

@@ -7,7 +7,7 @@ date: 2025-01-01T09:21:40+07:00
 tags:
   - finish-it
   - self-improvement
-  - kollitsch-dev
+  - kdev
   - 100-days-to-offload
 cover:
   src: postimages/postimage-for-finishit-2025.jpg

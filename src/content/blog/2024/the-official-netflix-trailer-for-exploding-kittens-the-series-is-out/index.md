@@ -14,7 +14,7 @@ summary: >-
 date: 2024-05-12T21:20:20+07:00
 tags:
   - series
-  - trailer
+  - trailers
   - video
   - netflix
   - exploding-kittens

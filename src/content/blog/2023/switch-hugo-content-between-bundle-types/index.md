@@ -9,7 +9,7 @@ date: 2023-06-19T19:45:19+07:00
 tags:
   - gohugo
   - bash
-  - quicky
+  - quickie
   - 100-days-to-offload
 unsplash:
   imageid: 1COcTd3pRCg

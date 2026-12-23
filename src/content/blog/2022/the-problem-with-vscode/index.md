@@ -8,7 +8,7 @@ description: >-
 date: 2022-09-09T21:53:58+07:00
 tags:
   - vscode
-  - link
+  - links
   - 100-days-to-offload
 cover:
   src: postimages/postimage-for-the-problem-with-vscode.png

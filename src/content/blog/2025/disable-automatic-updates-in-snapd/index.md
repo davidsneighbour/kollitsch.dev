@@ -5,7 +5,7 @@ description: Learn how to control Snap package updates with the `--hold` option 
 date: 2025-04-16T18:31:39+07:00
 tags:
   - ubuntu
-  - snapd
+  - snap
   - gohugo
   - 100-days-to-offload
 cover:

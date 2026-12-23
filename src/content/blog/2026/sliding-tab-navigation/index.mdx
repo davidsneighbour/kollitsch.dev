@@ -3,15 +3,14 @@ fmContentType: blog
 title: A tab navigation with CSS and a little JavaScript
 description: Build a tab navigation whose active tab slides to the selected item, with CSS transitions, a spring-like easing curve, and a playground to change it.
 summary: A tab grows out of the bar and slides to the selected icon while the panel changes colour. CSS draws and animates the shape, and a few lines of JavaScript select the item.
-date: 2026-12-07T12:00:00+07:00
-draft: true
+date: 2026-12-24T05:00:00+07:00
 tags:
   - css
   - javascript
   - accessibility
   - code-playground
 cover:
-  src: postimages/postimage-for-tab-navigation.png
+  src: postimages/postimage-for-sliding-tab-navigation.png
   type: image
   title: "The bar with Notifications selected"
   alt: "A white navigation bar with four icons on a green panel. A tab rises from the bar behind the selected bell icon."
@@ -19,11 +18,11 @@ cover:
 
 import CodePlayground from "@components/content/sourcecode/CodePlayground.astro";
 
-A tab navigation doesn't need an animation library to feel alive. In this one, a tab grows out of the bar and slides to the icon you select. The icon rises into the tab, and the panel above changes its colour. CSS does all the drawing and moving. JavaScript only says which item is selected.
+A tab navigation doesn't need an animation library to feel alive. For a recent project, however, I wanted a navigation that is a little bit more alive. In this one, a tab grows out of the bar and slides to the icon you select. The icon rises into the tab, and the panel above changes its colour. CSS does all the drawing and moving. JavaScript only says which item is selected so we can change what is visible in the content container.
 
 Select an icon to see it move, or change the settings below the preview:
 
-<CodePlayground leaf="2026/tab-navigation" example="tab-nav" />
+<CodePlayground leaf="2026/sliding-tab-navigation" example="tab-nav" />
 
 ## One number moves everything
 
@@ -88,7 +87,7 @@ The last value of the [easing curve](https://developer.mozilla.org/en-US/docs/We
 
 The icon rises with the same duration and curve, so both arrive together. The colours have their own, calmer timing: 220 milliseconds for the icon and 420 for the panel, without the overshoot.
 
-## This is a demo, not a navigation
+## This is just an idea
 
 The buttons in the playground select something, but they don't go anywhere. That is why they are `button` elements with `aria-pressed`. You can reach them with Tab and select them with Enter or Space, and a status message tells screen readers what changed.
 

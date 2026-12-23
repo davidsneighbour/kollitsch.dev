@@ -16,7 +16,7 @@ const files = Object.fromEntries(
 const descriptor = createDescriptor({
   example: 'tab-nav',
   files,
-  leaf: '2026/tab-navigation',
+  leaf: '2026/sliding-tab-navigation',
 });
 const defaults = JSON.parse(files['playground-state.json'] ?? '{}');
 let browser: Browser;

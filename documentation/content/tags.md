@@ -51,6 +51,8 @@ Every tag used by a post can generate a tag archive route. A tag does not need a
 metadata file to get a route, but metadata files are preferred for tags that
 need a controlled label, aliases, featured-card data, or overview options.
 
+Set `publishEmptyArchive: true` to give a tag a public archive before any post uses it. The archive shows the tag description and an empty-state message. The tag overview still uses post counts.
+
 ## Tag Metadata
 
 Each file in `src/content/tags/` describes one canonical tag. The required
@@ -89,6 +91,7 @@ cover:
 | `weight` | no | Sort weight for featured-tag helpers; defaults to `0` |
 | `cover` | no | Cover image or video metadata for tag cards |
 | `hideInTagCloud` | no | Hides the tag from the default weighted cloud only |
+| `publishEmptyArchive` | no | Generates an archive route even when the tag has no posts |
 
 ## Tag Badges
 

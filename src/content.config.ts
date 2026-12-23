@@ -166,6 +166,7 @@ export const tagSchema = z
         message: '`linktitle` MUST be plain text only, no HTML or Markdown syntax.',
       }),
     title: z.string().transform((val) => val.trim()),
+    publishEmptyArchive: z.boolean().default(false).optional(),
     weight: z.number().optional().default(0),
   })
   .transform((data) => {

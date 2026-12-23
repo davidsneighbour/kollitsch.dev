@@ -335,6 +335,10 @@ export async function getAllTagIds(): Promise<string[]> {
   const { byTag } = await collectTags();
   const ids = new Set<string>();
 
+  for (const { data } of idx.values()) {
+    if (data.publishEmptyArchive) ids.add(data.id);
+  }
+
   for (const [label] of byTag.entries()) {
     try {
       const key = normaliseTagUnsafe(label);

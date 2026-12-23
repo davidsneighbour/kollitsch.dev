@@ -71,6 +71,8 @@ export async function getStaticPaths() {
     }}
   />
 
+  {taggedPosts.length === 0 && <p>No posts use this tag yet.</p>}
+
   <div
     class="grid-entrance grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
   >

@@ -18,7 +18,7 @@ cover:
   title: "Photo by [Paul Esch-Laurent](https://unsplash.com/@pinjasaur) via [Unsplash](https://unsplash.com/)"
 ---
 
-Turns out there is a built-in way to release the first package in a secure way.
+Turns out there is a built-in, secure way to publish the very first release of an npm package from GitHub to npmjs.com. Trusted publishing also works with other providers, such as GitLab and CircleCI, but this post is about the route from a GitHub repository, through GitHub Actions, to the npm registry.
 
 Publishing from CI used to mean creating a long-lived npm token, storing it as a GitHub Actions secret, and hoping it never leaked. A token can be copied, logged, or forgotten, and it can stay active long after the workflow has changed.
 

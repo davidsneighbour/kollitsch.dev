@@ -1,8 +1,16 @@
 ---
-export interface Props {}
+export interface Props {
+  /** Page with all results. Gets the query in the parameter `q` */
+  resultsPage?: string;
+}
+
+const { resultsPage = '/find/' }: Props = Astro.props;
 ---
 
-<pagefind-searchbox style="width: 100%;"></pagefind-searchbox>
+<pagefind-searchbox
+  style="width: 100%;"
+  data-results-page={resultsPage}
+></pagefind-searchbox>
 <style is:global>
   @reference "@styles/theme.css";
   #pagefind-container {
@@ -99,6 +107,10 @@ export interface Props {}
     }
   }
 
+  .nav-search-all {
+    @apply flex min-h-11 shrink-0 items-center border-t border-gray-200 px-3 py-2 text-base wrap-anywhere text-gray-900 underline underline-offset-2 hover:bg-gray-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800;
+  }
+
   [data-theme="dark"] #pagefind-container {
     --pf-text: var(--color-gray-200);
     --pf-text-secondary: var(--color-gray-400);
@@ -137,3 +149,86 @@ export interface Props {}
   href="/pagefind/pagefind-component-ui.css"
   rel="stylesheet"
 >
+
+<script>
+  import { withQuery } from '@utils/site-search.pure.ts';
+
+  /**
+   * Adds the link to all results below the quick results. Pagefind renders its
+   * search box itself, and has no option for this.
+   */
+  function initAllResults(box: HTMLElement): void {
+    if (box.dataset['allResultsBound'] === 'true') return;
+    box.dataset['allResultsBound'] = 'true';
+
+    const link = document.createElement('a');
+    link.className = 'nav-search-all';
+
+    const update = (input: HTMLInputElement) => {
+      const query = input.value.trim();
+      const page = new URL(
+        box.dataset['resultsPage'] ?? '/find/',
+        window.location.href,
+      );
+      link.href = withQuery(page.href, 'q', query);
+      link.textContent = `All results for "${query}"`;
+      link.hidden = query === '';
+      // Pagefind can render its box again, which removes the link.
+      const results = box.querySelector('.pf-searchbox-dropdown');
+      const footer = results?.querySelector('.pf-searchbox-footer') ?? null;
+      if (results && link.parentElement !== results)
+        results.insertBefore(link, footer);
+    };
+
+    box.addEventListener('input', (event) => {
+      if (event.target instanceof HTMLInputElement) update(event.target);
+    });
+
+    // Runs before Pagefind, which closes the list on Tab, and does nothing on
+    // Enter when it found nothing.
+    box.addEventListener(
+      'keydown',
+      (event) => {
+        const input = box.querySelector('input');
+        if (!input || !box.querySelector('.pf-searchbox.open')) return;
+        // Not the Tab from below, which closes the list.
+        const isInField = event.isTrusted && event.target === input;
+        const goesToLink = isInField && event.key === 'Tab' && !event.shiftKey;
+        const goesBack =
+          event.target === link && event.key === 'Tab' && event.shiftKey;
+        const opensLink =
+          isInField &&
+          event.key === 'Enter' &&
+          box.querySelector('.pf-searchbox-empty:not([hidden])') !== null;
+        if (!(goesToLink || goesBack || opensLink) || link.hidden) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (goesToLink) link.focus();
+        else if (goesBack) input.focus();
+        else link.click();
+      },
+      { capture: true },
+    );
+
+    // Pagefind closes the list only from its own field.
+    box.addEventListener('focusout', (event) => {
+      if (event.target !== link) return;
+      if (
+        event.relatedTarget instanceof Node &&
+        box.contains(event.relatedTarget)
+      )
+        return;
+      box
+        .querySelector('input')
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    for (const box of document.querySelectorAll<HTMLElement>(
+      'pagefind-searchbox',
+    )) {
+      initAllResults(box);
+    }
+  });
+</script>

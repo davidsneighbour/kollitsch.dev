@@ -42,7 +42,10 @@ describe('Search component', () => {
     const input = $('form[role="search"] input[type="search"]');
     expect($(`label[for="${input.attr('id')}"]`).text()).not.toBe('');
     expect(input.attr('name')).toBe('query');
-    expect($('[data-search-status]').attr('role')).toBe('status');
+    // The visible text changes with each letter, the announced text does not.
+    expect($('[data-search-status]').attr('role')).toBeUndefined();
+    expect($('[data-search-announcer]').attr('role')).toBe('status');
+    expect($('[data-search-results]').attr('role')).toBe('list');
   });
 
   it('hides the controls that need a query, and the ways on', () => {
@@ -62,6 +65,12 @@ describe('Search component', () => {
   it('keeps the query in the URL and the Astro history state', () => {
     expect(source).toContain('{ ...window.history.state, searchShown: shown }');
     expect(source).toContain('withQuery(window.location.href, param, query)');
+  });
+
+  it('checks the connection before it says that nothing matches', () => {
+    expect(source).toContain(
+      'if (found.length === 0 || isWeak) await checkConnection()',
+    );
   });
 
   it('never inserts HTML from the index', () => {

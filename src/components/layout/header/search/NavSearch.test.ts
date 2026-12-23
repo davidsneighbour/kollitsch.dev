@@ -327,4 +327,11 @@ describe('NavSearch Escape lifecycle', () => {
     expect(pressEscape().defaultPrevented).toBe(false);
     expect(dismissals).toBe(1);
   });
+
+  it('runs its script again after a page change, and names the shortcut', async () => {
+    const html = await renderComponent();
+    // Astro skips an inline script that it has already seen on another page.
+    expect(html).toMatch(/<script[^>]*data-astro-rerun/);
+    expect(html).toContain('aria-keyshortcuts="Control+K Meta+K"');
+  });
 });

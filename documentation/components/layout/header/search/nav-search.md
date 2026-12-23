@@ -2,7 +2,7 @@
 title: NavSearch
 tags: []
 created: 2026-07-27T00:00:00+07:00
-updated: 2026-11-14T20:00:00+07:00
+updated: 2026-12-23T00:00:00+07:00
 ---
 
 A generic, slot-driven three-region navigation bar (left, centre, right) with a built-in, accessible search-toggle panel that any consumer can replace or leave as a placeholder.
@@ -91,12 +91,15 @@ An inline script (scoped per instance via a random `data-component-id`) manages 
 - Hides the `<nav>` behind `invisible`, `pointer-events-none`, `aria-hidden`, and `inert` while the panel is open, so it cannot receive focus or be announced.
 - Hides every other control in the right region (for example the mobile menu button and theme toggle) behind `invisible` and `inert` while the panel is open. Only the search toggle, which acts as the close button, stays visible above the panel. The controls are looked up on every render, because callers may replace them.
 - Moves focus into the first focusable field inside the `search` slot on open (via `requestAnimationFrame`, selecting existing text if the field supports `.select()`), and restores focus to whichever element had it before opening (or the toggle button, as a fallback) on close.
+- Opens with `Ctrl+K` or `Cmd+K` (event `nav-search:open`). On a page with its own search field, such as `/find/`, the shortcut moves the focus to that field.
 - Closes on `Escape` and on any click outside the search surface or toggle button.
 - Continuously measures the outer wrapper's width (on `resize` and via a `ResizeObserver`) and writes it to the `searchOuterWidthVarName` CSS custom property on the search panel, so consumers can size the panel relative to the bar's own width.
 
 ### Accessibility
 
 `aria-expanded` and `aria-controls` on the toggle button, `role="search"` on the panel, `aria-hidden`/`inert` on the navigation while search is open, managed focus on open/close, and `Escape`/click-outside dismissal are all built in.
+
+The inline script has `data-astro-rerun`. Without it, Astro skips the script after a page change, because it is the same on every page, and the search button does nothing until the next full load.
 
 ## Extending
 

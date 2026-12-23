@@ -42,6 +42,14 @@ export interface BuildPagefindIndexResult {
   pageCount?: number;
 }
 
+/**
+ * Expressive Code writes "Terminal window" above each terminal block, for
+ * screen readers. In the index it would be in the text of many results.
+ */
+const DEFAULT_INDEX_CONFIG: PagefindServiceConfig = {
+  excludeSelectors: ['.expressive-code .sr-only'],
+};
+
 const consoleLogger: PagefindLogger = {
   error: (message) => console.error(message),
   info: (message) => console.log(message),
@@ -93,7 +101,7 @@ export async function buildPagefindIndex({
   siteDir,
   cacheDir = path.join(process.cwd(), '.cache', 'pagefind'),
   force = false,
-  indexConfig,
+  indexConfig = DEFAULT_INDEX_CONFIG,
   logger = consoleLogger,
 }: BuildPagefindIndexOptions): Promise<BuildPagefindIndexResult> {
   const htmlFiles = await listHtmlFiles(siteDir).catch(() => []);
@@ -106,7 +114,11 @@ export async function buildPagefindIndex({
   const outputPath = path.join(siteDir, 'pagefind');
   const cacheOutputDir = path.join(cacheDir, 'output');
   const hashFile = path.join(cacheDir, 'content-hash.txt');
-  const contentHash = await hashHtmlFiles(siteDir);
+  // Other settings give another index for the same pages.
+  const contentHash = createHash('sha256')
+    .update(await hashHtmlFiles(siteDir))
+    .update(JSON.stringify(indexConfig))
+    .digest('hex');
 
   if (
     !force &&

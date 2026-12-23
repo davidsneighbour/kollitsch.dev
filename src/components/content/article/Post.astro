@@ -13,6 +13,7 @@ import Komut from '@components/content/typography/Komut.astro';
 import Prose from '@components/content/typography/Prose.astro';
 import Giscus from '@components/features/comments/Giscus.astro';
 import SchemaBlogPost from '@components/seo/schema/BlogPosting.astro';
+import { inlineMarkdownToText } from '@utils/inline-markdown.pure.ts';
 import {
   getPostPreviewMediaTransitionName,
   getPostPreviewTransitionName,
@@ -36,7 +37,8 @@ const mediaTransitionName = getPostPreviewMediaTransitionName(post.id);
   data-obscures-mesh
   {...searchable && {
     'data-pagefind-body': true,
-    'data-pagefind-meta': 'type:Post',
+    'data-pagefind-meta': 'description[data-search-description], type:Post',
+    'data-search-description': inlineMarkdownToText(post.data.description),
   }}
   class="@container mt-8 overflow-hidden rounded-lg bg-card p-4 text-card-foreground shadow-sm ring-1 ring-gray-900/10 ring-inset dark:text-gray-200 dark:shadow-none dark:ring-gray-100/10 sm:p-6 lg:p-8"
 >

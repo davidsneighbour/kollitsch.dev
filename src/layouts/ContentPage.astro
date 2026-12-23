@@ -8,8 +8,9 @@ import Site from "@layouts/Site.astro";
 import Heading from "@components/content/typography/Heading.astro";
 import ReadingArea from "@components/content/typography/ReadingArea.astro";
 import Giscus from "@components/features/comments/Giscus.astro";
+import { inlineMarkdownToText } from "@utils/inline-markdown.pure.ts";
 
-const { post, frontmatter } = Astro.props;
+const { post, frontmatter, compactHeader = false } = Astro.props;
 // const { file, url, frontmatter, headings, rawContent, compiledContent } =
 //   Astro.props;
 
@@ -38,13 +39,17 @@ const commentsPost = post ?? { id: Astro.url.pathname, data: { title: frontmatte
 ---
 
 <Site post={post} frontmatter={frontmatter}>
-  <SiteHeader />
+  <SiteHeader compact={compactHeader} />
   <main id="main" tabindex="-1" class={setup.classes.containers.wide}>
     <article
       class="content mx-auto max-w-5xl"
-      {...searchable && { "data-pagefind-body": true, "data-pagefind-meta": "type:Page" }}
+      {...searchable && {
+        "data-pagefind-body": true,
+        "data-pagefind-meta": "description[data-search-description], type:Page",
+        "data-search-description": inlineMarkdownToText(frontmatter?.description ?? ""),
+      }}
     >
-      <Heading level={1} class="mb-6" transitionName={post ? `post-title-${post.id}` : ""}>
+      <Heading level={1} class="mb-6" transitionName={post?.id ? `post-title-${post.id}` : ""}>
         {frontmatter?.title ?? post?.data.title}
       </Heading>
       <ReadingArea>

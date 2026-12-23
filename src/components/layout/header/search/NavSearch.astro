@@ -181,6 +181,7 @@ const searchInputId = `${componentId}-search-input`;
             class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md transition"
             aria-expanded={searchInitiallyOpen}
             aria-controls={searchPanelId}
+            aria-keyshortcuts="Control+K Meta+K"
             aria-label={openSearchLabel}
             data-nav-search-toggle
           >
@@ -278,6 +279,7 @@ const searchInputId = `${componentId}-search-input`;
 
 <script
   is:inline
+  data-astro-rerun
   define:vars={{ componentId, searchOuterWidthVarName }}
 >
   (() => {
@@ -290,7 +292,9 @@ const searchInputId = `${componentId}-search-input`;
 
     const controller = new AbortController();
     const { signal } = controller;
-    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
+    document.addEventListener('astro:before-swap', () => controller.abort(), {
+      once: true,
+    });
 
     const outer = root.querySelector('[data-nav-search-outer]');
     const nav = root.querySelector('[data-nav-search-nav]');
@@ -339,9 +343,13 @@ const searchInputId = `${componentId}-search-input`;
     let isOpen = root.dataset.searchInitiallyOpen === 'true';
     let pendingOpenFrame = 0;
     let lastFocusedElement = null;
-    signal.addEventListener('abort', () => {
-      cancelAnimationFrame(pendingOpenFrame);
-    }, { once: true });
+    signal.addEventListener(
+      'abort',
+      () => {
+        cancelAnimationFrame(pendingOpenFrame);
+      },
+      { once: true },
+    );
 
     /**
      * Updates the CSS variable on the search panel with the width of the outer wrapper.
@@ -351,16 +359,22 @@ const searchInputId = `${componentId}-search-input`;
       panel.style.setProperty(searchOuterWidthVarName, `${width}px`);
       const box = outer.getBoundingClientRect();
       const actions = root.querySelector('[data-nav-search-region-right]');
-      const actionsTop = actions instanceof HTMLElement
-        ? Math.max(0, actions.getBoundingClientRect().top - box.top)
-        : 0;
+      const actionsTop =
+        actions instanceof HTMLElement
+          ? Math.max(0, actions.getBoundingClientRect().top - box.top)
+          : 0;
       root.style.setProperty('--nav-search-height', `${box.height}px`);
       root.style.setProperty('--nav-search-actions-top', `${actionsTop}px`);
-      root.dispatchEvent(new CustomEvent('nav-search:layout', { bubbles: true }));
+      root.dispatchEvent(
+        new CustomEvent('nav-search:layout', { bubbles: true }),
+      );
       const left = root.querySelector('[data-nav-search-region-left]');
       if (left instanceof HTMLElement) {
-        const covered = isOpen && (!(actions instanceof HTMLElement)
-          || left.getBoundingClientRect().bottom > actions.getBoundingClientRect().top + 1);
+        const covered =
+          isOpen &&
+          (!(actions instanceof HTMLElement) ||
+            left.getBoundingClientRect().bottom >
+              actions.getBoundingClientRect().top + 1);
         left.classList.toggle('invisible', covered);
         left.toggleAttribute('inert', covered);
       }
@@ -401,10 +415,12 @@ const searchInputId = `${componentId}-search-input`;
 
       panel.setAttribute('aria-hidden', String(!isOpen));
       panel.toggleAttribute('inert', !isOpen);
-      root.dispatchEvent(new CustomEvent('nav-search:toggle', {
-        bubbles: true,
-        detail: { open: isOpen },
-      }));
+      root.dispatchEvent(
+        new CustomEvent('nav-search:toggle', {
+          bubbles: true,
+          detail: { open: isOpen },
+        }),
+      );
       updateOuterWidth();
     };
 
@@ -512,32 +528,52 @@ const searchInputId = `${componentId}-search-input`;
       openSearch();
     };
 
-    toggle.addEventListener('click', () => {
-      toggleSearch();
-    }, { signal });
+    toggle.addEventListener(
+      'click',
+      () => {
+        toggleSearch();
+      },
+      { signal },
+    );
 
-    root.addEventListener('nav-search:escape', () => {
-      closeSearch();
-    }, { signal });
+    root.addEventListener(
+      'nav-search:open',
+      () => {
+        openSearch();
+      },
+      { signal },
+    );
 
-    document.addEventListener('click', (event) => {
-      if (!isOpen) {
-        return;
-      }
-
-      const target = event.target;
-      if (!(target instanceof Node)) {
-        return;
-      }
-
-      if (surface.contains(target) || toggle.contains(target)) {
-        return;
-      }
-
-      if (!root.contains(target)) {
+    root.addEventListener(
+      'nav-search:escape',
+      () => {
         closeSearch();
-      }
-    });
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (!isOpen) {
+          return;
+        }
+
+        const target = event.target;
+        if (!(target instanceof Node)) {
+          return;
+        }
+
+        if (surface.contains(target) || toggle.contains(target)) {
+          return;
+        }
+
+        if (!root.contains(target)) {
+          closeSearch();
+        }
+      },
+      { signal },
+    );
 
     window.addEventListener('resize', updateOuterWidth, { signal });
 
@@ -547,7 +583,9 @@ const searchInputId = `${componentId}-search-input`;
       });
 
       resizeObserver.observe(outer);
-      signal.addEventListener('abort', () => resizeObserver.disconnect(), { once: true });
+      signal.addEventListener('abort', () => resizeObserver.disconnect(), {
+        once: true,
+      });
     }
 
     render();
@@ -558,23 +596,59 @@ const searchInputId = `${componentId}-search-input`;
   import { tinykeys } from 'tinykeys';
 
   const NAV_DISMISS_KEY = 'Escape';
+  // Not a single letter such as `/`, because that can start by accident with
+  // speech input (WCAG 2.1.4).
+  // Does nothing while the visitor types in a field.
+  const SEARCH_OPEN_KEY = '$mod+KeyK';
   let unsubscribe: (() => void) | undefined;
+  let unsubscribeOpen: (() => void) | undefined;
   document.addEventListener('astro:page-load', () => {
     unsubscribe?.();
-    unsubscribe = tinykeys(window, {
-      [NAV_DISMISS_KEY]: (event) => {
-        const root = document.querySelector('[data-nav-search-root]');
-        if (!root?.querySelector('[data-nav-search-toggle][aria-expanded="true"], #hamburger-and-close[aria-expanded="true"]')) return;
-        event.preventDefault();
-        root.dispatchEvent(new CustomEvent('nav-search:escape', { bubbles: true }));
+    unsubscribe = tinykeys(
+      window,
+      {
+        [NAV_DISMISS_KEY]: (event) => {
+          const root = document.querySelector('[data-nav-search-root]');
+          if (
+            !root?.querySelector(
+              '[data-nav-search-toggle][aria-expanded="true"], #hamburger-and-close[aria-expanded="true"]',
+            )
+          )
+            return;
+          event.preventDefault();
+          root.dispatchEvent(
+            new CustomEvent('nav-search:escape', { bubbles: true }),
+          );
+        },
       },
-    }, {
-      // Escape must also dismiss search while its input has focus.
-      ignore: () => false,
+      {
+        // Escape must also dismiss search while its input has focus.
+        ignore: () => false,
+      },
+    );
+    unsubscribeOpen?.();
+    unsubscribeOpen = tinykeys(window, {
+      [SEARCH_OPEN_KEY]: (event) => {
+        event.preventDefault();
+        // The search page has a larger field of its own.
+        const field = document.querySelector<HTMLInputElement>(
+          '[data-search-input]',
+        );
+        if (field) {
+          field.focus();
+          field.select();
+          return;
+        }
+        document
+          .querySelector('[data-nav-search-root]')
+          ?.dispatchEvent(new CustomEvent('nav-search:open'));
+      },
     });
   });
   document.addEventListener('astro:before-swap', () => {
     unsubscribe?.();
     unsubscribe = undefined;
+    unsubscribeOpen?.();
+    unsubscribeOpen = undefined;
   });
 </script>

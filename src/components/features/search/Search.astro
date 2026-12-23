@@ -41,8 +41,8 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
         enterkeyhint="search"
         autocomplete="off"
         spellcheck="false"
-        placeholder="For example: git, Astro, or container queries"
-        class="h-11 w-full min-w-0 rounded-md border border-input bg-transparent py-1 pr-12 pl-3 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-gray-600 dark:placeholder:text-gray-400 dark:bg-gray-700/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
+        placeholder="For example: git or Astro"
+        class="h-11 w-full min-w-0 rounded-md border border-input bg-transparent py-1 pr-12 pl-3 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:outline-hidden selection:bg-primary selection:text-primary-foreground placeholder:text-gray-600 dark:placeholder:text-gray-400 dark:bg-gray-700/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
         data-search-input
       >
       <button
@@ -61,21 +61,29 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
     </div>
   </form>
 
+  <div class="mt-3 flex min-h-6 flex-wrap items-center gap-x-6 text-base">
+    <p
+      class="wrap-anywhere text-gray-600 dark:text-gray-400"
+      data-search-status
+    ></p>
+    <p
+      class="flex flex-wrap items-center gap-x-4"
+      data-search-tags
+      hidden
+    ></p>
+  </div>
+  {/* Gets the text after a pause, so that slow typing is not read letter by letter. */}
   <p
     role="status"
-    class="mt-3 min-h-6 text-base wrap-anywhere text-gray-600 dark:text-gray-400"
-    data-search-status
-  ></p>
-
-  <p
-    class="mt-2 flex flex-wrap items-center gap-x-4 text-base"
-    data-search-tags
-    hidden
+    class="sr-only"
+    data-search-announcer
   ></p>
 
   <div class="site-search-results">
+    {/* Safari ignores lists without markers, unless they have the role. */}
     <ol
-      class="mt-4 max-w-[75ch]"
+      role="list"
+      class="mt-4 max-w-3xl"
       data-search-results
     ></ol>
 
@@ -105,11 +113,11 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
 
 <template data-search-result-template>
   <li
-    class="border-t border-gray-300 py-5 first:border-t-0 first:pt-0 dark:border-gray-700"
+    class="border-t border-gray-300 py-4 first:border-t-0 first:pt-0 dark:border-gray-700"
   >
     <h2 class="mt-0 text-xl wrap-anywhere after:hidden sm:text-2xl">
       <a
-        class="inline-block py-0.5 underline decoration-2 underline-offset-4 hover:text-primary-800 dark:hover:text-primary-400"
+        class="inline-block py-0.5 underline decoration-2 underline-offset-4 hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:hover:text-primary-400"
         data-result-link
       ></a>
     </h2>
@@ -118,7 +126,7 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
       data-result-meta
     ></p>
     <p
-      class="mt-2 line-clamp-2 text-base wrap-anywhere"
+      class="mt-2 line-clamp-2 max-w-[52ch] text-base wrap-anywhere"
       data-result-excerpt
     ></p>
   </li>
@@ -160,36 +168,46 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
 
 <script>
   import {
+    createPassage,
     describeResults,
     findMatchingTags,
     findMissingWords,
     findSimilarTags,
+    hasSymbol,
+    MAX_WEAK_RESULTS,
+    markMatches,
+    matchesWholeQuery,
     type SearchTag,
     shouldTrack,
+    splitWords,
     suggestShorterQueries,
+    type TextPart,
     withQuery,
   } from '@utils/site-search.pure.ts';
 
   interface ResultData {
     content: string;
-    excerpt: string;
     locations: number[];
     meta: Record<string, string>;
     url: string;
   }
+  interface Result {
+    data: () => Promise<ResultData>;
+    id: string;
+  }
   interface Pagefind {
     init: () => Promise<void>;
-    search: (
-      query: string,
-    ) => Promise<{ results: { data: () => Promise<ResultData> }[] }>;
+    search: (query: string) => Promise<{ results: Result[] }>;
   }
 
   const TYPING_PAUSE = 300;
   const LOADING_NOTICE = 500;
   /** A query that stays this long is what the visitor meant to search. */
   const SETTLED = 1500;
+  /** Screen readers hear a result only after the visitor stops typing. */
+  const ANNOUNCE_PAUSE = 1000;
   const linkClass =
-    'inline-flex min-h-6 items-center underline underline-offset-2 hover:text-primary-800 dark:hover:text-primary-400 pointer-coarse:min-h-11';
+    'inline-flex min-h-6 items-center underline underline-offset-2 hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:hover:text-primary-400 pointer-coarse:min-h-11';
   const markClass =
     'rounded-sm bg-primary-200 text-primary-900 dark:bg-primary-800 dark:text-primary-50';
 
@@ -202,6 +220,7 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
     const input = find<HTMLInputElement>('input');
     const clear = find<HTMLButtonElement>('clear');
     const status = find<HTMLElement>('status');
+    const announcer = find<HTMLElement>('announcer');
     const tagRow = find<HTMLElement>('tags');
     const list = find<HTMLElement>('results');
     const more = find<HTMLButtonElement>('more');
@@ -212,7 +231,7 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
     );
     if (
       !(form && input && clear && status && tagRow && list) ||
-      !(more && help && shorter && template)
+      !(announcer && more && help && shorter && template)
     ) {
       console.error('site-search: incomplete markup', { root });
       return;
@@ -224,18 +243,34 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
     const tags: SearchTag[] = JSON.parse(root.dataset['tags'] ?? '[]');
 
     let pagefind: Promise<Pagefind> | undefined;
-    let results: { data: () => Promise<ResultData> }[] = [];
+    let results: Result[] = [];
     let shown = 0;
+    let shownQuery = '';
     // Each search gets a number, so that a slow answer never replaces a newer one.
     let run = 0;
     let typingTimer = 0;
     let settledTimer = 0;
+    let announceTimer = 0;
     let lastTracked = '';
     let settle: (() => void) | undefined;
 
+    const bundlePath = root.dataset['bundlePath'] ?? '/pagefind/';
+
+    const announce = (text: string, pause = ANNOUNCE_PAUSE) => {
+      window.clearTimeout(announceTimer);
+      announceTimer = window.setTimeout(() => {
+        announcer.textContent = text;
+      }, pause);
+    };
+
+    const showStatus = (text: string) => {
+      status.textContent = text;
+      announce(text);
+    };
+
     const loadPagefind = (): Promise<Pagefind> => {
       pagefind ??= (async () => {
-        const url = `${root.dataset['bundlePath'] ?? '/pagefind/'}pagefind.js`;
+        const url = `${bundlePath}pagefind.js`;
         const module: Pagefind = await import(/* @vite-ignore */ url);
         await module.init();
         return module;
@@ -245,6 +280,35 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
         pagefind = undefined;
       });
       return pagefind;
+    };
+
+    /**
+     * Pagefind returns an empty list when it cannot download a part of the
+     * index. Throws when the index cannot be reached.
+     */
+    const checkConnection = async () => {
+      const answer = await fetch(`${bundlePath}pagefind-entry.json`, {
+        cache: 'no-store',
+      });
+      if (!answer.ok) throw new Error(`Search index: ${answer.status}`);
+    };
+
+    /** Looks for a word in all results, not only in those on the page. */
+    const isInResults = async (
+      module: Pagefind,
+      word: string,
+      found: Result[],
+    ): Promise<boolean> => {
+      const ids = new Set(found.map(({ id }) => id));
+      // Quotes switch the search for similar words off.
+      const exact = (await module.search(`"${word}"`)).results.filter(
+        ({ id }) => ids.has(id),
+      );
+      if (!hasSymbol(word)) return exact.length > 0;
+      const texts = await Promise.all(
+        exact.slice(0, pageSize).map((result) => result.data()),
+      );
+      return texts.some(({ content }) => splitWords(content).includes(word));
     };
 
     const createLink = (text: string, href: string): HTMLAnchorElement => {
@@ -270,27 +334,9 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
       tagRow.hidden = links.length === 0;
     };
 
-    /** Copies only the text and the highlights of an excerpt. */
-    const copyExcerpt = (html: string, title: string, target: HTMLElement) => {
-      const { body } = new DOMParser().parseFromString(html, 'text/html');
-      // The title is above the excerpt already.
-      if (body.textContent?.startsWith(title)) {
-        let rest = title.length;
-        while (body.firstChild && rest > 0) {
-          const text = body.firstChild.textContent ?? '';
-          if (text.length > rest) {
-            body.firstChild.textContent = text
-              .slice(rest)
-              .replace(/^[.\s]+/, '');
-          } else {
-            body.firstChild.remove();
-          }
-          rest -= text.length;
-        }
-      }
-      for (const node of body.childNodes) {
-        const text = node.textContent ?? '';
-        if (node.nodeName !== 'MARK') {
+    const appendParts = (parts: readonly TextPart[], target: HTMLElement) => {
+      for (const { isMatch, text } of parts) {
+        if (!isMatch) {
           target.append(text);
           continue;
         }
@@ -301,7 +347,7 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
       }
     };
 
-    const createResult = (data: ResultData) => {
+    const createResult = (data: ResultData, query: string) => {
       const item = template.content.firstElementChild?.cloneNode(
         true,
       ) as HTMLElement;
@@ -309,21 +355,41 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
       const meta = item.querySelector<HTMLElement>('[data-result-meta]');
       const excerpt = item.querySelector<HTMLElement>('[data-result-excerpt]');
       const title = data.meta['title'] ?? data.url;
+      const description = data.meta['description'] ?? '';
       if (link) {
         link.href = data.url;
-        link.textContent = title;
+        appendParts(markMatches(title, query), link);
       }
       if (meta) {
-        meta.textContent = [data.meta['type'], data.meta['published']]
-          .filter(Boolean)
-          .join(' · ');
+        // Most results are posts, and their date shows that.
+        meta.textContent = data.meta['published'] ?? data.meta['type'] ?? '';
       }
-      if (excerpt) copyExcerpt(data.excerpt, title, excerpt);
-      // The excerpt shows only some matches. The locations are word positions
-      // of all of them in the content.
-      const words = data.content.split(/\s+/);
-      const matched = data.locations.map((position) => words[position] ?? '');
-      return { item, matched: [...matched, title] };
+      if (excerpt) {
+        // The title shows why the result is here, so the text can say what it
+        // is about. Otherwise the text must show the match.
+        const passage =
+          description !== '' && matchesWholeQuery(title, query)
+            ? []
+            : createPassage(data.content, data.locations, title);
+        appendParts(
+          passage.length > 0 ? passage : markMatches(description, query),
+          excerpt,
+        );
+      }
+      return item;
+    };
+
+    /**
+     * All matched words of a result. The locations are their positions in the
+     * content.
+     */
+    const listMatches = ({ content, locations, meta }: ResultData) => {
+      const words = content.split(/\s+/);
+      return [
+        ...locations.map((position) => words[position] ?? ''),
+        meta['title'] ?? '',
+        meta['description'] ?? '',
+      ];
     };
 
     /** Adds results up to `count`, or returns null after a newer search. */
@@ -332,8 +398,8 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
         results.slice(shown, count).map((result) => result.data()),
       );
       if (current !== run) return null;
-      const entries = page.map(createResult);
-      list.append(...entries.map(({ item }) => item));
+      const entries = page.map((data) => createResult(data, shownQuery));
+      list.append(...entries);
       shown += entries.length;
       more.hidden = shown >= results.length;
       return entries;
@@ -378,7 +444,7 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
 
       if (query === '') {
         reset();
-        status.textContent = '';
+        showStatus('');
         return;
       }
 
@@ -391,20 +457,26 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
         if (current !== run) return;
         // Load the first page before the old results go, so nothing flickers.
         const found = answer.results;
-        await Promise.all(found.slice(0, count).map((item) => item.data()));
+        const firstPage = await Promise.all(
+          found.slice(0, count).map((item) => item.data()),
+        );
+        const words = firstPage.flatMap(listMatches);
+        const missing: string[] = [];
+        for (const word of findMissingWords(query, words)) {
+          if (!(await isInResults(module, word, found))) missing.push(word);
+        }
+        const isWeak = missing.length > 0;
+        if (found.length === 0 || isWeak) await checkConnection();
         if (current !== run) return;
 
         reset();
-        results = found;
+        shownQuery = query;
+        results = isWeak ? found.slice(0, MAX_WEAK_RESULTS) : found;
         const entries = await showUpTo(count, current);
         if (!entries) return;
-        const missing = findMissingWords(
-          query,
-          entries.flatMap(({ matched }) => matched),
-        );
         window.clearTimeout(notice);
-        status.textContent = describeResults(query, results.length, missing);
-        showTags(query, results.length === 0 || missing.length > 0);
+        showStatus(describeResults(query, results.length, missing));
+        showTags(query, results.length === 0 || isWeak);
         if (results.length === 0) showHelp(query);
         storeState();
 
@@ -427,8 +499,9 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
         console.error('site-search: search failed', error);
         reset();
         showHelp('');
-        status.textContent =
-          'The search could not be loaded. Please check your connection and try again.';
+        showStatus(
+          'The search could not be loaded. Please check your connection and try again.',
+        );
       } finally {
         window.clearTimeout(notice);
       }
@@ -467,7 +540,10 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       window.clearTimeout(typingTimer);
-      void search().then(() => settle?.());
+      void search().then(() => {
+        announce(status.textContent ?? '', 0);
+        settle?.();
+      });
       // Closes the keyboard on a phone, so that the results are visible.
       if (window.matchMedia('(pointer: coarse)').matches) input.blur();
     });
@@ -477,6 +553,7 @@ const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
       const entries = await showUpTo(shown + pageSize, run);
       if (!entries) return;
       storeState();
+      announce(`${shown} of ${results.length} results shown`, 0);
       // The button moves or disappears, so continue at the first new result.
       list.children[first]?.querySelector('a')?.focus({ preventScroll: true });
     });

@@ -30,7 +30,10 @@ const recentPosts = getPostsSortedByDraft(await getCollection('blog')).slice(
 );
 ---
 
-<Layout post={post}>
+<Layout
+  post={post}
+  compactHeader
+>
   <Search
     queryParam="q"
     tags={tags}
@@ -39,7 +42,7 @@ const recentPosts = getPostsSortedByDraft(await getCollection('blog')).slice(
       <p>
         You can also browse
         <a
-          class="underline underline-offset-2 hover:text-primary-800 dark:hover:text-primary-400"
+          class="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-primary-800 pointer-coarse:min-h-11 dark:hover:text-primary-400"
           href="/tags/"
           >all tags</a
         >
@@ -49,7 +52,7 @@ const recentPosts = getPostsSortedByDraft(await getCollection('blog')).slice(
         {recentPosts.map((recent) => (
           <li class="py-2">
             <a
-              class="underline underline-offset-2 hover:text-primary-800 dark:hover:text-primary-400"
+              class="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-primary-800 pointer-coarse:min-h-11 dark:hover:text-primary-400"
               href={`/blog/${recent.id}/`}
               set:html={recent.data.title}
             />

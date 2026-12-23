@@ -17,7 +17,7 @@ import CodePlaygroundIsland from './CodePlaygroundIsland.tsx';
 vi.mock('astro-expressive-code/components', () => ({ Code: 'pre' }));
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const leaf = '2026/halftone-typography-with-css';
+const leaf = '2027/halftone-typography-with-css';
 const exampleDir = path.resolve('src/content/blog', leaf, 'examples/halftone');
 const descriptor = createDescriptor({
   example: 'halftone',

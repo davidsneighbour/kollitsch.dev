@@ -28,6 +28,7 @@ const blogFixture = vi.hoisted((): FixturePost[] => {
     post('2026/early', '2026-02-01T10:00:00Z'),
     post('2023/draft-only', '2023-05-05T10:00:00Z', true),
     post('2026/draft', '2026-12-01T10:00:00Z', true),
+    post('2027/moved-draft', '2025-05-01T10:00:00Z', true),
   ];
 });
 
@@ -49,15 +50,16 @@ describe('getBlogYears', () => {
     const years = await getBlogYears();
 
     expect(years.map((year) => year.id)).toEqual([
+      '2027',
       '2026',
       '2025',
       '2024',
       '2023',
     ]);
     expect(years[0]).toEqual({
-      href: '/blog/2026/',
-      id: '2026',
-      label: '2026',
+      href: '/blog/2027/',
+      id: '2027',
+      label: '2027',
     });
   });
 
@@ -101,6 +103,16 @@ describe('getBlogPostsForYear', () => {
     const posts = await getBlogPostsForYear('2025');
 
     expect(posts.map((post) => post.id)).toEqual(['2025/only-post']);
+  });
+
+  it('lists a moved draft under its folder year in dev', async () => {
+    vi.stubEnv('DEV', true);
+    expect((await getBlogPostsForYear('2027')).map((post) => post.id)).toEqual([
+      '2027/moved-draft',
+    ]);
+    expect((await getBlogPostsForYear('2025')).map((post) => post.id)).toEqual([
+      '2025/only-post',
+    ]);
   });
 
   it('returns an empty list for a year without posts', async () => {

@@ -5,7 +5,7 @@ import { expect, test } from '../../axe-test.ts';
  * The code playground test post is a draft, which the dev server (used by
  * this suite) renders and production builds do not.
  */
-const POST = '/blog/2026/halftone-typography-with-css/';
+const POST = '/blog/2027/halftone-typography-with-css/';
 const HALFTONE = '#playground-halftone-typography-with-css-halftone';
 const STRIPES = '#playground-halftone-typography-with-css-stripes';
 

@@ -464,6 +464,13 @@ export const isDateBefore = (date1: Date, date2: Date) =>
 export const isDateAfter = (date1: Date, date2: Date) =>
   date1.getTime() > date2.getTime();
 
+export function getBlogPostArchiveYear(post: CollectionEntry<'blog'>): string {
+  const folderYear = post.data.draft
+    ? /^(\d{4})\//.exec(post.id)?.[1]
+    : undefined;
+  return folderYear ?? String(post.data.date.getFullYear());
+}
+
 /**
  * Returns all published (non-draft, or draft in dev) blog posts for a given
  * year, sorted newest first. Unlike `paginateBlogPostsByYear`, this returns
@@ -476,9 +483,7 @@ export async function getBlogPostsForYear(
 ): Promise<CollectionEntry<'blog'>[]> {
   const allPosts = getPostsSortedByDraft(await getCollection('blog'));
 
-  return allPosts.filter(
-    (post) => new Date(post.data.date).getFullYear().toString() === year,
-  );
+  return allPosts.filter((post) => getBlogPostArchiveYear(post) === year);
 }
 
 export interface BreadcrumbSwitcherItem {
@@ -496,10 +501,8 @@ export async function getBlogYears(): Promise<BreadcrumbSwitcherItem[]> {
   const homepage = getHomepageUrl().replace(/\/+$/, '');
   const allPosts = getPostsSortedByDraft(await getCollection('blog'));
 
-  const years = Array.from(
-    new Set(
-      allPosts.map((post) => new Date(post.data.date).getFullYear().toString()),
-    ),
+  const years = [...new Set(allPosts.map(getBlogPostArchiveYear))].sort(
+    (left, right) => Number(right) - Number(left),
   );
 
   return years.map((year) => ({

@@ -32,7 +32,7 @@ Related files:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `leaf` | `string` | required | Post directory below `src/content/blog/`, for example `2026/halftone-typography-with-css` |
+| `leaf` | `string` | required | Post directory below `src/content/blog/`, for example `2027/halftone-typography-with-css` |
 | `example` | `string` | required | Directory name below the post's `examples/` folder |
 | `headingLevel` | `2 \| 3 \| 4` | `3` | Heading level of the playground title |
 | `desktopSource` | `boolean` | `false` | From `lg`, show the static source to the left of the preview and select the example's active file |
@@ -47,12 +47,12 @@ Posts that use the component must be MDX:
 import CodePlayground from '@components/content/sourcecode/CodePlayground.astro';
 ---
 
-<CodePlayground leaf="2026/halftone-typography-with-css" example="halftone" />
+<CodePlayground leaf="2027/halftone-typography-with-css" example="halftone" />
 ```
 
 ```astro
 <CodePlayground
-  leaf="2026/halftone-typography-with-css"
+  leaf="2027/halftone-typography-with-css"
   example="halftone"
   headingLevel={2}
   class="my-12"

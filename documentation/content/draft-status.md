@@ -16,6 +16,8 @@ Blog posts can be marked as drafts via the `draft: true` frontmatter field. The 
 
 No configuration flag is needed; the environment determines everything.
 
+In development, the year archive and its pagination group drafts by their folder under `src/content/blog/`. Published posts are grouped by publication date. Moving a draft to another year changes its route and development archive while keeping its frontmatter date.
+
 ## Central mechanism
 
 **[`src/utils/content.pure.ts`](../../src/utils/content.pure.ts)**

@@ -9,15 +9,15 @@ import {
 describe('getPostPreviewTransitionName', () => {
   it('creates a stable CSS-safe transition name from a blog post id', () => {
     expect(
-      getPostPreviewTransitionName('2026/a-zookeepers-guide-to-tsconfig.json'),
-    ).toBe('post-preview-2026-a-zookeepers-guide-to-tsconfig-json');
+      getPostPreviewTransitionName('2027/a-zookeepers-guide-to-tsconfig.json'),
+    ).toBe('post-preview-2027-a-zookeepers-guide-to-tsconfig-json');
   });
 
   it('creates a stable CSS-safe media transition name from a blog post id', () => {
     expect(
       getPostPreviewMediaTransitionName(
-        '2026/a-zookeepers-guide-to-tsconfig.json',
+        '2027/a-zookeepers-guide-to-tsconfig.json',
       ),
-    ).toBe('post-preview-media-2026-a-zookeepers-guide-to-tsconfig-json');
+    ).toBe('post-preview-media-2027-a-zookeepers-guide-to-tsconfig-json');
   });
 });

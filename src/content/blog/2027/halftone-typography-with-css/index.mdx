@@ -17,7 +17,7 @@ Halftone printing builds an image from dots of one ink colour. Larger or denser 
 
 The heading in the example stays real text. Screen readers announce it, you can select and copy it, and search engines index it. Only its fill changes.
 
-<CodePlayground leaf="2026/halftone-typography-with-css" example="halftone" />
+<CodePlayground leaf="2027/halftone-typography-with-css" example="halftone" />
 
 ## How the pattern works
 
@@ -55,7 +55,7 @@ The "Animate" control moves the pattern diagonally by one cell, which makes it l
 
 The same technique works with any gradient. A `repeating-linear-gradient()` fills the glyphs with stripes, and unlike the dot pattern, its angle visibly changes the result:
 
-<CodePlayground leaf="2026/halftone-typography-with-css" example="stripes" />
+<CodePlayground leaf="2027/halftone-typography-with-css" example="stripes" />
 
 Each repeat is one stripe of ink followed by a transparent gap. The animation moves the stripes by one repeat, which needs a registered custom property: `@property` gives `--stripe-offset` a `<length>` type, so the browser can interpolate it.
 

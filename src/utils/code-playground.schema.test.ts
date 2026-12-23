@@ -193,7 +193,7 @@ describe('createDescriptor', () => {
   });
 
   it('validates every authored example of the test post', () => {
-    const leaf = '2026/halftone-typography-with-css';
+    const leaf = '2027/halftone-typography-with-css';
     const root = path.resolve('src/content/blog', leaf, 'examples');
     for (const example of readdirSync(root)) {
       const directory = path.join(root, example);
@@ -210,7 +210,7 @@ describe('createDescriptor', () => {
   });
 
   it('validates the authored halftone example', () => {
-    const leaf = '2026/halftone-typography-with-css';
+    const leaf = '2027/halftone-typography-with-css';
     const directory = path.resolve(
       'src/content/blog',
       leaf,

@@ -2,6 +2,7 @@
 // /blog/2026/2/ and so on
 import BlogListing from '@components/pages/BlogListing.astro';
 import {
+  getBlogPostArchiveYear,
   getPostsSortedByDraft,
   paginateBlogPostsByYear,
 } from '@utils/content.ts';
@@ -14,8 +15,8 @@ export async function getStaticPaths() {
 
   const postsByYear: Record<string, number> = {};
   for (const post of allPosts) {
-    const y = new Date(post.data.date).getFullYear().toString();
-    postsByYear[y] = (postsByYear[y] ?? 0) + 1;
+    const year = getBlogPostArchiveYear(post);
+    postsByYear[year] = (postsByYear[year] ?? 0) + 1;
   }
 
   return Object.entries(postsByYear).flatMap(([year, count]) => {

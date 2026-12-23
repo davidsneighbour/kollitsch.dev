@@ -17,6 +17,13 @@ describe('About page', () => {
     expect(src.indexOf('<Image')).toBeLessThan(src.indexOf('<slot />'));
   });
 
+  it('limits the portrait, so that large text keeps readable lines', async () => {
+    const src = await read('layouts/ContentPageAbout.astro');
+
+    expect(src).toContain(' w-[min(7rem,30%)] ');
+    expect(src).toContain('md:w-[min(12rem,30%)]');
+  });
+
   it('is published and gives readers a next step', async () => {
     const page = await read('pages/about.md');
 

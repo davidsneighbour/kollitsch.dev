@@ -35,10 +35,8 @@ const linkClass =
 <Layout post={post} frontmatter={frontmatter}>
   <ContactPageSchema title={frontmatter?.title} description={frontmatter?.description} />
   <ContactOptionSchema />
-  {/* Opaque in the page colour, so that the animated mesh never runs behind the text. */}
   <div
-    data-obscures-mesh
-    class="not-prose typography-ui isolate -mx-1 grid bg-background px-1 gap-x-16 gap-y-16 pt-2 pb-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+    class="not-prose typography-ui grid gap-x-16 gap-y-16 pt-2 pb-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
   >
     <div data-contact>
       <div data-contact-compose>

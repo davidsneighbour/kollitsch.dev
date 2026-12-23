@@ -41,8 +41,10 @@ const commentsPost = post ?? { id: Astro.url.pathname, data: { title: frontmatte
 <Site post={post} frontmatter={frontmatter}>
   <SiteHeader compact={compactHeader} />
   <main id="main" tabindex="-1" class={setup.classes.containers.wide}>
+    {/* Opaque in the page colour, so that the animated mesh never runs behind the text. The padding reaches the container edge, so the text keeps its width. */}
     <article
-      class="content mx-auto max-w-5xl"
+      data-obscures-mesh
+      class="content -mx-1 max-w-5xl bg-background px-1 pb-4 sm:-mx-2 sm:px-2 md:-mx-3 md:px-3 xl:mx-auto xl:box-content"
       {...searchable && {
         "data-pagefind-body": true,
         "data-pagefind-meta": "description[data-search-description], type:Page",

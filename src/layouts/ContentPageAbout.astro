@@ -14,7 +14,7 @@ const frontmatter = post ? post.data : Astro.props["frontmatter"];
     width={400}
     height={400}
     loading="eager"
-    class="not-prose float-right mb-2 ml-4 size-28 rounded-full border border-gray-200 md:mb-4 md:ml-8 md:size-48 dark:border-gray-800"
+    class="not-prose float-right mb-2 ml-4 aspect-square h-auto w-[min(7rem,30%)] rounded-full border border-gray-200 md:mb-4 md:ml-8 md:w-[min(12rem,30%)] dark:border-gray-800"
   />
   <slot />
 </Layout>

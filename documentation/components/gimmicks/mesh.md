@@ -18,7 +18,7 @@ This document is intentionally more thorough than a typical entry in this tree: 
 | Renderer | `src/components/gimmicks/mesh-renderer.ts` (loaded on demand: canvas, particles, physics, pointer, Lenis, theme, animation loop) |
 | Global mount point | `src/layouts/Site.astro` (first child of `<body>` — see [Why it has to stay first](#why-it-has-to-stay-first-in-siteastro)) |
 | Activation sentinel | `src/components/layout/header/Header.astro` (`<div data-mesh-trigger>`, right after `<SiteTitle />`) |
-| Opaque boxes that hide the mesh from the pointer | `src/components/content/article/Post.astro`, `src/components/content/article/Preview.astro`, `src/layouts/ContentPageConnect.astro` (all carry `data-obscures-mesh`) |
+| Opaque boxes that hide the mesh from the pointer | `src/components/content/article/Post.astro`, `src/components/content/article/Preview.astro`, `src/layouts/ContentPage.astro` (all carry `data-obscures-mesh`) |
 | Data | none |
 | Tests | `src/components/gimmicks/Mesh.test.ts` (unit: activation, reuse, pause, reduced motion, theme, cleanup, view-transition reinitialisation), `src/test/gimmicks/Mesh.spec.ts` (e2e: renderer not requested before the trigger, `prefers-reduced-motion` fade duration, static frame, no pointer reactivity) |
 
@@ -115,7 +115,7 @@ Two independent pauses: the rAF loop stops immediately when the tab is backgroun
 
 ### Content boxes and pointer suppression
 
-`Post.astro` (the full article box) and `Preview.astro` (post-preview cards) carry `data-obscures-mesh`, a plain boolean attribute doing two jobs: it documents that their `bg-card` background is deliberately opaque so the mesh cannot show through it (see [Why these two boxes are opaque](#why-these-two-boxes-are-opaque)), and it drives the pointer handler — on every `pointermove`, `document.elementFromPoint()` checks what is actually under the cursor; if that element is inside something carrying `data-obscures-mesh`, the pointer is treated as "not over any visible dots" (no push, no glow), because dots hidden under an opaque card should not react to something the visitor cannot see. Add the attribute to any future opaque box and both behaviours follow with no change to this component.
+`Post.astro` (the full article box) and `Preview.astro` (post-preview cards) carry `data-obscures-mesh`. The article area of `ContentPage.astro` does the same with `bg-background`. It is a plain boolean attribute doing two jobs: it documents that their background is deliberately opaque so the mesh cannot show through it (see [Why these two boxes are opaque](#why-these-two-boxes-are-opaque)), and it drives the pointer handler — on every `pointermove`, `document.elementFromPoint()` checks what is actually under the cursor; if that element is inside something carrying `data-obscures-mesh`, the pointer is treated as "not over any visible dots" (no push, no glow), because dots hidden under an opaque card should not react to something the visitor cannot see. Add the attribute to any future opaque box and both behaviours follow with no change to this component.
 
 ### The formulas
 

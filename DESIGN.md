@@ -557,11 +557,14 @@ elements directly and does **not** generate a `.form-input` utility class - a
 stray `class="form-input"` does nothing and silently falls back to the
 browser/plugin default (a plain white box in both themes).
 
+### Content Pages
+
+The article area of every page with `src/layouts/ContentPage.astro` is opaque in the page colour (`bg-background`, `data-obscures-mesh`), without a border or shadow, so the animated mesh never runs behind text that a visitor reads or writes. The area reaches to the container edge (`px-1`, `sm:px-2`, `md:px-3`), and the text column keeps its width.
+
 ### Contact Page
 
 `/connect/` (`src/layouts/ContentPageConnect.astro`) puts the form first and the social profiles second, in the document order and on small screens. From `lg` up, the two share a 3:2 grid with a `gap-16` gap. The form side has the page's main `h2` (`text-4xl md:text-5xl`) and a `text-lg` introduction; the profile heading is `text-2xl`, so it stays secondary.
 
-* **Mesh:** the whole area is opaque in the page colour (`bg-background`, `data-obscures-mesh`), without a card border or shadow, so the animated mesh never runs behind text that a visitor reads or writes.
 * **Targets:** the submit button and each profile link are at least 44px high. Fields keep the shared recipe above.
 * **Field errors** use `text-danger` at `text-sm`, weight 400, directly below the field. All errors show together, and the first invalid field gets focus in the centre of the screen.
 * **Delivery failures** show once in `text-danger`, directly above the submit button, and never mark a field. The text links to WhatsApp as the other way to reach the site owner (decision of 23 December 2026, issue #2300).
@@ -570,7 +573,7 @@ browser/plugin default (a plain white box in both themes).
 
 ### About Page
 
-`/about/` (`src/layouts/ContentPageAbout.astro`) shows the author portrait to the right of the first paragraphs, and the text flows around it. It is a full circle (`rounded-full`) with the structural border colours of the footer avatar, 7rem wide (`size-28`), and 12rem (`size-48`) from `md`.
+`/about/` (`src/layouts/ContentPageAbout.astro`) shows the author portrait to the right of the first paragraphs, and the text flows around it. It is a full circle (`rounded-full`) with the structural border colours of the footer avatar, 7rem wide, and 12rem from `md`, but never more than 30% of the text column (`w-[min(7rem,30%)]`), so that large text sizes keep readable lines beside it. A `max-w-*` class has no effect here, because the image styles of Astro override it.
 
 ### Gimmick Effects
 

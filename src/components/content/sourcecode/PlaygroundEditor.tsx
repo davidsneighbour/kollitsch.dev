@@ -448,7 +448,7 @@ function PlaygroundEditor({
       files={initialFiles}
       theme={theme}
       options={options}
-      className="flex h-full min-h-0 flex-col"
+      className="flex! h-full! min-h-0 flex-col!"
       onBlur={() => flushRef.current()}
     >
       <EditorSync

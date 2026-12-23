@@ -20,7 +20,7 @@ React island behind [`CodePlayground`](code-playground.md) that owns an example'
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `descriptor` | `PlaygroundDescriptor` | required | Validated example: files, controls, entry, state file, hooks, and ids |
-| `desktopSource` | `boolean` | `false` | Show the static source to the left of the preview from `lg` while the editor is closed |
+| `desktopSource` | `boolean` | `false` | Show the fixed-height static source pane to the left of the preview from `lg` while the editor is closed |
 | `children` | `ReactNode` | none | Static source fallback from Astro; removed while the editor is open |
 
 ## Usage

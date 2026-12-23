@@ -34,6 +34,8 @@ const descriptor = await loadPlayground(leaf, example);
 const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const titleId = `${descriptor.anchorId}-title`;
 const SourceContainer = desktopSource ? 'div' : 'details';
+const sourceScrollClass =
+  'min-h-0 overflow-auto focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset';
 
 const languages: Record<string, string> = {
   css: 'css',
@@ -78,7 +80,12 @@ const sourceFiles = descriptor.files
     descriptor={descriptor}
     desktopSource={desktopSource}
   >
-    <SourceContainer class="group grid min-w-0 grid-cols-1 gap-3">
+    <SourceContainer
+      class:list={[
+        'group grid min-w-0 grid-cols-1 gap-3',
+        desktopSource && 'h-full grid-rows-[minmax(0,1fr)]',
+      ]}
+    >
       {
         !desktopSource && (
           <summary class="cursor-pointer text-sm">Source files</summary>
@@ -86,11 +93,24 @@ const sourceFiles = descriptor.files
       }
       {
         sourceFiles.length > 1 ? (
-          <fieldset class="mt-3 flex min-w-0 flex-wrap">
+          <fieldset
+            class:list={[
+              'mt-3 min-w-0',
+              desktopSource
+                ? 'grid min-h-0 grid-cols-[repeat(var(--source-file-count),minmax(0,max-content))_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)]'
+                : 'flex flex-wrap',
+            ]}
+            style={desktopSource ? { '--source-file-count': sourceFiles.length } : undefined}
+          >
             <legend class="sr-only">Source files</legend>
             {sourceFiles.map((file, index) => (
               <>
-                <label class="cursor-pointer break-all border-b-2 border-transparent px-3 py-2 font-mono text-xs has-checked:border-primary-700 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-inset dark:has-checked:border-primary-500">
+                <label
+                  class:list={[
+                    'cursor-pointer break-all border-b-2 border-transparent px-3 py-2 font-mono text-xs has-checked:border-primary-700 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-inset dark:has-checked:border-primary-500',
+                    desktopSource && 'row-start-1',
+                  ]}
+                >
                   <input
                     class="sr-only"
                     type="radio"
@@ -103,7 +123,18 @@ const sourceFiles = descriptor.files
                   />
                   {file.name}
                 </label>
-                <div data-source-panel class="order-last w-full min-w-0">
+                <div
+                  data-source-panel
+                  class:list={[
+                    'w-full min-w-0',
+                    desktopSource
+                      ? ['col-span-full row-start-2', sourceScrollClass]
+                      : 'order-last',
+                  ]}
+                  role={desktopSource ? 'region' : undefined}
+                  aria-label={desktopSource ? file.name : undefined}
+                  tabindex={desktopSource ? 0 : undefined}
+                >
                   <Code code={file.code} lang={file.lang} />
                 </div>
               </>
@@ -111,7 +142,12 @@ const sourceFiles = descriptor.files
           </fieldset>
         ) : (
           sourceFiles.map((file) => (
-            <div class="mt-3">
+            <div
+              class:list={['mt-3', desktopSource && sourceScrollClass]}
+              role={desktopSource ? 'region' : undefined}
+              aria-label={desktopSource ? file.name : undefined}
+              tabindex={desktopSource ? 0 : undefined}
+            >
               <Code code={file.code} lang={file.lang} title={file.name} />
             </div>
           ))

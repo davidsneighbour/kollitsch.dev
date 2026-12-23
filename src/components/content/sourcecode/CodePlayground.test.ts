@@ -102,6 +102,12 @@ describe('CodePlayground component', () => {
         ?.labels?.[0]?.textContent?.trim(),
     ).toBe('styles.css');
     expect(source?.nextElementSibling?.querySelector('iframe')).toBe(preview);
+    const cssPanel = source?.querySelector<HTMLElement>(
+      '[data-source-panel][aria-label="styles.css"]',
+    );
+    expect(cssPanel?.classList).toContain('overflow-auto');
+    expect(cssPanel?.tabIndex).toBe(0);
+    expect(source?.classList).not.toContain('overflow-auto');
     expect(document.querySelector('details')).toBeNull();
   });
 

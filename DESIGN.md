@@ -605,7 +605,7 @@ The preview iframe always has a white background: it shows the example's own col
 
 Read-only source tabs wrap on narrow screens. They use monospaced labels, a 2px underline in `primary-700` or `primary-500` in dark mode, and the `ring-ring/50` keyboard focus ring. Only the selected Expressive Code panel is shown.
 
-The corner badge article opens with its CSS source on the left and its live preview on the right from `lg`. Both panes use the existing 28rem height, with scrolling in the source pane. Below `lg`, readers see the preview first and can open the editor on request.
+The corner badge article opens with its CSS source on the left and its live preview on the right from `lg`. Both panes use the existing 28rem height. The filename tabs stay above the scrolling code. Below `lg`, readers see the preview first and can open the editor on request.
 
 The Aqua Splash article's isolated educational preview uses `#85ced1`, `rgb(133 206 209)`, and rounded `hsl(182.37 45.24% 67.06%)` swatches. Its illustrative RGB adjustment affects only a fourth swatch. Captions remain outside the swatches, on white with `#171717` text and outlines. The preview uses system fonts, a 1rem body and padding, a 1.25rem heading, 0.875rem code, 1.6 line height, 4rem swatches, a 1rem grid gap, and a 0.5rem caption gap. Its two columns expand to four from 600px. Below 600px, the preview uses 0.5rem padding and heading margin, a 1rem heading, and 2rem swatches to keep the adjustable sample in view. These values apply inside the example iframe.
 

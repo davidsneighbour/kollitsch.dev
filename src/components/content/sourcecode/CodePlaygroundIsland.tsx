@@ -594,7 +594,7 @@ export default function CodePlaygroundIsland({
         {showDesktopSource ? (
           <section
             aria-label="Source files"
-            className="hidden max-h-[28rem] min-w-0 overflow-auto lg:block"
+            className="hidden h-[28rem] min-w-0 lg:block"
           >
             {children}
           </section>

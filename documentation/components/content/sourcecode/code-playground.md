@@ -119,7 +119,7 @@ Server rendering:
 
 - `CodePlayground.astro` loads and validates the example at build time and renders a `<section>` with a linked title (the section id is the canonical link anchor), the description, and the island.
 - The island's static HTML contains the preview (`srcdoc`), the controls (disabled until hydration), and a collapsed "Source files" section. Without JavaScript the preview still shows the CSS result. When an example has multiple visible files, a native radio group presents them as file tabs above a single Expressive Code panel. The first file is selected initially. Readers can select a file name or use the arrow keys to switch files, including without JavaScript. A single file keeps its own labelled code block.
-- When a post sets `desktopSource`, the source tabs sit on the left and the preview on the right from `lg`. Below `lg`, the preview fills the available width. The editor remains available through "Edit code".
+- When a post sets `desktopSource`, the source tabs sit on the left and the preview on the right from `lg`. The filename tabs stay above the scrolling code. Below `lg`, the preview fills the available width. The editor remains available through "Edit code".
 
 In the browser:
 

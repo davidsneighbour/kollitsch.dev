@@ -1,0 +1,60 @@
+---
+/**
+ * One page of the blog listing: `/blog/`, `/blog/[page]/`, `/blog/[year]/`,
+ * and `/blog/[year]/[page]/`.
+ */
+import type { CollectionEntry } from 'astro:content';
+import ArticleCard from '@components/content/article/Preview.astro';
+import Pagination from '@components/content/navigation/Pagination.astro';
+import BlogHeading from '@components/content/taxonomy/BlogHeading.astro';
+import BlogSchema from '@components/seo/schema/Blog.astro';
+import Layout from '@layouts/DefaultPage.astro';
+import { describeBlogListing } from '@utils/blog-listing.pure.ts';
+
+export interface Props {
+  posts: CollectionEntry<'blog'>[];
+  currentPage: number;
+  totalPages: number;
+  /** Set on the year pages */
+  year?: string;
+}
+
+const { posts, currentPage, totalPages, year }: Props = Astro.props;
+const { basePath, description, heading, intro, title } = describeBlogListing({
+  currentPage,
+  dates: posts.map((post) => post.data.date),
+  totalPages,
+  ...(year && { year }),
+});
+---
+
+<Layout
+  post={{ data: { description, title } }}
+  compactHeader
+>
+  <BlogSchema
+    title={title}
+    description={description}
+    posts={posts}
+  />
+  <BlogHeading
+    title={heading}
+    posts={posts}
+    currentPage={currentPage}
+    totalPages={totalPages}
+    {...intro && { intro }}
+    {...year && { year }}
+  />
+  <div
+    class="grid-entrance grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+  >
+    {posts.map((post, index) => (
+      <ArticleCard post={post} priority={index < 2} />
+    ))}
+  </div>
+  <Pagination
+    basePath={basePath}
+    currentPage={currentPage}
+    totalPages={totalPages}
+  />
+</Layout>

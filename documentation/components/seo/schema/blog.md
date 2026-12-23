@@ -2,7 +2,7 @@
 title: Blog
 tags: []
 created: 2026-07-28T00:00:00+07:00
-updated: 2026-07-28T00:00:00+07:00
+updated: 2026-12-23T00:00:00+07:00
 ---
 
 Emits `schema.org` `Blog` JSON-LD structured data for blog listing pages.
@@ -35,4 +35,4 @@ import BlogSchema from '@components/seo/schema/Blog.astro';
 
 ## Behaviour
 
-This component has no client-side behaviour. It renders an inline `<script type="application/ld+json">` containing a `Blog` object for the current listing URL. When posts are supplied, it includes lightweight nested `BlogPosting` entries for the posts shown on that page. The component is used by the main blog index, paginated blog pages, year archive pages, and paginated year archive pages.
+This component has no client-side behaviour. It renders an inline `<script type="application/ld+json">` containing a `Blog` object for the current listing URL. When posts are supplied, it includes lightweight nested `BlogPosting` entries for the posts shown on that page. [`BlogListing`](../../pages/blog-listing.md) uses it on every page of the blog listing.

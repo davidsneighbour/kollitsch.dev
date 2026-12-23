@@ -2,10 +2,10 @@
 title: Preview
 tags: []
 created: 2026-07-27T00:00:00+07:00
-updated: 2026-08-11T00:00:00+07:00
+updated: 2026-12-23T00:00:00+07:00
 ---
 
-Renders a blog post preview card: cover image, title, summary, and a "Read moreâ€¦" button, used in blog listing grids.
+Renders a blog post preview card with cover, title, summary, date, and topic, used in blog listing grids.
 
 ## File locations
 
@@ -20,6 +20,7 @@ Renders a blog post preview card: cover image, title, summary, and a "Read moreâ
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `post` | `CollectionEntry<"blog">` | required | The post to summarise |
+| `priority` | `boolean` | `false` | Loads the cover early; only for cards on the first screen |
 
 ## Usage
 
@@ -33,4 +34,11 @@ import Preview from '@components/content/article/Preview.astro';
 
 ## Behaviour
 
-This component has no client-side behaviour. It renders an `<article>` card containing a [`PostImage`](../media/post-image.md) cover (`quality="medium"`), a title (`post.data.title` via `set:html`, since it may contain inline HTML) linking to the post with `data-astro-prefetch="viewport"`, a summary (`post.data.summary` via `set:html`), and a `Button` linking to the post. The cover media spans the full card width and touches the card edge; the text and button regions provide their own internal padding. The card uses container queries (`@container`, `@sm:`/`@md:`/etc.) to scale its typography with the grid column width rather than the viewport. The article receives `transition:name={getPostPreviewTransitionName(post.id)}` so the preview-card shell participates in the shared-element transition into the full [`Post`](post.md) page. Its `PostImage` receives `transitionName={getPostPreviewMediaTransitionName(post.id)}` so cover media transitions separately with image-preserving `object-fit: cover` styling. It also renders the `BlogPosting` schema for the post.
+This component has no client-side behaviour.
+
+- **One link:** the title link covers the whole card, as in [`Tag`](tag.md). Nothing else in the card takes clicks or taps, and the card shows an outline when the link has keyboard focus. See "Post cards with one link" in `documentation/established-features.md` before you add a control.
+- **Cover:** [`PostImage`](../media/post-image.md) in its `preview` mode, without caption and without a video player.
+- **Date and topic:** the last line shows the date from `getDateline()`, with "updated" when the post changed on a later day, and the first tag that is a topic. Formats and series (`src/data/tag-groups.ts`) do not count as topics. The topic is plain text, because the card has only one link.
+- **Text:** `post.data.title` and `post.data.summary` can contain inline HTML. Titles are cut after three lines, summaries too. Container queries (`@container`) scale the text with the width of the card, not of the viewport.
+- **Transitions:** the article and its cover have the transition names from `src/utils/view-transitions.ts`, so both morph into the full [`Post`](post.md) page.
+- **Structured data:** the `BlogPosting` schema is inside the article. Outside it, the script would count as a grid item and slow down the staggered entrance.

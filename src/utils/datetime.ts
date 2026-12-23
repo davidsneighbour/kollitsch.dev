@@ -155,3 +155,30 @@ export function getDateline(date: Date, lastModified?: Date): Dateline {
 
   return dateline;
 }
+
+/**
+ * Describe the period of a list of dates in British order, without repeating
+ * the parts that both ends share.
+ *
+ * @example
+ * formatDateRange([new Date('2026-12-23'), new Date('2026-05-26')])
+ * // → '26 May to 23 December 2026'
+ *
+ * @param dates - Dates in any order
+ * @returns The period, one date when all are on the same day, or ''
+ */
+export function formatDateRange(dates: Date[]): string {
+  const sorted = [...dates].sort((a, b) => a.getTime() - b.getTime());
+  const first = sorted.at(0);
+  const last = sorted.at(-1);
+  if (!first || !last) return '';
+
+  const end = formatDateShort(last);
+  const [day, month, year] = formatDateShort(first).split(' ');
+  const [, endMonth, endYear] = end.split(' ');
+
+  if (toDayKey(first) === toDayKey(last)) return end;
+  if (year !== endYear) return `${day} ${month} ${year} to ${end}`;
+  if (month !== endMonth) return `${day} ${month} to ${end}`;
+  return `${day} to ${end}`;
+}

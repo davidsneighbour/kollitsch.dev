@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   formatDateLong,
+  formatDateRange,
   formatDisplayDate,
   formatISO8601Local,
   getDateline,
@@ -125,5 +126,31 @@ describe('getDateline', () => {
   it('ignores an invalid update date', () => {
     const date = new Date('2026-10-12T05:00:00Z');
     expect(getDateline(date, new Date('nope')).updated).toBeUndefined();
+  });
+});
+
+describe('formatDateRange', () => {
+  const range = (...days: string[]) =>
+    formatDateRange(days.map((day) => new Date(`${day}T05:00:00Z`)));
+
+  it('puts the older date first and shares the year', () => {
+    expect(range('2026-12-23', '2026-08-01', '2026-05-26')).toBe(
+      '26 May to 23 December 2026',
+    );
+  });
+
+  it('shares the month', () => {
+    expect(range('2024-06-08', '2024-06-03')).toBe('3 to 8 June 2024');
+  });
+
+  it('keeps both years when they differ', () => {
+    expect(range('2024-01-02', '2023-12-30')).toBe(
+      '30 December 2023 to 2 January 2024',
+    );
+  });
+
+  it('gives one date for one day, and nothing for no dates', () => {
+    expect(range('2024-06-03', '2024-06-03')).toBe('3 June 2024');
+    expect(range()).toBe('');
   });
 });

@@ -17,4 +17,15 @@ describe('Pagination component (props contract)', () => {
     const regex = /export\s+(?:interface|type)\s+[A-Za-z0-9_]*Props\b/;
     expect(regex.test(src)).toBe(true);
   });
+
+  it('marks the current page and shows the position on phones', async () => {
+    const testDir = path.dirname(fileURLToPath(import.meta.url));
+    const src = await fs.readFile(
+      path.join(testDir, 'Pagination.astro'),
+      'utf8',
+    );
+
+    expect(src).toContain("{ 'aria-current': 'page' }");
+    expect(src).toContain('Page {props.currentPage} of {props.totalPages}');
+  });
 });

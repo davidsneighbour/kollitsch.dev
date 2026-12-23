@@ -1,40 +1,83 @@
 ---
-// @todo refactor and comment
 import type { CollectionEntry } from 'astro:content';
-import type { Props as HeadingProps } from '@components/content/typography/Heading.astro';
-
 import Heading from '@components/content/typography/Heading.astro';
-import { getPageDateNote } from '@utils/content.ts';
+import { getBlogYears } from '@utils/content.ts';
+import { formatDateRange } from '@utils/datetime.ts';
 
-export interface Props extends HeadingProps {
+export interface Props {
   title: string;
   posts: CollectionEntry<'blog'>[];
+  currentPage: number;
+  totalPages: number;
+  /** One sentence about the listing, shown on its first page only */
+  intro?: string;
+  /** The year of a year page; without it, the row marks "All" as current */
+  year?: string;
 }
 
-const {
-  title,
-  posts,
-  level = 1,
-  description = 'A collection of articles, tutorials, and updates.',
-  link,
-  class: className,
-}: Props = Astro.props;
+const { title, posts, currentPage, totalPages, intro, year }: Props =
+  Astro.props;
 
-// Props to pass to Heading, without undefineds
-const headingProps = {
-  ...(level !== undefined && { level }),
-  ...(description !== undefined && { description }),
-  ...(link !== undefined && { link }),
-  ...(className !== undefined && { class: className }),
-};
-
-const dateNote = Array.isArray(posts) ? getPageDateNote(posts) : null;
+const range = formatDateRange(posts.map((post) => post.data.date));
+const listings = [
+  { href: '/blog/', id: undefined, label: 'All' },
+  ...(await getBlogYears()).map(({ id }) => ({
+    href: `/blog/${id}/`,
+    id,
+    label: id,
+  })),
+];
+const linkClass =
+  'inline-flex min-h-8 min-w-8 items-center justify-center underline underline-offset-4 hover:text-primary-800 aria-[current]:font-bold aria-[current]:no-underline pointer-coarse:min-h-11 pointer-coarse:min-w-11 dark:hover:text-primary-400';
 ---
 
-<section class="mb-4 text-center">
-  <Heading {...headingProps}>
-    {title}
-  </Heading>
+<section class="mb-4 px-3 text-center lg:px-0">
+  <Heading level={1}>{title}</Heading>
 
-  {dateNote && <p class="text-gray-500 dark:text-gray-400">{dateNote}</p>}
+  {intro && currentPage === 1 && (
+    <p class="mx-auto mt-2 max-w-[52ch] text-base sm:text-lg text-balance">
+      {intro}
+    </p>
+  )}
+
+  <nav
+    class="mt-1 flex flex-wrap items-center justify-center gap-x-6 text-base"
+    aria-label="Posts by year"
+  >
+    <ul class="flex flex-wrap justify-center gap-x-1 tabular-nums sm:gap-x-3">
+      {listings.map(({ href, id, label }) => (
+        <li>
+          <a
+            class={linkClass}
+            href={href}
+            {...(id === year && {
+              'aria-current': currentPage === 1 ? 'page' : 'true',
+            })}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <ul class="flex justify-center gap-x-4">
+      <li>
+        <a
+          class={linkClass}
+          href="/tags/"
+          >Tags</a
+        >
+      </li>
+      <li>
+        <a
+          class={linkClass}
+          href="/find/"
+          >Search</a
+        >
+      </li>
+    </ul>
+  </nav>
+
+  <p class="text-sm text-gray-600 dark:text-gray-300">
+    {totalPages > 1 && `Page ${currentPage} of ${totalPages}, `}{range}
+  </p>
 </section>

@@ -1,9 +1,10 @@
 ---
-// @todo refactor and comment
 import type { CollectionEntry } from 'astro:content';
 import PostImage from '@components/content/media/PostImage.astro';
 import SchemaBlogPost from '@components/seo/schema/BlogPosting.astro';
-import Button from '@components/shared/elements/Button.astro';
+import { getTagGroup } from '@data/tag-groups.ts';
+import { getDateline } from '@utils/datetime.ts';
+import { normaliseTags } from '@utils/tags.ts';
 import {
   getPostPreviewMediaTransitionName,
   getPostPreviewTransitionName,
@@ -18,48 +19,68 @@ export interface Props {
 const { post, priority = false } = Astro.props;
 const transitionName = getPostPreviewTransitionName(post.id);
 const mediaTransitionName = getPostPreviewMediaTransitionName(post.id);
+const dateline = getDateline(post.data.date, post.data.lastModified);
+// The first tag that says what the post is about. Formats and series do not.
+const topic = (await normaliseTags(post.data.tags ?? [])).find(
+  ({ id }) => getTagGroup(id) === 'topic',
+);
 ---
 
+{/* One link per card: the title link covers the whole card, and nothing else
+    in the card takes clicks or taps. */}
 <article
   transition:name={transitionName}
   data-post-preview-transition={transitionName}
   data-obscures-mesh
-  class="group @container relative isolate flex flex-col justify-normal overflow-hidden rounded-(--card-radius) bg-card p-(--card-padding) text-card-foreground shadow-sm ring-1 ring-gray-900/10 [--card-padding:0px] [--card-radius:var(--radius-lg)] ring-inset transition-colors duration-300 ease-in-out hover:bg-white dark:text-gray-200 dark:shadow-none dark:ring-gray-100/10 dark:hover:bg-gray-900"
+  class="group @container relative isolate flex flex-col justify-normal overflow-hidden rounded-(--card-radius) bg-card p-(--card-padding) text-card-foreground shadow-sm ring-1 ring-gray-900/10 [--card-padding:0px] [--card-radius:var(--radius-lg)] ring-inset transition-colors duration-300 ease-in-out has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-700 dark:has-[a:focus-visible]:outline-primary-400 hover:bg-white dark:text-gray-200 dark:shadow-none dark:ring-gray-100/10 dark:hover:bg-gray-900"
 >
   <PostImage
     post={post}
-    link={`/blog/${post.id}/`}
     classes="aspect-dnb w-full max-w-full object-cover rounded-t-[calc(var(--card-radius)-var(--card-padding))]"
+    figureClasses="pointer-events-none"
     quality="medium"
     formats={['webp']}
     transitionName={mediaTransitionName}
     priority={priority}
+    preview
   />
   <div class="flex grow flex-col justify-start p-3 @md:p-4">
     <h2
       class="mt-0 flex-none text-lg @md:text-xl @lg:text-2xl @xl:text-3xl @2xl:text-4xl @3xl:text-5xl @4xl:text-6xl"
     >
       <a
-        class="heading-link line-clamp-2 no-underline underline-offset-2 group-hover:underline group-hover:decoration-1 hover:decoration-2"
+        class="heading-link hover:text-primary-800 dark:hover:text-primary-400 no-underline underline-offset-2 outline-none group-hover:underline group-hover:decoration-1"
         href={`/${post.collection}/${post.id}/`}
-        set:html={post.data.title}
         data-astro-prefetch="viewport"
-      />
+      >
+        <span class="absolute inset-0"></span>
+        <span
+          class="line-clamp-3"
+          set:html={post.data.title}
+        />
+      </a>
     </h2>
     <p
       class="@md:text-md line-clamp-3 text-base @lg:text-lg @xl:text-xl @2xl:text-2xl @3xl:text-3xl @4xl:text-4xl"
       set:html={post.data.summary}
     />
-  </div>
-  <div class="flex-none px-4 pb-4 text-right">
-    <Button
-      theme="primary"
-      outline
-      name="lucide:arrow-right"
-      href={`/${post.collection}/${post.id}/`}
-      classes="justify-self-end"
-      >Read more...</Button
+    <p
+      class="mt-auto flex flex-wrap justify-between gap-x-3 pt-3 text-sm text-gray-600 dark:text-gray-300"
     >
+      <span>
+        <time datetime={dateline.publishedIso}>{dateline.published}</time>
+        {dateline.updated && (
+          <>
+            <span aria-hidden="true"> · </span>
+            updated{' '}
+            <time datetime={dateline.updatedIso}>{dateline.updated}</time>
+          </>
+        )}
+      </span>
+      {topic && <span>#{topic.label}</span>}
+    </p>
   </div>
+  {/* Inside the card: as a sibling it would count as a grid item and slow
+      down the staggered entrance of the cards. */}
+  <SchemaBlogPost post={post} />
 </article>
-<SchemaBlogPost post={post} />

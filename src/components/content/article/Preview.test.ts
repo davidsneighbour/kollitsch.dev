@@ -45,4 +45,14 @@ describe('Preview component (props contract)', () => {
     expect(src).toContain('transitionName={mediaTransitionName}');
     expect(src).not.toContain('post-title-${post.id}');
   });
+
+  it('has one link that covers the card, and a visible date', async () => {
+    const testDir = path.dirname(fileURLToPath(import.meta.url));
+    const src = await fs.readFile(path.join(testDir, 'Preview.astro'), 'utf8');
+
+    expect(src.match(/href=/g)).toHaveLength(1);
+    expect(src).toContain('<span class="absolute inset-0"></span>');
+    expect(src).toContain('figureClasses="pointer-events-none"');
+    expect(src).toContain('<time datetime={dateline.publishedIso}>');
+  });
 });

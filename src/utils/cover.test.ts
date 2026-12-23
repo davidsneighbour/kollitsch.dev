@@ -368,4 +368,15 @@ describe('resolveCover', () => {
       expect(res.alt).toBe('Fancy');
     }
   });
+
+  it('finds the poster of a cover video', async () => {
+    const { getVideoPosterKey } = await import('./cover.ts');
+
+    expect(
+      getVideoPosterKey({ platform: 'youtube', title: 'A', youtube: 'abc' }),
+    ).toBe('/src/assets/images/youtube-thumbnails/abc.jpg');
+    expect(
+      getVideoPosterKey({ platform: 'vimeo', title: 'A', vimeo: '123' }),
+    ).toBe('/src/assets/images/vimeo-thumbnails/123.jpg');
+  });
 });

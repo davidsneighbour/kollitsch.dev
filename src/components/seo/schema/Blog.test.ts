@@ -33,9 +33,15 @@ describe('Blog component (props contract)', () => {
     await Promise.all(
       routePaths.map(async (routePath) => {
         const src = await fs.readFile(path.join(repoRoot, routePath), 'utf8');
-        expect(src).toContain('@components/seo/schema/Blog.astro');
-        expect(src).toContain('<BlogSchema');
+        expect(src).toContain('<BlogListing');
       }),
     );
+
+    const listing = await fs.readFile(
+      path.join(repoRoot, 'src/components/pages/BlogListing.astro'),
+      'utf8',
+    );
+    expect(listing).toContain('@components/seo/schema/Blog.astro');
+    expect(listing).toContain('<BlogSchema');
   });
 });

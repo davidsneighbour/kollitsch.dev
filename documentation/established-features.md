@@ -153,3 +153,11 @@ Date: 14 November 2026. Decision: On hover, the footer colophon watermark floods
 ## Tag overview groups
 
 Date: 23 December 2026. Decision: The tag overview at `/tags/` shows one row with the most used topics, then all topics, formats, and series and projects, instead of one cloud (issues #2302 and #2305). Tag sizes stay in a narrow range within each group. Reason: Sorted by post count alone, formats such as `how-to` and `notes` were the largest words on the page, while visitors look for topics. Change rule: Keep topics first, keep the size range narrow, calculate the most used topics from the post counts, and assign new formats and series in `src/data/tag-groups.ts`.
+
+## Post cards with one link
+
+Date: 23 December 2026. Decision: A post card (`Preview.astro`) has one link. The title link covers the whole card, and the card shows its date and one topic. Captions and photo credits show only on the post page, and a video cover shows its poster with a `Video` badge (issue #2312). Reason: Invisible credit links on the covers caught taps and opened another website, and some covers played a video instead of opening the post. Change rule: Do not add a second link, a button, a caption, or a player to the card. A caption link must never take clicks or taps while its caption is invisible. `src/test/content/article/Preview.spec.ts` checks this.
+
+## Years above the blog listing
+
+Date: 23 December 2026. Decision: Every page of the blog listing starts with a row of links to all years, the tags, and the search. The first page of `/blog/` also says in one sentence what the blog is about (issue #2312). Reason: Without the row, the oldest posts were 15 taps away on a phone. Change rule: Keep the row above the cards, and keep the page number visible on phones.

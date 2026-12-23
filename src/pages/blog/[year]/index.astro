@@ -1,10 +1,7 @@
 ---
-import ArticleCard from '@components/content/article/Preview.astro';
-import BlogHeading from '@components/content/taxonomy/BlogHeading.astro';
-import BlogSchema from '@components/seo/schema/Blog.astro';
-import Layout from '@layouts/DefaultPage.astro';
+// /blog/2026/; the following pages are in [page].astro
+import BlogListing from '@components/pages/BlogListing.astro';
 import { getBlogYears, paginateBlogPostsByYear } from '@utils/content.ts';
-import Pagination from '@/components/content/navigation/Pagination.astro';
 
 export async function getStaticPaths() {
   const years = await getBlogYears();
@@ -15,39 +12,12 @@ export async function getStaticPaths() {
 }
 
 const { year } = Astro.params;
-const currentPage = 1;
-const pageSize = 12;
-
-const { posts, totalPages } = await paginateBlogPostsByYear(
-  year,
-  currentPage,
-  pageSize,
-);
-const description = 'Explore our collection of blog posts from this year.';
+const { posts, totalPages } = await paginateBlogPostsByYear(year, 1, 12);
 ---
 
-<Layout title={`Blog posts from ${year}`}>
-  <BlogSchema
-    title={`Blog posts from ${year}`}
-    description={description}
-    posts={posts}
-  />
-  <BlogHeading
-    title={`Blog Posts from ${year}`}
-    posts={posts}
-    level={1}
-    description={description}
-  />
-  <div
-    class="grid-entrance grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
-  >
-    {posts.map((post, index) => (
-      <ArticleCard post={post} priority={index < 2} />
-    ))}
-  </div>
-  <Pagination
-    currentPage={currentPage}
-    totalPages={totalPages}
-    basePath={`/blog/${year}/`}
-  />
-</Layout>
+<BlogListing
+  posts={posts}
+  currentPage={1}
+  totalPages={totalPages}
+  year={year}
+/>

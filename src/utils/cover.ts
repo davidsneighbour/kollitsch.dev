@@ -62,6 +62,22 @@ export type CoverVideo =
       startAt?: string;
     });
 
+/**
+ * Returns the image key of the downloaded poster of a cover video, for places that show a still
+ * image instead of the player.
+ *
+ * @param video - resolved cover video
+ * @returns the image key; check it with `hasImage()`, because a new video may
+ * have no downloaded poster yet
+ */
+export function getVideoPosterKey(video: CoverVideo): string {
+  const file =
+    video.platform === 'youtube'
+      ? `youtube-thumbnails/${video.youtube}.jpg`
+      : `vimeo-thumbnails/${video.vimeo}.jpg`;
+  return `/src/assets/images/${file}`;
+}
+
 /** Resolved cover object (image) */
 export interface ResolvedCoverImage {
   type: 'image';

@@ -705,15 +705,4 @@ export function formatDate(
   return format.replace(pattern, (match) => tokenMap.get(match) ?? match);
 }
 
-export function getPageDateNote(
-  posts: CollectionEntry<'blog'>[],
-): string | null {
-  if (posts.length === 0) return null;
-  const first = new Date(posts.at(-1)!.data.date);
-  const last = new Date(posts.at(0)!.data.date);
-  return posts.length > 1
-    ? `The posts on this page were published between ${formatDate(last, 'MMMM D, YYYY')} and ${formatDate(first, 'MMMM D, YYYY')}.`
-    : `This post was published on ${formatDate(first, 'MMMM D, YYYY')}.`;
-}
-
 export { stripHtmlTags };

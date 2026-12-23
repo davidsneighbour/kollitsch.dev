@@ -46,5 +46,8 @@ if (import.meta.env.PROD && post.data.draft) {
   description={post.data.description ?? ''}
   compactHeader
 >
-  <BlogPost post={post} />
+  <BlogPost
+    post={post}
+    searchable
+  />
 </Layout>

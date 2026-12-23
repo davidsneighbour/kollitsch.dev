@@ -54,7 +54,7 @@ Use the component once per page, because the field has a fixed `id`.
 
 Pagefind indexes only elements with `data-pagefind-body`, and skips every page without one. Tag pages, list pages, and the 404 page are therefore not in the index. The header search uses the same index.
 
-- **Posts:** `Post.astro` marks the article. The cover, the table of contents, and everything after the text have `data-pagefind-ignore`.
+- **Posts:** `Post.astro` marks the article when it has the prop `searchable`. Only the page of the post sets it, because the home page also shows a full post, which would then be in the results twice. The cover, the table of contents, and everything after the text have `data-pagefind-ignore`.
 - **Pages:** `ContentPage.astro` marks a page only when its front matter has the following setting. `src/data/search-index.test.ts` holds the list of these pages.
 
 ```yaml

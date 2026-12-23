@@ -21,9 +21,11 @@ import PaginationSingle from '@/components/content/navigation/PaginationSingle.a
 
 export interface Props {
   post: CollectionEntry<'blog'>;
+  /** Set only on the post's own page, so that the site search lists it once */
+  searchable?: boolean;
 }
 
-const { post }: Props = Astro.props;
+const { post, searchable = false }: Props = Astro.props;
 const transitionName = getPostPreviewTransitionName(post.id);
 const mediaTransitionName = getPostPreviewMediaTransitionName(post.id);
 ---
@@ -32,8 +34,10 @@ const mediaTransitionName = getPostPreviewMediaTransitionName(post.id);
   transition:name={transitionName}
   data-post-preview-transition={transitionName}
   data-obscures-mesh
-  data-pagefind-body
-  data-pagefind-meta="type:Post"
+  {...searchable && {
+    'data-pagefind-body': true,
+    'data-pagefind-meta': 'type:Post',
+  }}
   class="@container mt-8 overflow-hidden rounded-lg bg-card p-4 text-card-foreground shadow-sm ring-1 ring-gray-900/10 ring-inset dark:text-gray-200 dark:shadow-none dark:ring-gray-100/10 sm:p-6 lg:p-8"
 >
   <PostImage

@@ -20,6 +20,7 @@ Renders a full blog post: cover image with date badge, breadcrumbs, title, rende
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `post` | `CollectionEntry<"blog">` | required | The post to render in full |
+| `searchable` | `boolean` | `false` | Puts the post into the index of the site search. Set only on the page of the post, because the home page also shows a full post |
 
 ## Usage
 

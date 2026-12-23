@@ -11,6 +11,10 @@ tags:
   - trusted-publishing
   - how-to
 date: "2026-12-22"
+cover:
+  src: postimages/postimage-for-using-npx-link-for-local-package-development.jpg
+  type: image
+  title: "Photo by [Paul Esch-Laurent](https://unsplash.com/@pinjasaur) via [Unsplash](https://unsplash.com/)"
 ---
 
 Turns out there is a built in way to release the first package in a secure way.

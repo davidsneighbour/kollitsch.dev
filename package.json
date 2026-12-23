@@ -465,7 +465,7 @@
     "satori": {
       "fflate": "0.7.5"
     },
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "source-map-js": "1.2.2",
     "get-uri": {
       "basic-ftp": "^6.2.1"
@@ -520,7 +520,7 @@
     "@biomejs/biome": "2.6.12",
     "cspell": "10.7.0",
     "html-validate": "11.30.0",
-    "@davidsneighbour/imagemin-lint-staged": "3.0.2",
+    "@davidsneighbour/imagemin-lint-staged": "3.0.3",
     "lint-staged": "17.7.1",
     "@github/markdownlint-github": "0.8.6",
     "@dnbhq/markdownlint-config": "2.0.1",

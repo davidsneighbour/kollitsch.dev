@@ -1,6 +1,6 @@
 {
   "devDependencies": {
-    "@davidsneighbour/imagemin-lint-staged": "3.0.2",
+    "@davidsneighbour/imagemin-lint-staged": "3.0.3",
     "lint-staged": "17.7.1"
   },
   "scripts": {

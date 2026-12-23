@@ -13,7 +13,7 @@
     "satori": {
       "fflate": "0.7.5"
     },
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "source-map-js": "1.2.2",
     "get-uri": {
       "basic-ftp": "^6.2.1"

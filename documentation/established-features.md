@@ -147,3 +147,7 @@ Date: 14 November 2026. Decision: The footer contribution calendar derives its f
 ## Colophon hover spectrum
 
 Date: 14 November 2026. Decision: On hover, the footer colophon watermark floods with a red-to-violet spectrum from the side where the pointer enters (900 ms, the site's link curve), sways gently while the pointer stays (position drift and angle tilt), and drains over 450 ms to the side where it leaves. Patrick confirmed separate exceptions for this hover only: non-primary hues, orange, red, full-strength contrast on hover, and a hover timing other than the 300 ms `ease-in-out` colour transition. Reason: A hidden reward for curious pointers on a purely decorative, `aria-hidden` element. Change rule: Keep the faint olive rest state without colour at the glyph edges (the spectrum is a masked `::after` copy, not a second layer under an olive cover), the decorative exception marker, the reduced-motion path without sweep or sway, and the olive fallback without `background-clip: text`. Do not reuse these hues or this timing anywhere else.
+
+## Tag overview groups
+
+Date: 23 December 2026. Decision: The tag overview at `/tags/` shows topics first, then formats, then series and projects, instead of one cloud (issue #2302). Tag sizes stay in a narrow range within each group. Reason: Sorted by post count alone, formats such as `how-to` and `notes` were the largest words on the page, while visitors look for topics. Change rule: Keep topics first, keep the size range narrow, and assign new formats and series in `src/data/tag-groups.ts`.

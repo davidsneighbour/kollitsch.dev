@@ -465,7 +465,7 @@ In light mode: the page surface is warm off-white (`surface`). Raised elements s
 
 In dark mode: shadow-based elevation is replaced entirely with **subtle outlines and rings** rather than box-shadows.
 
-**Article/feed cards (`Preview.astro`, `Tag.astro`, `CardLink.astro`) use theme-aware surfaces rather than independent grays.** `Preview.astro` uses the semantic `card` token in both modes (`bg-card text-card-foreground`, `dark:text-gray-200`). Its background is opaque (`gray-950` in dark mode) because the mesh background must not show through it (`data-obscures-mesh`, see `documentation/components/gimmicks/mesh.md`). `Tag.astro` and `CardLink.astro` still use the older `bg-white/5` (light) / `dark:bg-black/20` (dark) opacity-overlay recipe until they get their own visual pass. `Preview.astro` adds `shadow-sm` in light mode and removes it in dark mode; `Preview.astro`/`Tag.astro` add a `ring-1 ring-gray-900/10 dark:ring-gray-100/10` for definition; `CardLink.astro` instead keeps a light-mode `shadow-sm` and swaps to `dark:outline dark:-outline-offset-1 dark:outline-white/10` in dark mode.
+**Article/feed cards (`Preview.astro`, `Tag.astro`, `CardLink.astro`) use theme-aware surfaces rather than independent grays.** `Preview.astro` uses the semantic `card` token in both modes (`bg-card text-card-foreground`, `dark:text-gray-200`). Its background is opaque (`gray-950` in dark mode) because the mesh background must not show through it (`data-obscures-mesh`, see `documentation/components/gimmicks/mesh.md`). `Tag.astro` uses the same surface recipe as `Preview.astro` (issue #2302). `CardLink.astro` still uses the older `bg-white/5` (light) / `dark:bg-black/20` (dark) opacity-overlay recipe until it gets its own visual pass. `Preview.astro` and `Tag.astro` add `shadow-sm` in light mode and remove it in dark mode, and both add a `ring-1 ring-gray-900/10 dark:ring-gray-100/10` for definition; `CardLink.astro` instead keeps a light-mode `shadow-sm` and swaps to `dark:outline dark:-outline-offset-1 dark:outline-white/10` in dark mode.
 
 Hover states for interactive surfaces (cards, list items) use a small opacity step-up rather than shadow changes. Motion is handled by `transition-colors duration-300 ease-in-out`.
 
@@ -488,8 +488,9 @@ Do not mix `rounded-lg` and `rounded-xl` on the same container and its child. Ar
 Cards are the primary content container for blog post previews, link lists, and media items.
 
 * Light: `bg-card`, `text-card-foreground`, `rounded-lg`, subtle `shadow-sm`, `hover:bg-white`
-* Dark: `bg-black/20` (an opacity overlay of the page background, not a fixed colour), `text-gray-200`, no shadow, `ring-gray-100/10`, `hover:bg-black/30`. `Preview.astro` is the exception: an opaque `bg-card` (`gray-950`) with `hover:bg-gray-900`, one small step lighter. The hover background stays clearly darker than the `gray-700` heading rule, so the rule under the card title stays visible on hover.
+* Dark: `bg-black/20` (an opacity overlay of the page background, not a fixed colour), `text-gray-200`, no shadow, `ring-gray-100/10`, `hover:bg-black/30`. `Preview.astro` and `Tag.astro` are the exceptions: an opaque `bg-card` (`gray-950`) with `hover:bg-gray-900`, one small step lighter. The hover background stays clearly darker than the `gray-700` heading rule, so the rule under the card title stays visible on hover.
 * `Preview.astro` and `Tag.astro` render cover media edge-to-edge inside the card surface; text and button regions carry their own padding
+* `Tag.astro` has one link per card and no button: the title link covers the whole card, and the card shows a `primary-500` outline when that link has keyboard focus. The line clamp sits on the title text, never on the heading, because the heading rule would count as a cut-off line
 * Full post covers in `Post.astro` break out to the article surface edge while the article body keeps its normal internal padding
 * Blog previews and their destination posts share the `post-preview-transition` motion token only inside `prefers-reduced-motion: no-preference`: a `420ms` strong ease-out shared-element morph with the standard `rounded-lg` card radius and clipped overflow. Cover media uses a separate `post-preview-media` transition class with `object-fit: cover` so image snapshots crop rather than stretch while the card shell changes size.
 * See "Elevation & Depth" above for why dark-mode cards stay on a background-relative overlay rather than a picked gray/olive shade
@@ -541,6 +542,8 @@ The field border token `--input` is `gray-500` in both themes, so that the edge 
 
 The Pagefind search field on `/find/` (`Search.astro`) is styled through Pagefind's own class names instead of the shadcn recipe: a white field with `gray-900` text and a `gray-600` placeholder in light mode, `bg-white/5` with `text-white` and a `gray-400` placeholder in dark mode, and `primary-700` text on `primary-50` for the "Load more results" button in light mode (AA contrast).
 
+The tag search on `/tags/` (`TagFilter.astro`) uses `gray-600` in light mode and `gray-400` in dark mode for its placeholder, note, and status text, because `text-muted-foreground` stays below 4.5:1 on the page surface.
+
 Do not rely on `@tailwindcss/forms`' class-strategy names (for example
 `form-input`). This project runs the plugin with `strategy: "base"` (see
 `src/styles/theme.css`), which restyles raw `input`/`select`/`textarea`
@@ -588,6 +591,10 @@ The preview iframe always has a white background: it shows the example's own col
 Read-only source tabs wrap on narrow screens. They use monospaced labels, a 2px underline in `primary-700` or `primary-500` in dark mode, and the `ring-ring/50` keyboard focus ring. Only the selected Expressive Code panel is shown.
 
 The Aqua Splash article's isolated educational preview uses `#85ced1`, `rgb(133 206 209)`, and rounded `hsl(182.37 45.24% 67.06%)` swatches. Its illustrative RGB adjustment affects only a fourth swatch. Captions remain outside the swatches, on white with `#171717` text and outlines. The preview uses system fonts, a 1rem body and padding, a 1.25rem heading, 0.875rem code, 1.6 line height, 4rem swatches, a 1rem grid gap, and a 0.5rem caption gap. Its two columns expand to four from 600px. Below 600px, the preview uses 0.5rem padding and heading margin, a 1rem heading, and 2rem swatches to keep the adjustable sample in view. These values apply inside the example iframe.
+
+### Tag Overview
+
+The overview at `/tags/` shows three groups in a fixed order: topics, formats, and series and projects (site owner decision, 23 December 2026, issue #2302). Tag chips there scale only from `0.875rem` to `1.25rem` within their group, so the post count is a hint and does not decide what a visitor sees first. The count follows the label in the light weight at `0.85em`, without brackets. Chips are at least 24px high, and 36px on touch screens with 8px between them.
 
 ### Links (prose)
 

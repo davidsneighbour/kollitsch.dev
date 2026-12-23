@@ -22,7 +22,7 @@ export interface Props {
   href?: string;
   /** Optional extra Tailwind classes to append */
   class?: string;
-  /** Optional accessible title/tooltip */
+  /** Optional tooltip; the visible text stays the accessible name */
   title?: string;
   [key: string]: unknown;
 }
@@ -118,11 +118,11 @@ const classes =
 ---
 
 {href ? (
-  <a {...attrs} href={href} class={classes} title={title} aria-label={title}>
+  <a {...attrs} href={href} class={classes} title={title}>
     <slot />
   </a>
 ) : (
-  <span {...attrs} class={classes} title={title} aria-label={title}>
+  <span {...attrs} class={classes} title={title}>
     <slot />
   </span>
 )}

@@ -2,7 +2,7 @@
 title: Badge
 tags: []
 created: 2026-07-27T00:00:00+07:00
-updated: 2026-07-27T00:00:00+07:00
+updated: 2026-12-23T00:00:00+07:00
 ---
 
 Renders a small coloured badge/pill, either as a `<span>` or, when `href` is set, as an `<a>` with hover and focus-visible states.
@@ -17,6 +17,8 @@ Renders a small coloured badge/pill, either as a `<span>` or, when `href` is set
 
 ## Props
 
+<!-- vale proselint.Spelling = NO -->
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "secondary" \| "destructive" \| "outline" \| "ghost" \| "link" \| "green" \| "gray" \| "red"` | `"default"` | shadcn-style badge variant |
@@ -24,7 +26,9 @@ Renders a small coloured badge/pill, either as a `<span>` or, when `href` is set
 | `bordered` | `boolean` | `false` | Legacy border flag; with legacy colours, renders the bordered version where available |
 | `href` | `string` | `undefined` | When set, renders as `<a href={href}>` with hover/focus-visible styling instead of a plain `<span>` |
 | `class` | `string` | `""` | Extra classes appended after the variant classes |
-| `title` | `string` | `undefined` | Applied as both `title` and `aria-label` |
+| `title` | `string` | `undefined` | Optional tooltip. The visible text stays the accessible name |
+
+<!-- vale proselint.Spelling = YES -->
 
 ## Usage
 

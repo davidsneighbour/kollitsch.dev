@@ -2,7 +2,7 @@
 title: Tags
 tags: []
 created: 2026-07-28T00:00:00+07:00
-updated: 2026-12-12T00:00:00+07:00
+updated: 2026-12-23T00:00:00+07:00
 ---
 
 Tags connect blog posts, tag archive pages, featured tag cards, and the public
@@ -17,6 +17,8 @@ property index.
 | Tag schema | `src/content.config.ts` |
 | Tag helpers | `src/utils/tags.ts` |
 | Tag overview | `src/pages/tags/index.astro` |
+| Tag groups on the overview | `src/data/tag-groups.ts` |
+| Tag search rules | `src/utils/tag-search.pure.ts` |
 | Tag archive routes | `src/pages/tags/[tag]/page/[page].astro` |
 | Weighted cloud | `src/components/content/taxonomy/TagCloud.astro` |
 | Search field | `src/components/content/taxonomy/TagFilter.astro` |
@@ -140,13 +142,11 @@ The tag overview at `/tags/` has two different tag sets:
 - The search index uses `getTags({ order: 'label-asc', threshold: 1 })`, so it
   can find every tag with at least one post.
 
-The search field displays the note "Showing tags used more than once. Search
-includes all tags." The visible cloud is intentionally smaller, while search can
-surface single-use tags and tags hidden from the default cloud.
+The search field displays the note "Tags with a single post are hidden. Search includes all tags." The visible cloud is intentionally smaller, while search can surface single-use tags and tags hidden from the default cloud.
 
-The weighted font-size range is calculated only from tags visible in the default
-cloud. Search-only matches use the normal baseline size instead of affecting the
-cloud scale.
+The page shows the tags in three groups, each with its own heading and cloud: topics, formats (what kind of post it is), and series and projects. `src/data/tag-groups.ts` lists the tag ids of the last two groups. A tag that is not listed there is a topic, so add an id only when a new tag describes a format, a series, or a project. A group without matches is hidden during a search.
+
+The weighted font-size range is calculated for each group, and only from tags visible in the default cloud. Search-only matches use the smallest size instead of affecting the scale.
 
 ## Hiding Noisy Tags
 
@@ -175,7 +175,7 @@ Draft visibility is for blog-post publication state, not tag overview curation.
 
 ## Featured Tags
 
-Tag cards on the overview come from `getFeaturedTagEntries()`. Set
+Tag cards in the "Series and projects" section of the overview come from `getFeaturedTagEntries()`. Set
 `featured: true` on a tag metadata file to make it eligible, and use `weight` to
 control weight-first ordering.
 

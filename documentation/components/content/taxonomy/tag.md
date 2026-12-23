@@ -2,7 +2,7 @@
 title: Tag
 tags: []
 created: 2026-07-27T00:00:00+07:00
-updated: 2026-07-27T00:00:00+07:00
+updated: 2026-12-23T00:00:00+07:00
 ---
 
 Renders a single badge-styled tag link with optional badge metadata and icon
@@ -26,6 +26,8 @@ placement, used as the building block for [`TagList`](tag-list.md) and
 | `dataLabel` | `string` | required | Lowercase label written to `data-label`, read by the client-side filter script in [`TagFilter`](tag-filter.md)/[`TagList`](tag-list.md) |
 | `badge` | `TagBadge` | `undefined` | Badge presentation metadata from `src/content/tags/*.md` |
 | `icon` | `TagIcon \| string` | `undefined` | Legacy icon name or icon object; `badge.icon` takes precedence |
+| `class` | `string` | `undefined` | Extra classes for the chip, appended after `badge.class` |
+| `count` | `number` | `undefined` | Number of posts, shown after the label and announced as "6 posts" |
 
 ## Usage
 

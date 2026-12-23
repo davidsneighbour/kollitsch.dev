@@ -39,17 +39,30 @@ describe('TagFilter component (props & source checks)', () => {
     expect(src.includes(' style=')).toBe(false);
   });
 
-  it('includes fuzzyInOrder helper in source', async () => {
+  it('uses the shared, unit-tested matching rules', async () => {
     const src = await fs.readFile(componentPath, 'utf8');
-    expect(src.includes('function fuzzyInOrder')).toBe(true);
+    expect(src).toContain("from '@utils/tag-search.pure.ts'");
+    expect(src).toContain('searchTagLabels(labels, input.value)');
   });
 
   it('keeps search-only tags hidden until filtering starts', async () => {
     const src = await fs.readFile(componentPath, 'utf8');
 
     expect(src).toContain('data-tag-filter-default-hidden');
-    expect(src).toContain('defaultVisibleCount');
-    expect(src).toContain("query === ''");
-    expect(src).toContain('!hiddenByDefault');
+    expect(src).toContain('isSearching ? !positions : tag.hiddenByDefault');
+  });
+
+  it('keeps the query in the URL when a parameter is set', async () => {
+    const src = await fs.readFile(componentPath, 'utf8');
+
+    expect(src).toContain('queryParam?: string');
+    expect(src).toContain('window.history.replaceState');
+  });
+
+  it('has one live region and offers a way on without matches', async () => {
+    const src = await fs.readFile(componentPath, 'utf8');
+
+    expect(src.match(/aria-live=/g)).toHaveLength(1);
+    expect(src).toContain('href="/find/"');
   });
 });

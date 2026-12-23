@@ -9,6 +9,10 @@ export interface Props {
   label: string;
   dataLabel: string;
   badge?: TagBadge;
+  /** Extra classes for the chip, appended after `badge.class` */
+  class?: string;
+  /** Number of posts, shown after the label */
+  count?: number;
   hidden?: boolean;
   icon?: TagIcon | IconName;
   style?: string;
@@ -21,6 +25,8 @@ const {
   label,
   dataLabel,
   badge,
+  class: className,
+  count,
   hidden,
   icon,
   style,
@@ -32,10 +38,11 @@ const iconConfig: TagIcon | undefined =
 const iconName = iconConfig?.name;
 const iconColor = iconConfig?.color;
 const iconPosition = iconConfig?.position ?? 'inline-start';
+const badgeClass = [badge?.class, className].filter(Boolean).join(' ');
 const badgeProps = {
   href,
   ...(badge?.variant ? { variant: badge.variant } : {}),
-  ...(badge?.class ? { class: badge.class } : {}),
+  ...(badgeClass ? { class: badgeClass } : {}),
   ...(title ? { title } : {}),
   'data-label': dataLabel,
   ...(dataTagFilterDefaultHidden
@@ -55,6 +62,12 @@ const badgeProps = {
     />
   )}
   <span data-tag-label>{label}</span>
+  {count !== undefined && (
+    <span class="text-[0.85em] font-light tabular-nums">
+      {count}
+      <span class="sr-only">{count === 1 ? ' post' : ' posts'}</span>
+    </span>
+  )}
   {iconName && iconPosition === 'inline-end' && (
     <Icon
       name={iconName}

@@ -1,13 +1,15 @@
 ---
 /**
  * Tags index page
- * tag cloud and featured tags list
+ * Tag search, then topics, formats, and series and projects. The group of a
+ * tag comes from src/data/tag-groups.ts.
  */
 import { type CollectionEntry } from 'astro:content';
 import TagCard from '@components/content/article/Tag.astro';
 import TagCloud from '@components/content/taxonomy/TagCloud.astro';
 import TagFilter from '@components/content/taxonomy/TagFilter.astro';
 import Heading from '@components/content/typography/Heading.astro';
+import { getTagGroup, type TagGroup } from '@data/tag-groups.ts';
 import Layout from '@layouts/DefaultPage.astro';
 import { createLogger } from '@utils/logger.ts';
 import {
@@ -51,24 +53,54 @@ try {
 } catch (err) {
   log.error('[test/tags] failed to load tags', err);
 }
+
+const groups = (
+  [
+    { id: 'topic', title: 'Topics' },
+    { id: 'format', title: 'Formats' },
+    { id: 'series', title: 'Series and projects' },
+  ] satisfies { id: TagGroup; title: string }[]
+).map((group) => ({
+  ...group,
+  searchTags: searchableTagsWithCounts.filter(
+    (tag) => getTagGroup(tag.id) === group.id,
+  ),
+  tags: visibleTagsWithCounts.filter((tag) => getTagGroup(tag.id) === group.id),
+}));
 ---
 
 <Layout post={post}>
-  <Heading level={1}>Tag Cloud</Heading>
+  <Heading level={1}>Tags</Heading>
   <TagFilter
     filterId="tag-cloud"
-    note="Showing tags used more than once. Search includes all tags."
-  />
-  <TagCloud
-    tags={visibleTagsWithCounts}
-    searchTags={searchableTagsWithCounts}
-    filterId="tag-cloud"
+    note="Tags with a single post are hidden. Search includes all tags."
+    queryParam="q"
   />
 
-  <Heading level={2}>Tag Pages</Heading>
-  <div
-    class="grid-entrance grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
-  >
-    {featuredEntries.map((entry) => <TagCard post={entry} />)}
-  </div>
+  {groups.map((group) => (
+    <section
+      class="mt-8"
+      aria-labelledby={`tags-${group.id}`}
+      data-tag-filter-group
+    >
+      <h2 id={`tags-${group.id}`}>{group.title}</h2>
+      {group.id === 'series' && (
+        <p class="mt-4">
+          Posts that belong together: recurring series, and my own projects.
+        </p>
+      )}
+      <TagCloud
+        tags={group.tags}
+        searchTags={group.searchTags}
+        filterId="tag-cloud"
+      />
+      {group.id === 'series' && (
+        <div class="grid-entrance mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {featuredEntries.map((entry) => (
+            <TagCard post={entry} />
+          ))}
+        </div>
+      )}
+    </section>
+  ))}
 </Layout>

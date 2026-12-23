@@ -4,26 +4,30 @@ export interface Props {
   filterId?: string;
   note?: string;
   placeholder?: string;
+  /** URL parameter that keeps the query, so that Back and shared links restore it */
+  queryParam?: string;
 }
 
 const {
   filterId = 'default',
   note,
   placeholder = 'Search tags...',
+  queryParam,
 } = Astro.props;
 const safeFilterId = String(filterId).replace(/[^a-zA-Z0-9_-]/g, '-');
 const inputId = `tag-filter-input-${safeFilterId}`;
 ---
 
 <div
-  class="tag-filter"
+  class="tag-filter mt-4"
   data-tag-filter
   data-tag-filter-id={filterId}
+  data-tag-filter-param={queryParam}
 >
   <label
     class="sr-only"
     for={inputId}
-    >Filter tags</label
+    >Search tags</label
   >
 
   <input
@@ -33,24 +37,32 @@ const inputId = `tag-filter-input-${safeFilterId}`;
     autocomplete="off"
     spellcheck="false"
     placeholder={placeholder}
-    class="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-gray-700/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40"
+    class="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-gray-600 dark:placeholder:text-gray-400 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-gray-700/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40"
     data-tag-filter-input
   >
 
-  {note ? <p class="mt-2 text-sm text-muted-foreground">{note}</p> : null}
-
-  <div
-    class="mt-2 text-xs text-muted-foreground"
-    data-tag-filter-status
-    aria-live="polite"
-  ></div>
+  {note ? (
+    <p
+      class="mt-2 text-sm text-gray-600 dark:text-gray-400"
+      data-tag-filter-note
+    >
+      {note}
+    </p>
+  ) : null}
 
   <p
-    class="tag-filter-empty mt-2 text-sm text-muted-foreground"
-    data-tag-filter-empty
+    class="mt-2 text-sm text-gray-600 dark:text-gray-400"
+    data-tag-filter-status
     aria-live="polite"
-    hidden
   ></p>
+
+  <p
+    class="tag-filter-empty mt-2"
+    data-tag-filter-empty
+    hidden
+  >
+    <a href="/find/">Search all posts instead</a>
+  </p>
 </div>
 
 <style>
@@ -69,6 +81,13 @@ const inputId = `tag-filter-input-${safeFilterId}`;
     }
   }
 
+  /* The search needs its script. Without one, only the tag lists remain. */
+  @media (scripting: none) {
+    .tag-filter {
+      display: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .tag-filter-empty {
       transition: none;
@@ -77,173 +96,146 @@ const inputId = `tag-filter-input-${safeFilterId}`;
 </style>
 
 <script>
-  /**
-   * Returns true if every character in `needle` can be found in order within `haystack`.
-   * Example: needle "koll" matches haystack "kollitsch".
-   */
-  function fuzzyInOrder(haystack: string, needle: string): boolean {
-    if (needle.length === 0) return true;
-    let i = 0;
-    for (let j = 0; j < haystack.length; j += 1) {
-      if (haystack[j] === needle[i]) i += 1;
-      if (i === needle.length) return true;
-    }
-    return false;
-  }
-
-  /**
-   * Same in-order matching as fuzzyInOrder, but returns the matched
-   * character positions in `haystack` so callers can highlight only the
-   * characters that actually matched. A contiguous run of indices reads as
-   * a "real" match; scattered indices read as a fuzzy one, so highlighting
-   * alone visually tells the two apart without extra UI.
-   *
-   * Matches greedily from the right (last needle character to first),
-   * picking the latest possible occurrence of each character. This tends
-   * to cluster the highlighted positions around the last, most complete
-   * run in the haystack (e.g. needle "how" against "john-lithgow"
-   * highlights the "h" in "lithgow" rather than the "h" in "john").
-   */
-  function fuzzyMatchPositions(
-    haystack: string,
-    needle: string,
-  ): number[] | null {
-    if (needle.length === 0) return [];
-    const positions: number[] = new Array(needle.length);
-    let i = needle.length - 1;
-    for (let j = haystack.length - 1; j >= 0 && i >= 0; j -= 1) {
-      if (haystack[j] === needle[i]) {
-        positions[i] = j;
-        i -= 1;
-      }
-    }
-    return i < 0 ? positions : null;
-  }
-
-  function escapeSelector(value: string): string {
-    if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
-      return CSS.escape(value);
-    }
-    return value.replace(/["\\]/g, '\\$&');
-  }
+  import {
+    normaliseTagQuery,
+    searchTagLabels,
+  } from '@utils/tag-search.pure.ts';
 
   function initTagFilter(root: HTMLElement): void {
     const input = root.querySelector('[data-tag-filter-input]');
-    const status = root.querySelector('[data-tag-filter-status]');
-    const empty = root.querySelector('[data-tag-filter-empty]');
+    const note = root.querySelector<HTMLElement>('[data-tag-filter-note]');
+    const status = root.querySelector<HTMLElement>('[data-tag-filter-status]');
+    const empty = root.querySelector<HTMLElement>('[data-tag-filter-empty]');
     const filterId = root.getAttribute('data-tag-filter-id') ?? 'default';
+    const queryParam = root.getAttribute('data-tag-filter-param');
 
     if (!(input instanceof HTMLInputElement)) {
       console.error('tag-filter: input not found or wrong type', { root });
       return;
     }
 
-    const selector = `[data-tag-filter-list][data-tag-filter-id="${escapeSelector(filterId)}"]`;
+    // Avoid double-binding if Astro swaps pages
+    if (input.dataset['tagFilterBound'] === 'true') return;
+    input.dataset['tagFilterBound'] = 'true';
+
+    const selector = `[data-tag-filter-list][data-tag-filter-id="${CSS.escape(filterId)}"]`;
     const lists = Array.from(document.querySelectorAll<HTMLElement>(selector));
-    const links = lists.flatMap((list) =>
-      Array.from(list.querySelectorAll<HTMLAnchorElement>('a[data-label]')),
+    // `label` is the raw text of the label element, which the matched
+    // positions refer to. It excludes the leading "#" of the visible text.
+    const tags = lists.flatMap((list) =>
+      Array.from(
+        list.querySelectorAll<HTMLAnchorElement>('a[data-label]'),
+        (link) => {
+          const span = link.querySelector<HTMLElement>('[data-tag-label]');
+          return {
+            hiddenByDefault:
+              link.getAttribute('data-tag-filter-default-hidden') === 'true',
+            label: link.getAttribute('data-label') ?? '',
+            link,
+            list,
+            span,
+            text: span?.textContent ?? '',
+          };
+        },
+      ),
     );
-    const defaultVisibleCount = links.filter(
-      (link) => link.getAttribute('data-tag-filter-default-hidden') !== 'true',
-    ).length;
+    const labels = tags.map((tag) => tag.label);
+    const defaultCount = tags.filter((tag) => !tag.hiddenByDefault).length;
 
-    // Original, un-highlighted text of each tag's label span, captured once
-    // so highlights can be rebuilt from scratch on every keystroke.
-    const labelSpans = new Map<HTMLAnchorElement, HTMLElement>();
-    const originalLabelText = new Map<HTMLElement, string>();
-    for (const a of links) {
-      const span = a.querySelector<HTMLElement>('[data-tag-label]');
-      if (span) {
-        labelSpans.set(a, span);
-        originalLabelText.set(span, span.textContent ?? '');
-      }
-    }
-
-    const markMatch = (a: HTMLAnchorElement, label: string, query: string) => {
-      const span = labelSpans.get(a);
-      if (!span) return;
-      const original = originalLabelText.get(span) ?? '';
-
-      const offset = original.toLowerCase().indexOf(label);
-      if (offset === -1) {
-        span.textContent = original;
-        return;
-      }
-
-      // A real (contiguous) match highlights as one solid run; only fall
-      // back to the scattered fuzzy positions when there is no literal
-      // substring match to prefer.
-      const substringIndex = label.indexOf(query);
-      const positions =
-        substringIndex === -1
-          ? fuzzyMatchPositions(label, query)
-          : Array.from({ length: query.length }, (_, k) => substringIndex + k);
-
-      if (!positions || positions.length === 0) {
-        span.textContent = original;
+    const highlight = (tag: (typeof tags)[number], positions: number[]) => {
+      if (!tag.span) return;
+      const offset = tag.text.toLowerCase().indexOf(tag.label);
+      if (offset === -1 || positions.length === 0) {
+        tag.span.textContent = tag.text;
         return;
       }
 
       const frag = document.createDocumentFragment();
       let cursor = 0;
-      for (const pos of positions) {
-        const spanIndex = offset + pos;
-        frag.append(original.slice(cursor, spanIndex));
+      for (const position of positions) {
+        const index = offset + position;
+        frag.append(tag.text.slice(cursor, index));
         const mark = document.createElement('mark');
         mark.className =
           'rounded-sm bg-primary-300/70 text-inherit dark:bg-primary-400/40';
-        mark.textContent = original[spanIndex] ?? '';
+        mark.textContent = tag.text[index] ?? '';
         frag.append(mark);
-        cursor = spanIndex + 1;
+        cursor = index + 1;
       }
-      frag.append(original.slice(cursor));
-      span.replaceChildren(frag);
+      frag.append(tag.text.slice(cursor));
+      tag.span.replaceChildren(frag);
     };
 
-    const apply = (q: string) => {
-      const query = q.trim().toLowerCase();
-      const isSearching = query !== '';
-      let visible = 0;
+    const describe = (
+      kind: 'literal' | 'fuzzy' | 'none',
+      count: number,
+      isSearching: boolean,
+    ): string => {
+      if (tags.length === 0) return '';
+      if (!isSearching) {
+        return count === tags.length
+          ? `${count} tags`
+          : `Showing ${count} of ${tags.length} tags`;
+      }
+      if (kind === 'none') return `No tags match "${input.value.trim()}".`;
+      const noun = count === 1 ? 'tag' : 'tags';
+      return kind === 'fuzzy'
+        ? `No exact match. ${count} similar ${noun}`
+        : `${count} matching ${noun}`;
+    };
 
-      for (const a of links) {
-        const label = (a.getAttribute('data-label') ?? '').toLowerCase();
-        const hiddenByDefault =
-          a.getAttribute('data-tag-filter-default-hidden') === 'true';
-        const match = isSearching
-          ? fuzzyInOrder(label, query)
-          : !hiddenByDefault;
-        a.hidden = !match;
-        if (match) visible += 1;
+    const apply = () => {
+      const isSearching = normaliseTagQuery(input.value) !== '';
+      const { kind, matches } = searchTagLabels(labels, input.value);
 
-        if (isSearching && match) {
-          markMatch(a, label, query);
-        } else {
-          const span = labelSpans.get(a);
-          if (span) span.textContent = originalLabelText.get(span) ?? '';
+      tags.forEach((tag, index) => {
+        const positions = matches.get(index);
+        tag.link.hidden = isSearching ? !positions : tag.hiddenByDefault;
+        highlight(tag, positions ?? []);
+      });
+
+      // A group without visible tags would leave a heading above nothing.
+      for (const list of lists) {
+        const group = list.closest<HTMLElement>('[data-tag-filter-group]');
+        if (group) {
+          group.hidden = !tags.some(
+            (tag) => tag.list === list && !tag.link.hidden,
+          );
         }
       }
 
-      if (status instanceof HTMLElement) {
-        const total = query === '' ? defaultVisibleCount : links.length;
-        status.textContent =
-          links.length === 0 ? '' : `${visible} / ${total} tags`;
+      // The note describes the default view only.
+      if (note) note.hidden = isSearching;
+      if (status) {
+        status.textContent = describe(
+          kind,
+          isSearching ? matches.size : defaultCount,
+          isSearching,
+        );
       }
-
-      if (empty instanceof HTMLElement) {
-        const showEmpty = isSearching && visible === 0 && links.length > 0;
-        empty.hidden = !showEmpty;
-        empty.textContent = showEmpty ? `No tags match "${q.trim()}".` : '';
-      }
+      if (empty) empty.hidden = !(isSearching && kind === 'none');
     };
 
-    // Initial render
-    apply(input.value);
+    const storeQuery = () => {
+      if (!queryParam) return;
+      const url = new URL(window.location.href);
+      const query = input.value.trim();
+      if (query === '') url.searchParams.delete(queryParam);
+      else url.searchParams.set(queryParam, query);
+      // Astro keeps its scroll position in the history state.
+      window.history.replaceState(window.history.state, '', url);
+    };
 
-    // Avoid double-binding if Astro swaps pages
-    if (input.dataset['tagFilterBound'] === 'true') return;
-    input.dataset['tagFilterBound'] = 'true';
-    const handler = () => apply(input.value);
-    input.addEventListener('input', handler, { passive: true });
+    const storedQuery = queryParam
+      ? new URLSearchParams(window.location.search).get(queryParam)
+      : null;
+    if (storedQuery) input.value = storedQuery;
+
+    apply();
+    input.addEventListener('input', () => {
+      apply();
+      storeQuery();
+    });
   }
 
   function boot() {

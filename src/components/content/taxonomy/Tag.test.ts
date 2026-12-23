@@ -34,6 +34,13 @@ describe('Tag component (props contract)', () => {
     expect(src).not.toContain('<style>');
   });
 
+  it('keeps the count outside the label that the search highlights', async () => {
+    const src = await fs.readFile(componentPath, 'utf8');
+    expect(src).toContain('count?: number');
+    expect(src).toContain('<span data-tag-label>{label}</span>');
+    expect(src).toContain("count === 1 ? ' post' : ' posts'");
+  });
+
   it('binds href and dataLabel (uses href and data-label)', async () => {
     const src = await fs.readFile(componentPath, 'utf8');
     expect(src).toContain('href,');

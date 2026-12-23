@@ -4,7 +4,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { slide } from 'astro:transitions';
 import PostImage from '@components/content/media/PostImage.astro';
-import Button from '@components/shared/elements/Button.astro';
 import type { TransitionAnimation } from 'astro';
 
 export interface Props {
@@ -44,33 +43,30 @@ const tagCardTransition = {
 };
 ---
 
+{/* One link per card: the title link covers the whole card. The cover lets
+    pointer events through, except on its caption button, which only touch screens show. */}
 <article
   transition:animate={tagCardTransition}
-  class="relative isolate flex flex-col justify-normal overflow-hidden rounded-(--card-radius) bg-white/5 p-(--card-padding) ring-1 ring-gray-900/10 [--card-padding:0px] [--card-radius:var(--radius-2xl)] ring-inset hover:bg-white/10 dark:bg-black/20 dark:ring-gray-100/10 dark:hover:bg-black/30"
+  data-obscures-mesh
+  class="group @container relative isolate flex flex-col justify-normal overflow-hidden rounded-(--card-radius) bg-card p-(--card-padding) text-card-foreground shadow-sm ring-1 ring-gray-900/10 [--card-padding:0px] [--card-radius:var(--radius-lg)] ring-inset transition-colors duration-300 ease-in-out has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary-500 hover:bg-white dark:text-gray-200 dark:shadow-none dark:ring-gray-100/10 dark:hover:bg-gray-900"
 >
   <PostImage
     post={post}
-    link={`/${post.collection}/${post.id}/`}
     classes="aspect-dnb w-full max-w-full object-cover rounded-t-[calc(var(--card-radius)-var(--card-padding))]"
+    figureClasses="pointer-events-none z-10 [&_button]:pointer-events-auto [@media(hover:hover)]:[&_button]:hidden"
     quality="medium"
   />
 
-  <div class="flex max-w-xl grow flex-col justify-start p-4">
-    <h2 class="line-clamp-2 flex-none">
-      <a href={`/${post.collection}/${post.id}/`}>
+  <div class="flex grow flex-col justify-start p-3 @md:p-4">
+    <h3 class="mt-0 flex-none text-xl @md:text-2xl">
+      <a
+        class="heading-link no-underline underline-offset-2 outline-none group-hover:underline group-hover:decoration-1"
+        href={`/${post.collection}/${post.id}/`}
+      >
         <span class="absolute inset-0"></span>
-        {post.data.title}
+        <span class="line-clamp-2">{post.data.title}</span>
       </a>
-    </h2>
-    <p class="line-clamp-3">{post.data.description}</p>
-  </div>
-  <div class="flex-none px-4 pb-4 text-right">
-    <Button
-      name="lucide:arrow-right"
-      href={`/${post.collection}/${post.id}/`}
-      classes="justify-self-end"
-    >
-      Read more...
-    </Button>
+    </h3>
+    <p class="line-clamp-3 text-base">{post.data.description}</p>
   </div>
 </article>

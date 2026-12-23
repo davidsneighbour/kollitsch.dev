@@ -19,7 +19,9 @@ describe('TagCloud component (props contract)', () => {
     expect(src).toContain("import Tag from './Tag.astro'");
     expect(src).toContain('dataTagFilterDefaultHidden');
     expect(src).toContain('const counts = visibleItems.map');
-    expect(src).toContain("if (hiddenByDefault) return '1rem'");
+    expect(src).toContain('if (hiddenByDefault) return');
+    expect(src).toContain('count: tag.count');
+    expect(src).toContain('min-h-6');
     expect(src).toContain('function getFontSize');
     expect(src).toContain('data-tag-filter-list');
     expect(src).toContain('dataLabel');
@@ -41,8 +43,11 @@ describe('TagCloud component (props contract)', () => {
     expect(src).toContain('threshold: 1');
     expect(src).toContain('visibleTagsWithCounts = allTagsWithCounts.filter(');
     expect(src).toContain('(tag) => !tag.hideInTagCloud');
-    expect(src).toContain('tags={visibleTagsWithCounts}');
-    expect(src).toContain('searchTags={searchableTagsWithCounts}');
+    expect(src).toContain('tags={group.tags}');
+    expect(src).toContain('searchTags={group.searchTags}');
+    expect(src.indexOf("title: 'Topics'")).toBeLessThan(
+      src.indexOf("title: 'Formats'"),
+    );
     expect(src).toContain('<TagCloud');
   });
 });

@@ -2,6 +2,8 @@
 layout: "@layouts/ContentPage.astro"
 title: "Security Policy"
 cover: "privacy.jpg"
+config:
+  pagefind: true
 ---
 
 This document outlines security procedures and general policies for projects by David's Neighbour.

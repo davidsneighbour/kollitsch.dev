@@ -1,8 +1,13 @@
 ---
-// @todo refactor
-
+/**
+ * Site search. The index has the posts and the pages that set
+ * `config.pagefind: true`; see documentation/components/features/search/search.md.
+ */
+import { getCollection } from 'astro:content';
 import Search from '@components/features/search/Search.astro';
 import Layout from '@layouts/ContentPage.astro';
+import { formatDate, getPostsSortedByDraft } from '@utils/content.ts';
+import { getTags } from '@utils/tags.ts';
 
 const post = {
   data: {
@@ -10,105 +15,50 @@ const post = {
     title: 'Find',
   },
 };
+
+const tags = (await getTags({ order: 'count-desc', threshold: 1 })).map(
+  ({ aliases, count, label, url }) => ({
+    count,
+    label,
+    url,
+    ...(aliases && { aliases }),
+  }),
+);
+const recentPosts = getPostsSortedByDraft(await getCollection('blog')).slice(
+  0,
+  5,
+);
 ---
 
 <Layout post={post}>
-  <p>Use the search bar below to find content on this site.</p>
   <Search
     queryParam="q"
-    uiOptions={{
-      autofocus: true,
-      debounceTimeoutMs: 300,
-      pageSize: 6,
-      resetStyles: false,
-      showImages: true,
-      sort: { date: 'desc' },
-      translations: {
-        placeholder: 'Search on KOLLITSCH.dev*',
-        zero_results: "Couldn't find [SEARCH_TERM]",
-      },
-    }}
-  />
+    tags={tags}
+  >
+    <Fragment slot="no-results">
+      <p>
+        You can also browse
+        <a
+          class="underline underline-offset-2 hover:text-primary-800 dark:hover:text-primary-400"
+          href="/tags/"
+          >all tags</a
+        >
+        and the latest posts:
+      </p>
+      <ul class="mt-2">
+        {recentPosts.map((recent) => (
+          <li class="py-2">
+            <a
+              class="underline underline-offset-2 hover:text-primary-800 dark:hover:text-primary-400"
+              href={`/blog/${recent.id}/`}
+              set:html={recent.data.title}
+            />
+            <span class="block text-sm text-gray-600 dark:text-gray-400">
+              {formatDate(new Date(recent.data.date), 'D MMMM YYYY')}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Fragment>
+  </Search>
 </Layout>
-
-<script>
-  // Inform TypeScript about global _paq
-  declare global {
-    interface Window {
-      _paq?: unknown[];
-    }
-  }
-
-  /**
-   * Tracks search queries via Matomo, using result count from Pagefind UI.
-   */
-  function setupMatomoSearchTracker() {
-    const drawer = document.querySelector('.pagefind-ui__drawer');
-    const searchInput = document.querySelector<HTMLInputElement>(
-      '.pagefind-ui__search-input',
-    );
-    const resultMessageSelector = '.pagefind-ui__message';
-
-    if (!drawer || !searchInput) {
-      console.error(
-        'Pagefind drawer or search input not found. Matomo tracker not initialized.',
-      );
-      return;
-    }
-
-    let lastTrackedQuery = '';
-    let lastTrackedCount: number | null = null;
-
-    const extractResultCount = (): number | null => {
-      const msgEl = drawer.querySelector<HTMLElement>(resultMessageSelector);
-      if (!msgEl) return null;
-
-      // Expecting format like: "61 results for test"
-      const text = msgEl.textContent?.trim();
-      if (!text) return null;
-
-      const match = text.match(/^(\d+)\s+results\s+for\s+(.*)$/i);
-      if (match) {
-        const countStr = match[1] ?? '';
-        if (!countStr) return null;
-        const count = parseInt(countStr, 10);
-        return isNaN(count) ? null : count;
-      }
-      return null;
-    };
-
-    const trackQuery = (query: string, count: number | null) => {
-      if (!query || query.length <= 2) return;
-      if (query === lastTrackedQuery && count === lastTrackedCount) return;
-
-      try {
-        window._paq = window._paq || [];
-        // category "default", count null if unknown
-        const category = 'default';
-        // If we don't know count we may pass false or 0
-        const countForTracking = count !== null ? count : false;
-        window._paq.push([
-          'trackSiteSearch',
-          query,
-          category,
-          countForTracking,
-        ]);
-        lastTrackedQuery = query;
-        lastTrackedCount = count;
-      } catch (err) {
-        console.error('Matomo trackSiteSearch failed:', err);
-      }
-    };
-
-    const observer = new MutationObserver(() => {
-      const currentQuery = searchInput.value.trim();
-      const currentCount = extractResultCount();
-      trackQuery(currentQuery, currentCount);
-    });
-
-    observer.observe(drawer, { childList: true, subtree: true });
-  }
-
-  // Run
-  setupMatomoSearchTracker();
-</script>

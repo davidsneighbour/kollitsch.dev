@@ -32,13 +32,18 @@ const { post, frontmatter } = Astro.props;
 // cover image needs the same resolveCover() pipeline PostImage.astro uses,
 // which needs collection/id context this generic page layout doesn't have.
 const showComments = frontmatter?.theme?.comments === true;
+// The site search finds only the pages that ask for it.
+const searchable = frontmatter?.config?.pagefind === true;
 const commentsPost = post ?? { id: Astro.url.pathname, data: { title: frontmatter?.title } };
 ---
 
 <Site post={post} frontmatter={frontmatter}>
   <SiteHeader />
   <main id="main" tabindex="-1" class={setup.classes.containers.wide}>
-    <article class="content mx-auto max-w-5xl">
+    <article
+      class="content mx-auto max-w-5xl"
+      {...searchable && { "data-pagefind-body": true, "data-pagefind-meta": "type:Page" }}
+    >
       <Heading level={1} class="mb-6" transitionName={post ? `post-title-${post.id}` : ""}>
         {frontmatter?.title ?? post?.data.title}
       </Heading>

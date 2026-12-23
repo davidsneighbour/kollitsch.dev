@@ -539,9 +539,7 @@ The footer terminal input is the one exception to the following recipe: it is in
 
 The field border token `--input` is `gray-500` in both themes, so that the edge of a field reaches at least 3:1 against the page (site owner decision, 23 December 2026, issue #2299). `--border` stays pale, because it separates content and does not mark a control. The dark fill uses `gray-700` directly, so a border change does not change the fill.
 
-The results on `/find/` use one column, two from `sm`, and three from `lg`, and long words wrap.
-
-The Pagefind search field on `/find/` (`Search.astro`) is styled through Pagefind's own class names instead of the shadcn recipe: a white field with `gray-900` text and a `gray-600` placeholder in light mode, `bg-white/5` with `text-white` and a `gray-400` placeholder in dark mode, and `primary-700` text on `primary-50` for the "Load more results" button in light mode (AA contrast).
+The search on `/find/` (`Search.astro`) uses the same field recipe at 44px height, with a visible label and a 44px clear button that shows only with text. Results are one column with at most 75 characters per line, separated by hairlines, without cards or images: a `text-xl sm:text-2xl` title without the animated rule, a `text-sm` line with type and date, and a two-line excerpt at `text-base`. Matches use the same highlight as the tag search (`primary-200` and `primary-900`, in dark mode `primary-800` and `primary-50`). Links darken to `primary-800` on hover in light mode.
 
 The tag search on `/tags/` (`TagFilter.astro`) uses `gray-600` in light mode and `gray-400` in dark mode for its placeholder, note, and status text, because `text-muted-foreground` stays below 4.5:1 on the page surface. The link to the site search and the "All tags" link darken to `primary-800` on hover in light mode, because the default link hover (`primary-600`) has only 3.10:1.
 

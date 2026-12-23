@@ -4,6 +4,8 @@ title: "About Patrick Kollitsch"
 description: >-
   Patrick Kollitsch builds and improves websites where web development, technical problem-solving, and SEO meet. Online since 6 October 1994 and still tinkering.
 draft: true
+config:
+  pagefind: true
 ---
 
 I am Patrick Kollitsch. I build websites, solve technical problems, work with SEO, and have been tinkering with the web for long enough to remember when having a personal website was simply what you did.

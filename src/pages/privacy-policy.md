@@ -5,6 +5,8 @@ description: The privacy policy for kollitsch.dev, outlining data collection, us
 cover: 
   src: privacy.jpg
 date: 2025-07-23T05:47:42.802Z
+config:
+  pagefind: true
 ---
 
 * [1. Definitions](#1-definitions)

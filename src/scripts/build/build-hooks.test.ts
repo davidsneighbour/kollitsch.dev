@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const { execFile } = vi.hoisted(() => ({ execFile: vi.fn() }));
 vi.mock('node:child_process', () => ({ execFile }));
 
-import { buildHooks, collectImageFilenames, findUnreferencedFilenames } from './build-hooks.ts';
+import { buildHooks, collectImageFilenames, draftListIntegration, findUnreferencedFilenames } from './build-hooks.ts';
 
 const logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn() };
 
@@ -19,6 +19,22 @@ async function generateFeeds() {
 afterEach(() => {
     vi.unstubAllEnvs();
     vi.resetAllMocks();
+});
+
+describe('draft list', () => {
+    const routesFor = (command: string) => {
+        const injectRoute = vi.fn();
+        const setup = draftListIntegration().hooks['astro:config:setup'];
+        void setup?.({ command, injectRoute } as never);
+        return injectRoute.mock.calls.map(([route]) => route.pattern);
+    };
+
+    it('exists in the dev server, and never in a build or preview', () => {
+        expect(routesFor('dev')).toEqual(['/blog/drafts/']);
+        expect(routesFor('build')).toEqual([]);
+        expect(routesFor('preview')).toEqual([]);
+        expect(buildHooks().map(({ name }) => name)).toContain('dnb-draft-list');
+    });
 });
 
 describe('optional follower feed generation', () => {

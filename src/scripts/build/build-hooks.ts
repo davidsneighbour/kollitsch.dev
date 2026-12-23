@@ -257,6 +257,25 @@ function generateHeadersIntegration(): AstroIntegration {
     };
 }
 
+/**
+ * Adds the list of drafts at `/blog/drafts/` to the dev server only, so that
+ * a build never publishes the titles and summaries of drafts.
+ */
+export function draftListIntegration(): AstroIntegration {
+    return {
+        hooks: {
+            'astro:config:setup': ({ command, injectRoute }) => {
+                if (command !== 'dev') return;
+                injectRoute({
+                    entrypoint: './src/components/pages/DraftList.astro',
+                    pattern: '/blog/drafts/',
+                });
+            },
+        },
+        name: 'dnb-draft-list',
+    };
+}
+
 function pruneImageAssetsIntegration(): AstroIntegration {
     return {
         name: 'dnb-prune-image-assets',
@@ -275,6 +294,7 @@ export function buildHooks() {
         generateFeedsIntegration(),
         pruneImageAssetsIntegration(),
         generateHeadersIntegration(),
+        draftListIntegration(),
         pagefindIntegration(),
     ];
 }

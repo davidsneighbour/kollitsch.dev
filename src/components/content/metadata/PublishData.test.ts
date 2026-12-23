@@ -39,3 +39,18 @@ it('gives the development edit link an accessible name and the source URL', asyn
     /src\/content\/blog\/2026\/example\/index\.md$/,
   );
 });
+
+it('gives the search index the date in the format of the site', async () => {
+  const container = await AstroContainer.create();
+  const html = await container.renderToString(PublishData, {
+    props: {
+      post: {
+        data: { date: new Date('2026-11-14T00:00:00Z') },
+        id: '2026/example',
+      },
+    },
+  });
+  expect(load(html)('[data-pagefind-meta]').attr('data-pagefind-meta')).toBe(
+    'published:14 November 2026',
+  );
+});

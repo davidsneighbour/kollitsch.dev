@@ -24,7 +24,7 @@ actionable the way a PR-blocking check should be.
 | --- | --- |
 | `live-site.spec.ts` | robots.txt directives, homepage loads without console/page errors, Matomo initialises |
 | `critical-pages.spec.ts` | `/about/`, `/connect/`, `/uses/` respond 200 |
-| `pagefind-search.spec.ts` | the `/find/` search overlay returns results (Pagefind's index only exists post-build, so this can't run against the local dev server) |
+| `pagefind-search.spec.ts` | the search on `/find/` returns results without tag pages, and the query is in the URL (Pagefind's index only exists post-build, so this can't run against the local dev server) |
 | `link-crawl.spec.ts` | every internal (same-origin) link in primary navigation and the footer resolves without a 4xx/5xx |
 | `structured-data.spec.ts` | a live blog post page includes a valid `BlogPosting` JSON-LD block |
 | `accessibility.spec.ts` | axe-core (WCAG 2.1 AA) on `/`, `/blog/`, `/connect/`, `/find/` |
@@ -48,6 +48,6 @@ it would send a real email.
 
 `accessibility.spec.ts` excludes only elements marked `data-dnb-design-exception="decorative-low-contrast"` from axe's scan: the footer sticker and the footer colophon watermark. Both are intentionally decorative, low-contrast, and `aria-hidden`; see `DESIGN.md`'s footer sections.
 
-The spec also scans `/find/` after it types a query, because typed text, the Clear button, and the result buttons do not exist on the empty page. An earlier exclusion of the Pagefind search input was removed in [#2032](https://github.com/davidsneighbour/kollitsch.dev/issues/2032): it was a real contrast bug (light text on a white field in dark mode), caused by the cascade-layer order on `/find/`, not an axe-core false positive.
+The spec also scans `/find/` after it types a query, because typed text, the clear button, and the results do not exist on the empty page. An earlier exclusion of the Pagefind search input was removed in [#2032](https://github.com/davidsneighbour/kollitsch.dev/issues/2032): it was a real contrast bug (light text on a white field in dark mode), caused by the cascade-layer order on `/find/`, not an axe-core false positive. The search has its own interface since [#2309](https://github.com/davidsneighbour/kollitsch.dev/issues/2309).
 
 Everything else axe originally flagged under #1835 (the About-section inline links, the RSS/Atom/JSON footer links, the blog post `link-name` gap) has been fixed in the page itself, not excluded.

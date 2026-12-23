@@ -22,7 +22,7 @@ for the rules that keep it that way.
 * `features/` - standalone functional additions that can be dropped into pages:
   `comments/`, `feeds/`, `search/`, and `social/`.
 * `pages/` - page-specific assemblies that only make sense within a particular
-  route: `home/` (home page sections) plus loose single-use layouts such as
+  route: `home/` (home page sections), the dev-only `DraftList.astro`, and loose single-use layouts such as
   `NotFoundLayout.astro`.
 * `forms/` - reusable form fields and form-related UI, including the shadcn/ui
   `Input`/`Textarea` primitives used as the canonical class recipe for text

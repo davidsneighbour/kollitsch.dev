@@ -94,11 +94,9 @@ Run `npx astro dev` to see it appear in listings, tag pages, and navigation. Run
 
 ## Draft post list page
 
-A dedicated list page at `/blog/drafts/` shows all posts that have `draft: true` in their frontmatter. It is accessible only during development because the navigation link that leads to it is marked `devOnly: true` in `topnavigation.json` and is filtered out of production builds.
+The dev server has a list of all drafts at `/blog/drafts/`. The route does not exist in a build: `draftListIntegration()` in `src/scripts/build/build-hooks.ts` adds it only for the `dev` command. The titles and summaries of drafts therefore never reach the live site, the sitemap, or the search index.
 
-The page itself is always generated (static output pre-renders all pages), but in production it renders with an informational banner and an empty list, since a clean production build should have no `draft: true` posts.
-
-**Source:** `src/pages/blog/drafts/index.astro`
+**Source:** `src/components/pages/DraftList.astro`
 
 The page loads all blog collection entries directly (bypassing `filterDraftEntries`) and filters for `draft === true`, then sorts by date descending. Each post is rendered using the same `ArticleCard` component used on the main blog listing pages. The primary **DRAFT** badge visible on post images (via `PostImage.astro`) also appears here.
 

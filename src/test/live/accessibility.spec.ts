@@ -40,15 +40,15 @@ test.describe('Accessibility (WCAG 2.1 AA)', () => {
     });
   }
 
-  // The page scan above sees an empty search field. Typed text, the Clear
+  // The page scan above sees an empty search field. Typed text, the clear
   // button, and the result buttons only exist after a query (#2032).
   test('/find/ with a query has no automatically detectable accessibility violations', async ({
     page,
     makeAxeBuilder,
   }) => {
     await page.goto('/find/');
-    await page.locator('.pagefind-ui__search-input').fill('astro');
-    await expect(page.locator('.pagefind-ui__result').first()).toBeVisible();
+    await page.locator('[data-search-input]').fill('astro');
+    await expect(page.locator('[data-search-results] > li').first()).toBeVisible();
     const results = await makeAxeBuilder()
       .exclude('[data-dnb-design-exception="decorative-low-contrast"]')
       .analyze();

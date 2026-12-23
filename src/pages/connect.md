@@ -26,6 +26,8 @@ theme:
 aliases:
   - /connect
 publisher: rework
+config:
+  pagefind: true
 ---
 
 ## Follow my exploits on social media

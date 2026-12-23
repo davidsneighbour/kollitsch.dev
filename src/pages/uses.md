@@ -17,6 +17,8 @@ menu:
 theme:
   comments: false
 publisher: rework
+config:
+  pagefind: true
 ---
 
 The following is a collection of tools helping me with my digital and work life. My main focus lies in applications that are open source and usable across operating systems. This is a collection in progress, so check back or subscribe to updates to know when there is something new to know about.

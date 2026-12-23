@@ -1,174 +1,517 @@
 ---
-// @todo refactor and comment
-import { join } from 'node:path';
+import Icon from '@components/shared/elements/Icon.astro';
+import type { SearchTag } from '@utils/site-search.pure.ts';
 
 export interface Props {
-  readonly id?: string;
-  readonly className?: string;
-  readonly query?: string;
-  /** URL parameter that pre-fills the search in the browser; wins over `query` */
-  readonly queryParam?: string;
-  readonly uiOptions?: Record<string, unknown>;
+  /** URL parameter that keeps the query, so that Back and shared links restore it */
+  queryParam?: string;
+  /** Results shown at first, and added by each "Show more results" */
+  pageSize?: number;
+  /** Tags to offer above the results, in the order of their importance */
+  tags?: SearchTag[];
 }
 
-const { id, className, query, queryParam, uiOptions = {} } = Astro.props;
-const bundlePath = join(import.meta.env.BASE_URL, 'pagefind/');
+const { pageSize = 10, queryParam = 'q', tags = [] }: Props = Astro.props;
+const bundlePath = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/`;
 ---
 
 <div
-  id={id}
-  class:list={[className, 'pagefind-init']}
-  data-pagefind-ui
+  class="site-search not-prose typography-ui"
+  data-site-search
   data-bundle-path={bundlePath}
-  data-query={query}
+  data-page-size={pageSize}
   data-query-param={queryParam}
-  data-ui-options={JSON.stringify(uiOptions)}
-></div>
-<script>
-  import { PagefindUI } from '@pagefind/default-ui';
+  data-tags={JSON.stringify(tags)}
+>
+  <form
+    role="search"
+    aria-label="Search this site"
+  >
+    <label
+      class="mb-2 block text-base"
+      for="site-search-input"
+      >Search posts and pages</label
+    >
+    <div class="relative">
+      <input
+        id="site-search-input"
+        type="search"
+        name={queryParam}
+        inputmode="search"
+        enterkeyhint="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="For example: git, Astro, or container queries"
+        class="h-11 w-full min-w-0 rounded-md border border-input bg-transparent py-1 pr-12 pl-3 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-gray-600 dark:placeholder:text-gray-400 dark:bg-gray-700/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
+        data-search-input
+      >
+      <button
+        type="button"
+        aria-label="Clear search"
+        class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-md hover:text-primary-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring dark:hover:text-primary-400"
+        data-search-clear
+        hidden
+      >
+        <Icon
+          name="lucide:x"
+          class="size-5"
+          aria-hidden="true"
+        />
+      </button>
+    </div>
+  </form>
 
-  function initPageFind() {
-    const allSelector = '[data-pagefind-ui]';
-    for (const el of document.querySelectorAll(
-      `${allSelector}.pagefind-init`,
-    )) {
-      const elSelector = [
-        ...(el.id ? [`#${el.id}`] : []),
-        ...[...el.classList.values()].map((c) => `.${c}`),
-        allSelector,
-      ].join('');
-      const bundlePath = el.getAttribute('data-bundle-path');
-      const opts = JSON.parse(el.getAttribute('data-ui-options') ?? '{}');
-      new PagefindUI({
-        ...opts,
-        bundlePath,
-        element: elSelector,
-      });
-      el.classList.remove('pagefind-init');
-      // The site is static, so the parameter is only known in the browser.
-      const queryParam = el.getAttribute('data-query-param');
-      const query =
-        (queryParam &&
-          new URLSearchParams(window.location.search).get(queryParam)) ||
-        el.getAttribute('data-query');
-      if (query) {
-        const input = el.querySelector<HTMLInputElement>(`input[type="text"]`);
-        if (input) {
-          input.value = query;
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      }
-    }
-  }
+  <p
+    role="status"
+    class="mt-3 min-h-6 text-base wrap-anywhere text-gray-600 dark:text-gray-400"
+    data-search-status
+  ></p>
 
-  document.addEventListener('astro:page-load', initPageFind);
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initPageFind);
-  } else {
-    initPageFind();
-  }
-</script>
-<style is:global>
-  @reference "@styles/theme.css";
+  <p
+    class="mt-2 flex flex-wrap items-center gap-x-4 text-base"
+    data-search-tags
+    hidden
+  ></p>
 
+  <div class="site-search-results">
+    <ol
+      class="mt-4 max-w-[75ch]"
+      data-search-results
+    ></ol>
+
+    <button
+      type="button"
+      class="mt-6 min-h-11 rounded-md border border-input px-5 py-2.5 text-center text-base hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:hover:bg-white/5"
+      data-search-more
+      hidden
+    >
+      Show more results
+    </button>
+
+    <div
+      class="mt-4 text-base"
+      data-search-help
+      hidden
+    >
+      <p
+        class="mb-4 flex flex-wrap items-center gap-x-4"
+        data-search-shorter
+        hidden
+      ></p>
+      <slot name="no-results" />
+    </div>
+  </div>
+</div>
+
+<template data-search-result-template>
+  <li
+    class="border-t border-gray-300 py-5 first:border-t-0 first:pt-0 dark:border-gray-700"
+  >
+    <h2 class="mt-0 text-xl wrap-anywhere after:hidden sm:text-2xl">
+      <a
+        class="inline-block py-0.5 underline decoration-2 underline-offset-4 hover:text-primary-800 dark:hover:text-primary-400"
+        data-result-link
+      ></a>
+    </h2>
+    <p
+      class="mt-1 text-sm text-gray-600 dark:text-gray-400"
+      data-result-meta
+    ></p>
+    <p
+      class="mt-2 line-clamp-2 text-base wrap-anywhere"
+      data-result-excerpt
+    ></p>
+  </li>
+</template>
+
+<noscript>
+  <p class="not-prose typography-ui text-lg">
+    The search needs JavaScript. Without it, you can browse
+    <a
+      class="underline underline-offset-2"
+      href="/blog/"
+      >all posts</a
+    >
+    or
+    <a
+      class="underline underline-offset-2"
+      href="/tags/"
+      >all tags</a
+    >.
+  </p>
+</noscript>
+
+<style>
   /*
-   * This stylesheet can load before theme.css (it does on /find/). The
-   * first stylesheet that names a cascade layer fixes that layer's
-   * position, so without this statement `components` would be ordered
-   * before `base`, and base rules (`color: inherit`, the forms plugin's
-   * white input background) would beat every rule below (#2032).
+   * Keeps the footer below the fold while results load, so that nothing in
+   * view moves when they arrive.
    */
-  @layer properties, theme, base, components, utilities;
+  .site-search-results {
+    min-height: 60svh;
+  }
 
-  /* stylelint-disable selector-class-pattern -- pagefind classes have underscores */
-  @layer components {
-    /*******************************************************************************
-     * Container & core UI
-     ******************************************************************************/
-    .pagefind-ui {
-      width: 100%;
-    }
-
-    .pagefind-ui__hidden {
-      @apply hidden;
-    }
-
-    /*******************************************************************************
-     * Search Form
-     ******************************************************************************/
-    .pagefind-ui__form {
-      @apply relative;
-    }
-
-    .pagefind-ui__search-input {
-      @apply col-start-1 row-start-1 mb-4 block h-8 w-full rounded-l-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-primary-600 sm:pl-9 sm:text-sm/6 placeholder:text-gray-600 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:placeholder:text-gray-400 dark:focus:outline-primary-500;
-    }
-
-    .pagefind-ui__search-clear {
-      @apply absolute top-0 right-0 mb-4 h-8 w-40 bg-gray-300 dark:bg-gray-700;
-    }
-
-    /*****************************************************************************
-     * Search Results
-     *****************************************************************************/
-    .pagefind-ui__drawer {
-      @apply flex flex-row flex-wrap;
-    }
-
-    .pagefind-ui__results-area {
-      flex: 1000;
-    }
-
-    .pagefind-ui__results {
-      @apply ml-0 grid list-none grid-cols-1 gap-4 pl-0 sm:grid-cols-2 lg:grid-cols-3;
-    }
-
-    .pagefind-ui__result {
-      @apply flex min-w-0 border-2 border-gray-500 p-4;
-
-      align-items: flex-start;
-    }
-
-    .pagefind-ui__message {
-      display: flex;
-      align-items: center;
-    }
-
-    .pagefind-ui__button {
-      @apply w-full rounded-md bg-primary-50 px-3.5 py-2.5 text-sm font-semibold text-primary-700 shadow-xs hover:bg-primary-100 dark:bg-primary-500/20 dark:text-primary-400 dark:shadow-none dark:hover:bg-primary-500/30;
-    }
-
-    .pagefind-ui__result-thumb {
-      position: relative;
-    }
-
-    .pagefind-ui__result-image {
-      display: block;
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-
-    .pagefind-ui__result-inner {
-      flex: 1;
-      min-width: 0;
-      overflow-wrap: anywhere;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .pagefind-ui__result-title {
-      display: inline-block;
-    }
-
-    .pagefind-ui__result-excerpt {
-      display: inline-block;
-    }
-
-    .pagefind-ui__result-tags {
-      display: flex;
-      flex-wrap: wrap;
+  /* The search needs its script. The noscript text replaces it. */
+  @media (scripting: none) {
+    .site-search {
+      display: none;
     }
   }
 </style>
+
+<script>
+  import {
+    describeResults,
+    findMatchingTags,
+    findMissingWords,
+    findSimilarTags,
+    type SearchTag,
+    shouldTrack,
+    suggestShorterQueries,
+    withQuery,
+  } from '@utils/site-search.pure.ts';
+
+  interface ResultData {
+    content: string;
+    excerpt: string;
+    locations: number[];
+    meta: Record<string, string>;
+    url: string;
+  }
+  interface Pagefind {
+    init: () => Promise<void>;
+    search: (
+      query: string,
+    ) => Promise<{ results: { data: () => Promise<ResultData> }[] }>;
+  }
+
+  const TYPING_PAUSE = 300;
+  const LOADING_NOTICE = 500;
+  /** A query that stays this long is what the visitor meant to search. */
+  const SETTLED = 1500;
+  const linkClass =
+    'inline-flex min-h-6 items-center underline underline-offset-2 hover:text-primary-800 dark:hover:text-primary-400 pointer-coarse:min-h-11';
+  const markClass =
+    'rounded-sm bg-primary-200 text-primary-900 dark:bg-primary-800 dark:text-primary-50';
+
+  function initSiteSearch(root: HTMLElement): void {
+    if (root.dataset['searchBound'] === 'true') return;
+
+    const find = <T extends Element>(name: string) =>
+      root.querySelector<T>(`[data-search-${name}]`);
+    const form = root.querySelector('form');
+    const input = find<HTMLInputElement>('input');
+    const clear = find<HTMLButtonElement>('clear');
+    const status = find<HTMLElement>('status');
+    const tagRow = find<HTMLElement>('tags');
+    const list = find<HTMLElement>('results');
+    const more = find<HTMLButtonElement>('more');
+    const help = find<HTMLElement>('help');
+    const shorter = find<HTMLElement>('shorter');
+    const template = document.querySelector<HTMLTemplateElement>(
+      '[data-search-result-template]',
+    );
+    if (
+      !(form && input && clear && status && tagRow && list) ||
+      !(more && help && shorter && template)
+    ) {
+      console.error('site-search: incomplete markup', { root });
+      return;
+    }
+    root.dataset['searchBound'] = 'true';
+
+    const pageSize = Number(root.dataset['pageSize']) || 10;
+    const param = root.dataset['queryParam'] ?? 'q';
+    const tags: SearchTag[] = JSON.parse(root.dataset['tags'] ?? '[]');
+
+    let pagefind: Promise<Pagefind> | undefined;
+    let results: { data: () => Promise<ResultData> }[] = [];
+    let shown = 0;
+    // Each search gets a number, so that a slow answer never replaces a newer one.
+    let run = 0;
+    let typingTimer = 0;
+    let settledTimer = 0;
+    let lastTracked = '';
+    let settle: (() => void) | undefined;
+
+    const loadPagefind = (): Promise<Pagefind> => {
+      pagefind ??= (async () => {
+        const url = `${root.dataset['bundlePath'] ?? '/pagefind/'}pagefind.js`;
+        const module: Pagefind = await import(/* @vite-ignore */ url);
+        await module.init();
+        return module;
+      })();
+      // A failed download must not block the next attempt.
+      pagefind.catch(() => {
+        pagefind = undefined;
+      });
+      return pagefind;
+    };
+
+    const createLink = (text: string, href: string): HTMLAnchorElement => {
+      const link = document.createElement('a');
+      link.className = linkClass;
+      link.href = href;
+      link.textContent = text;
+      return link;
+    };
+
+    const showTags = (query: string, isWeak: boolean) => {
+      const matching = findMatchingTags(tags, query);
+      const isSimilar = matching.length === 0 && isWeak;
+      const offered = isSimilar ? findSimilarTags(tags, query) : matching;
+      const links = offered.map((tag) =>
+        createLink(`#${tag.label} (${tag.count})`, tag.url),
+      );
+      const kind = isSimilar ? 'Similar' : 'Matching';
+      tagRow.replaceChildren(
+        `${kind} ${links.length === 1 ? 'tag' : 'tags'}:`,
+        ...links,
+      );
+      tagRow.hidden = links.length === 0;
+    };
+
+    /** Copies only the text and the highlights of an excerpt. */
+    const copyExcerpt = (html: string, title: string, target: HTMLElement) => {
+      const { body } = new DOMParser().parseFromString(html, 'text/html');
+      // The title is above the excerpt already.
+      if (body.textContent?.startsWith(title)) {
+        let rest = title.length;
+        while (body.firstChild && rest > 0) {
+          const text = body.firstChild.textContent ?? '';
+          if (text.length > rest) {
+            body.firstChild.textContent = text
+              .slice(rest)
+              .replace(/^[.\s]+/, '');
+          } else {
+            body.firstChild.remove();
+          }
+          rest -= text.length;
+        }
+      }
+      for (const node of body.childNodes) {
+        const text = node.textContent ?? '';
+        if (node.nodeName !== 'MARK') {
+          target.append(text);
+          continue;
+        }
+        const mark = document.createElement('mark');
+        mark.className = markClass;
+        mark.textContent = text;
+        target.append(mark);
+      }
+    };
+
+    const createResult = (data: ResultData) => {
+      const item = template.content.firstElementChild?.cloneNode(
+        true,
+      ) as HTMLElement;
+      const link = item.querySelector<HTMLAnchorElement>('[data-result-link]');
+      const meta = item.querySelector<HTMLElement>('[data-result-meta]');
+      const excerpt = item.querySelector<HTMLElement>('[data-result-excerpt]');
+      const title = data.meta['title'] ?? data.url;
+      if (link) {
+        link.href = data.url;
+        link.textContent = title;
+      }
+      if (meta) {
+        meta.textContent = [data.meta['type'], data.meta['published']]
+          .filter(Boolean)
+          .join(' · ');
+      }
+      if (excerpt) copyExcerpt(data.excerpt, title, excerpt);
+      // The excerpt shows only some matches. The locations are word positions
+      // of all of them in the content.
+      const words = data.content.split(/\s+/);
+      const matched = data.locations.map((position) => words[position] ?? '');
+      return { item, matched: [...matched, title] };
+    };
+
+    /** Adds results up to `count`, or returns null after a newer search. */
+    const showUpTo = async (count: number, current: number) => {
+      const page = await Promise.all(
+        results.slice(shown, count).map((result) => result.data()),
+      );
+      if (current !== run) return null;
+      const entries = page.map(createResult);
+      list.append(...entries.map(({ item }) => item));
+      shown += entries.length;
+      more.hidden = shown >= results.length;
+      return entries;
+    };
+
+    const reset = () => {
+      results = [];
+      shown = 0;
+      list.replaceChildren();
+      more.hidden = true;
+      help.hidden = true;
+      tagRow.hidden = true;
+    };
+
+    const showHelp = (query: string) => {
+      const words = suggestShorterQueries(query);
+      shorter.replaceChildren(
+        'Try a single word:',
+        ...words.map((word) =>
+          createLink(word, withQuery(window.location.href, param, word)),
+        ),
+      );
+      shorter.hidden = words.length === 0;
+      help.hidden = false;
+    };
+
+    // Astro keeps its scroll position in the history state, so extend it.
+    const storeState = (url: string = window.location.href) => {
+      window.history.replaceState(
+        { ...window.history.state, searchShown: shown },
+        '',
+        url,
+      );
+    };
+
+    const search = async (count = pageSize): Promise<void> => {
+      run += 1;
+      const current = run;
+      const query = input.value.trim();
+      window.clearTimeout(settledTimer);
+      settle = undefined;
+
+      if (query === '') {
+        reset();
+        status.textContent = '';
+        return;
+      }
+
+      const notice = window.setTimeout(() => {
+        if (current === run) status.textContent = 'Searching...';
+      }, LOADING_NOTICE);
+      try {
+        const module = await loadPagefind();
+        const answer = await module.search(query);
+        if (current !== run) return;
+        // Load the first page before the old results go, so nothing flickers.
+        const found = answer.results;
+        await Promise.all(found.slice(0, count).map((item) => item.data()));
+        if (current !== run) return;
+
+        reset();
+        results = found;
+        const entries = await showUpTo(count, current);
+        if (!entries) return;
+        const missing = findMissingWords(
+          query,
+          entries.flatMap(({ matched }) => matched),
+        );
+        window.clearTimeout(notice);
+        status.textContent = describeResults(query, results.length, missing);
+        showTags(query, results.length === 0 || missing.length > 0);
+        if (results.length === 0) showHelp(query);
+        storeState();
+
+        settle = () => {
+          window.clearTimeout(settledTimer);
+          if (!shouldTrack(query, lastTracked)) return;
+          lastTracked = query;
+          const scope = window as Window & { _paq?: unknown[] };
+          scope._paq ??= [];
+          scope._paq.push([
+            'trackSiteSearch',
+            query,
+            'default',
+            results.length,
+          ]);
+        };
+        settledTimer = window.setTimeout(settle, SETTLED);
+      } catch (error) {
+        if (current !== run) return;
+        console.error('site-search: search failed', error);
+        reset();
+        showHelp('');
+        status.textContent =
+          'The search could not be loaded. Please check your connection and try again.';
+      } finally {
+        window.clearTimeout(notice);
+      }
+    };
+
+    const update = () => {
+      const query = input.value.trim();
+      clear.hidden = input.value === '';
+      storeState(withQuery(window.location.href, param, query));
+    };
+
+    input.addEventListener('input', () => {
+      update();
+      window.clearTimeout(typingTimer);
+      typingTimer = window.setTimeout(
+        search,
+        input.value.trim() === '' ? 0 : TYPING_PAUSE,
+        pageSize,
+      );
+    });
+
+    const clearSearch = () => {
+      input.value = '';
+      window.clearTimeout(typingTimer);
+      update();
+      void search();
+      input.focus({ preventScroll: true });
+    };
+    clear.addEventListener('click', clearSearch);
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || input.value === '') return;
+      event.preventDefault();
+      clearSearch();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      window.clearTimeout(typingTimer);
+      void search().then(() => settle?.());
+      // Closes the keyboard on a phone, so that the results are visible.
+      if (window.matchMedia('(pointer: coarse)').matches) input.blur();
+    });
+
+    more.addEventListener('click', async () => {
+      const first = shown;
+      const entries = await showUpTo(shown + pageSize, run);
+      if (!entries) return;
+      storeState();
+      // The button moves or disappears, so continue at the first new result.
+      list.children[first]?.querySelector('a')?.focus({ preventScroll: true });
+    });
+
+    // Opening a result is the clearest sign that the search is finished.
+    list.addEventListener('click', () => settle?.());
+
+    // Read the state before anything can change it.
+    const state = window.history.state ?? {};
+    const query = new URLSearchParams(window.location.search).get(param);
+    if (!query) {
+      // Text typed before this script ran must not be lost.
+      if (input.value === '') input.focus({ preventScroll: true });
+      else input.dispatchEvent(new Event('input'));
+      return;
+    }
+
+    input.value = query;
+    clear.hidden = false;
+    const restored = Number(state.searchShown) || 0;
+    if (restored > 0) lastTracked = query.trim();
+    void search(Math.max(restored, pageSize)).then(() => {
+      if (restored > 0 && state.scrollY > 0) {
+        window.scrollTo({ behavior: 'instant', top: state.scrollY });
+      }
+    });
+  }
+
+  function boot(): void {
+    for (const root of document.querySelectorAll<HTMLElement>(
+      '[data-site-search]',
+    )) {
+      initSiteSearch(root);
+    }
+  }
+
+  document.addEventListener('astro:page-load', boot);
+</script>

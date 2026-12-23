@@ -1,0 +1,20 @@
+---
+import { Image } from "astro:assets";
+import portrait from "@assets/images/patrick-kollitsch.png";
+import Layout from "@layouts/ContentPage.astro";
+
+const { post } = Astro.props;
+const frontmatter = post ? post.data : Astro.props["frontmatter"];
+---
+
+<Layout post={post} frontmatter={frontmatter}>
+  <Image
+    src={portrait}
+    alt="Patrick Kollitsch"
+    width={400}
+    height={400}
+    loading="eager"
+    class="not-prose float-right mb-2 ml-4 size-28 rounded-full border border-gray-200 md:mb-4 md:ml-8 md:size-48 dark:border-gray-800"
+  />
+  <slot />
+</Layout>

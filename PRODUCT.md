@@ -26,7 +26,7 @@ Built with Astro 7 (static output), Tailwind CSS 4, and TypeScript; deployed loc
 
 - Static site generation via Astro; no dynamic backend/user accounts.
 - Blog is the primary content type; a blogroll and social links list are also maintained as content.
-- `src/pages/about.md` contains approved first-person About copy; it is still marked `draft: true`, and publishing it is a separate step.
+- `src/pages/about.md` contains the approved and published first-person About copy.
 - Strict British English and a cordial, transactional tone are binding constraints on all copy (per `AGENTS.md`).
 
 ## Brand Commitments

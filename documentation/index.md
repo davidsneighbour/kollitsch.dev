@@ -12,5 +12,6 @@ Key content references include [Frontmatter](content/frontmatter.md),
 [release scripts](setup/release.md), [deployment](setup/deployment.md), and
 [agents and LLM readiness](content/agents-and-llm.md),
 [SocialSpec well-known files](content/socialspec.md), the
-[social media setup](content/social-setup.md), and the
+[social media setup](content/social-setup.md), the
+[about page](content/about-page.md), and the
 [contact page](content/contact-page.md).

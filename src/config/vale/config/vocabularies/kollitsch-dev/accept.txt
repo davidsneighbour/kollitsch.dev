@@ -454,6 +454,7 @@ kdev
 linuxmint
 automounts
 ai
+Hochschule
 Zwickau
 Feedly
 reMarkable

@@ -2,10 +2,10 @@
 title: TagIntro
 tags: []
 created: 2026-07-27T00:00:00+07:00
-updated: 2026-07-27T00:00:00+07:00
+updated: 2026-12-23T00:00:00+07:00
 ---
 
-Renders an introductory section for a tag archive page: an optional hero image, a heading, and a description.
+Renders the introductory section of every tag archive page: an optional hero image, a heading, a description, and a link to all tags.
 
 ## File locations
 
@@ -47,4 +47,6 @@ import TagIntro from '@components/content/taxonomy/TagIntro.astro';
 
 ## Behaviour
 
-This component has no client-side behaviour. It renders an optional `loading="lazy"` `<img>`, a level-1 [`Heading`](../typography/heading.md), and an optional description paragraph, in that order.
+This component has no client-side behaviour. It renders an optional `loading="lazy"` `<img>`, a level-1 [`Heading`](../typography/heading.md), an optional description paragraph, and an "All tags" link to `/tags/`, in that order.
+
+Page 1 of a tag shows the title and description from the tag metadata, or the tag name with a leading `#`. Later pages show only the tag name and the page number, for example "#git, page 2".

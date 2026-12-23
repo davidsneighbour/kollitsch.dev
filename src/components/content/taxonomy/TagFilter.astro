@@ -72,7 +72,7 @@ const inputId = `tag-filter-input-${safeFilterId}`;
     hidden
   >
     <a
-      class="inline-flex min-h-6 items-center underline underline-offset-2 pointer-coarse:min-h-11"
+      class="inline-flex min-h-6 max-w-full items-center wrap-anywhere underline underline-offset-2 pointer-coarse:min-h-11"
       href="/find/"
       >Search all posts</a
     >
@@ -81,10 +81,10 @@ const inputId = `tag-filter-input-${safeFilterId}`;
 
 <style>
   /*
-   * Softens the abrupt "nothing here" moment when a search narrows the tag
-   * list to zero matches - opacity only, no movement. The keystroke-driven
+   * Softens the moment when a search finds no exact match and the link to the
+   * site search appears - opacity only, no movement. The keystroke-driven
    * show/hide of matched tags itself stays instant (100+/day action); this
-   * only covers the rare zero-match state.
+   * only covers the link.
    */
   .tag-filter-empty {
     opacity: 100%;
@@ -236,12 +236,14 @@ const inputId = `tag-filter-input-${safeFilterId}`;
         // would make the live region announce it.
         if (status.textContent?.trim() !== text) status.textContent = text;
       }
-      if (emptyLink && kind === 'none' && isSearching) {
+      // Similar tags are a guess, so they get the same way on as no match.
+      const offerSiteSearch = isSearching && kind !== 'literal';
+      if (emptyLink && offerSiteSearch) {
         const query = input.value.trim();
         emptyLink.href = `/find/?${new URLSearchParams({ q: query })}`;
         emptyLink.textContent = `Search all posts for "${query}"`;
       }
-      if (empty) empty.hidden = !(isSearching && kind === 'none');
+      if (empty) empty.hidden = !offerSiteSearch;
     };
 
     const storeQuery = () => {

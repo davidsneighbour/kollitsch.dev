@@ -95,6 +95,11 @@ describe('searchTagLabels', () => {
     expect(searchTagLabels(labels, 'tyepscript').kind).toBe('fuzzy');
   });
 
+  it('ignores labels whose matching letters are widely scattered', () => {
+    expect(found('edit')).toEqual([]);
+    expect(found('etk')).toEqual([]);
+  });
+
   it('does not guess at short queries', () => {
     expect(found('cxs')).toEqual([]);
   });

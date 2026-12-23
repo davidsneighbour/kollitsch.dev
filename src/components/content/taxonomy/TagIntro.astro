@@ -30,4 +30,11 @@ const { title, description, image }: Props = Astro.props;
 
   <Heading level={1}>{title}</Heading>
   {description && <p class="text-lg">{description}</p>}
+  <p class="mt-2 text-base">
+    <a
+      class="inline-flex min-h-6 items-center underline underline-offset-2 pointer-coarse:min-h-11"
+      href="/tags/"
+      >All tags</a
+    >
+  </p>
 </section>

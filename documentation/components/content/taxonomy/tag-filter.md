@@ -56,11 +56,11 @@ Renders a `type="search"` input, the optional note, and one live region (`aria-l
 
 - It collects every `a[data-label]` inside the `[data-tag-filter-list]` elements with the same `data-tag-filter-id`.
 - A leading `#` in the query is ignored, and spaces, underscores, and dashes are equal.
-- Links whose label contains the query are shown, and the matching characters are highlighted. When no label contains the query, the search falls back to labels or single words that are one typing error away (one wrong, missing, extra, or swapped letter, for queries of four characters or more), and then to labels that contain its characters in order. The status then says that there is no exact match.
+- Links whose label contains the query are shown, and the matching characters are highlighted. When no label contains the query, the search falls back to labels or single words that are one typing error away (one wrong, missing, extra, or swapped letter, for queries of four characters or more), and then to labels that contain its characters in order and close together. The status then says that there is no exact match.
 - Links with `data-tag-filter-default-hidden="true"` are visible only during a search.
 - An ancestor with `data-tag-filter-group` is hidden while its list has no visible link, so that no heading stands above an empty list.
 - The note is hidden during a search, because it describes the default view. This also applies to every element with `data-tag-filter-default-only` set to the same `filterId`, for example the tag cards.
-- Without any match, a link offers the search across all posts and passes the query to `/find/?q=`.
+- Without an exact match, a link offers the search across all posts and passes the query to `/find/?q=`.
 - With `queryParam` set, the query is written to the URL with `history.replaceState`, which keeps Astro's scroll state and adds no history entry.
 
 Without JavaScript, the whole component is hidden (`@media (scripting: none)`), because the search cannot work.

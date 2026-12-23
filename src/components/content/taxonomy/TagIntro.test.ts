@@ -17,4 +17,22 @@ describe('TagIntro component (props contract)', () => {
     const regex = /export\s+(?:interface|type)\s+[A-Za-z0-9_]*Props\b/;
     expect(regex.test(src)).toBe(true);
   });
+
+  it('heads every page of a tag and links back to all tags', async () => {
+    const root = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      '../../../..',
+    );
+    const read = (file: string) => fs.readFile(path.join(root, file), 'utf8');
+
+    expect(
+      await read('src/components/content/taxonomy/TagIntro.astro'),
+    ).toContain('href="/tags/"');
+    expect(await read('src/pages/tags/[tag]/index.astro')).toContain(
+      '<TagIntro',
+    );
+    expect(await read('src/pages/tags/[tag]/page/[page].astro')).toContain(
+      '<TagIntro title={`#${label}, page ${currentPage}`} />',
+    );
+  });
 });

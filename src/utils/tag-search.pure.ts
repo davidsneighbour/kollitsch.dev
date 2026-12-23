@@ -76,6 +76,9 @@ export function isWithinOneEdit(a: string, b: string): boolean {
 /** Shorter words are too often one letter away from an unrelated tag. */
 const MIN_TYPO_LENGTH = 4;
 
+/** Longest stretch of a label that a fuzzy match may cover, per query letter. */
+const MAX_FUZZY_SPREAD = 1.5;
+
 /** Status text for the view without a search. */
 export function describeTagCount(visible: number, total: number): string {
   return visible === total
@@ -89,7 +92,7 @@ export function describeTagCount(visible: number, total: number): string {
  *
  * 1. labels that contain the query,
  * 2. labels, or single words in them, that are one typing error away,
- * 3. labels that contain the characters of the query in order.
+ * 3. labels that contain the characters of the query in order, close together.
  */
 export function searchTagLabels(
   labels: readonly string[],
@@ -123,7 +126,11 @@ export function searchTagLabels(
 
   haystacks.forEach((haystack, index) => {
     const positions = fuzzyPositions(haystack, needle);
-    if (positions) matches.set(index, positions);
+    if (!positions) return;
+    const spread = (positions.at(-1) ?? 0) - (positions[0] ?? 0) + 1;
+    if (spread <= needle.length * MAX_FUZZY_SPREAD) {
+      matches.set(index, positions);
+    }
   });
   return { kind: matches.size > 0 ? 'fuzzy' : 'none', matches };
 }

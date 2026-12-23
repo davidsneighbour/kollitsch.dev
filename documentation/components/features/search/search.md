@@ -51,4 +51,6 @@ The component also ships a large `<style is:global>` block layering Tailwind uti
 
 The site is static, so a page cannot read URL parameters at build time. `/find/` sets `queryParam="q"`, and other pages can link to `/find/?q=astro`, as the tag search does when no tag matches.
 
+Results use one column on small screens, two from `sm`, and three from `lg`.
+
 The search index must exist in `dist/pagefind/`. `npm run build` creates it; after a bare `astro build`, or when `dist/pagefind/` was deleted, run `npm run build:pagefind`. The dev server serves `/pagefind/` from `dist` and warns at start when the index is missing.

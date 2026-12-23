@@ -76,5 +76,6 @@ describe('TagFilter component (props & source checks)', () => {
     expect(src.match(/aria-live=/g)).toHaveLength(1);
     expect(src).toContain('href="/find/"');
     expect(src).toContain('new URLSearchParams({ q: query })');
+    expect(src).toContain("isSearching && kind !== 'literal'");
   });
 });

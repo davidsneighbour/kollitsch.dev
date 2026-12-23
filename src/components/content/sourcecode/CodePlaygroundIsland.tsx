@@ -42,6 +42,7 @@ import type { PlaygroundEditorProps } from './PlaygroundEditor.tsx';
 
 export interface CodePlaygroundIslandProps {
   descriptor: PlaygroundDescriptor;
+  desktopSource?: boolean;
   /** Static source fallback rendered by Astro; hidden while editing. */
   children?: ReactNode;
 }
@@ -173,6 +174,7 @@ interface RuntimeStatus {
 
 export default function CodePlaygroundIsland({
   descriptor,
+  desktopSource = false,
   children,
 }: CodePlaygroundIslandProps): ReactElement {
   const reducer = useMemo(() => createReducer(descriptor), [descriptor]);
@@ -462,6 +464,7 @@ export default function CodePlaygroundIsland({
   const showCode = editorActive && view !== 'preview';
   const showPreview = !editorActive || view !== 'code';
   const showDivider = editorActive && view === 'split';
+  const showDesktopSource = desktopSource && !editorActive;
 
   const statusText =
     model.stateError !== null
@@ -577,6 +580,7 @@ export default function CodePlaygroundIsland({
           'grid min-w-0 gap-4',
           showDivider &&
             'md:grid-cols-[minmax(0,var(--code-pane))_auto_minmax(0,var(--preview-pane))] md:gap-0',
+          showDesktopSource && 'lg:grid-cols-2',
         )}
         style={
           showDivider
@@ -587,6 +591,15 @@ export default function CodePlaygroundIsland({
             : undefined
         }
       >
+        {showDesktopSource ? (
+          <section
+            aria-label="Source files"
+            className="hidden max-h-[28rem] min-w-0 overflow-auto lg:block"
+          >
+            {children}
+          </section>
+        ) : null}
+
         {editorActive ? (
           <section
             ref={codePaneRef}
@@ -605,8 +618,9 @@ export default function CodePlaygroundIsland({
             {editorState === 'failed' ? (
               <div className="grid gap-2 p-4 text-sm">
                 <p>
-                  The editor could not be loaded. The source files below the
-                  preview are still available.
+                  The editor could not be loaded.
+                  {!desktopSource &&
+                    ' The source files below the preview are still available.'}
                 </p>
                 <Button
                   type="button"
@@ -666,6 +680,7 @@ export default function CodePlaygroundIsland({
             className={cn(
               'block h-72 w-full rounded-md border border-border bg-white',
               showDivider && 'md:h-[28rem]',
+              showDesktopSource && 'lg:h-[28rem]',
               editorActive && view === 'preview' && 'h-96',
             )}
           />
@@ -726,7 +741,7 @@ export default function CodePlaygroundIsland({
         {announcement}
       </p>
 
-      {editorActive ? null : children}
+      {!editorActive && !desktopSource ? children : null}
     </div>
   );
 }

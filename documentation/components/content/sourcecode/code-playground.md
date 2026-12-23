@@ -35,6 +35,7 @@ Related files:
 | `leaf` | `string` | required | Post directory below `src/content/blog/`, for example `2026/halftone-typography-with-css` |
 | `example` | `string` | required | Directory name below the post's `examples/` folder |
 | `headingLevel` | `2 \| 3 \| 4` | `3` | Heading level of the playground title |
+| `desktopSource` | `boolean` | `false` | From `lg`, show the static source to the left of the preview and select the example's active file |
 | `class` | `string` | none | Extra classes on the outer `<section>` |
 
 ## Usage
@@ -118,6 +119,7 @@ Server rendering:
 
 - `CodePlayground.astro` loads and validates the example at build time and renders a `<section>` with a linked title (the section id is the canonical link anchor), the description, and the island.
 - The island's static HTML contains the preview (`srcdoc`), the controls (disabled until hydration), and a collapsed "Source files" section. Without JavaScript the preview still shows the CSS result. When an example has multiple visible files, a native radio group presents them as file tabs above a single Expressive Code panel. The first file is selected initially. Readers can select a file name or use the arrow keys to switch files, including without JavaScript. A single file keeps its own labelled code block.
+- When a post sets `desktopSource`, the source tabs sit on the left and the preview on the right from `lg`. Below `lg`, the preview fills the available width. The editor remains available through "Edit code".
 
 In the browser:
 

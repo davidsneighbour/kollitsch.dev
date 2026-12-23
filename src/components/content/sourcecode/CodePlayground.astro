@@ -16,15 +16,24 @@ export interface Props {
   example: string;
   /** Heading level of the playground title. */
   headingLevel?: 2 | 3 | 4;
+  /** Show the static source beside the preview on large screens. */
+  desktopSource?: boolean;
   /** Extra CSS classes on the outer `<section>`. */
   class?: string;
 }
 
-const { leaf, example, headingLevel = 3, class: className } = Astro.props;
+const {
+  leaf,
+  example,
+  headingLevel = 3,
+  desktopSource = false,
+  class: className,
+} = Astro.props;
 
 const descriptor = await loadPlayground(leaf, example);
 const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const titleId = `${descriptor.anchorId}-title`;
+const SourceContainer = desktopSource ? 'div' : 'details';
 
 const languages: Record<string, string> = {
   css: 'css',
@@ -67,9 +76,14 @@ const sourceFiles = descriptor.files
   <CodePlaygroundIsland
     client:visible
     descriptor={descriptor}
+    desktopSource={desktopSource}
   >
-    <details class="group grid min-w-0 grid-cols-1 gap-3">
-      <summary class="cursor-pointer text-sm">Source files</summary>
+    <SourceContainer class="group grid min-w-0 grid-cols-1 gap-3">
+      {
+        !desktopSource && (
+          <summary class="cursor-pointer text-sm">Source files</summary>
+        )
+      }
       {
         sourceFiles.length > 1 ? (
           <fieldset class="mt-3 flex min-w-0 flex-wrap">
@@ -81,7 +95,11 @@ const sourceFiles = descriptor.files
                     class="sr-only"
                     type="radio"
                     name={`${descriptor.anchorId}-source-file`}
-                    checked={index === 0}
+                    checked={
+                      desktopSource
+                        ? `/${file.name}` === descriptor.activeFile
+                        : index === 0
+                    }
                   />
                   {file.name}
                 </label>
@@ -99,7 +117,7 @@ const sourceFiles = descriptor.files
           ))
         )
       }
-    </details>
+    </SourceContainer>
   </CodePlaygroundIsland>
 </section>
 

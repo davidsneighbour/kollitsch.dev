@@ -74,6 +74,37 @@ describe('CodePlayground component', () => {
     expect(src).toContain('loadPlayground(leaf, example)');
   });
 
+  it('places opt-in desktop source before the preview and selects the active file', async () => {
+    const container = await AstroContainer.create();
+    container.addServerRenderer({
+      name: '@astrojs/react',
+      renderer: reactRenderer,
+    });
+    container.addClientRenderer({
+      entrypoint: '@astrojs/react/client.js',
+      name: '@astrojs/react',
+    });
+    const html = await container.renderToString(CodePlayground, {
+      props: {
+        desktopSource: true,
+        example: 'corner-badges',
+        leaf: '2026/css-corner-icons',
+      },
+    });
+    const { document } = new JSDOM(html).window;
+    const source = document.querySelector('section[aria-label="Source files"]');
+    const preview = document.querySelector('iframe');
+    expect(source?.classList).toContain('hidden');
+    expect(source?.classList).toContain('lg:block');
+    expect(
+      source
+        ?.querySelector<HTMLInputElement>('input:checked')
+        ?.labels?.[0]?.textContent?.trim(),
+    ).toBe('styles.css');
+    expect(source?.nextElementSibling?.querySelector('iframe')).toBe(preview);
+    expect(document.querySelector('details')).toBeNull();
+  });
+
   it('loads Sandpack only through a dynamic import', () => {
     const island = readFileSync(
       path.join(here, 'CodePlaygroundIsland.tsx'),

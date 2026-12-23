@@ -1,7 +1,7 @@
 import state from './playground-state.json' with { type: 'json' };
 
 // Every query and event listener belongs to one preview instance.
-for (const demo of document.querySelectorAll('[data-moving-nav]')) {
+for (const demo of document.querySelectorAll('[data-tab-nav]')) {
   const navbar = demo.querySelector('.navbar');
   const status = demo.querySelector('[role="status"]');
   const buttons = [...demo.querySelectorAll('.nav-button')];

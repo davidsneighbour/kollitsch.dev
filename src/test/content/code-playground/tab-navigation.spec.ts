@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-const POST = '/blog/2026/moving-bottom-navigation/';
-const SELECTOR = '[data-playground-example="moving-nav"]';
+const POST = '/blog/2026/tab-navigation/';
+const SELECTOR = '[data-playground-example="tab-nav"]';
 
 test('navigation controls update the preview and reset restores all defaults', async ({
   page,

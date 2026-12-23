@@ -14,9 +14,9 @@ const files = Object.fromEntries(
     .map((name) => [name, readFileSync(`${directory}${name}`, 'utf8')]),
 );
 const descriptor = createDescriptor({
-  example: 'moving-nav',
+  example: 'tab-nav',
   files,
-  leaf: '2026/moving-bottom-navigation',
+  leaf: '2026/tab-navigation',
 });
 const defaults = JSON.parse(files['playground-state.json'] ?? '{}');
 let browser: Browser;
@@ -56,7 +56,7 @@ async function preview(
   return page;
 }
 
-describe('moving navigation example in a real browser', () => {
+describe('tab navigation example in a real browser', () => {
   beforeAll(async () => {
     browser = await chromium.launch({ channel: 'chrome', headless: true });
   });
@@ -155,7 +155,7 @@ describe('moving navigation example in a real browser', () => {
   it('keeps two roots independent in the same document', async () => {
     const page = await preview(defaults, 'no-preference', true);
     try {
-      const roots = page.locator('[data-moving-nav]');
+      const roots = page.locator('[data-tab-nav]');
       expect(await roots.count()).toBe(2);
       await roots
         .nth(0)

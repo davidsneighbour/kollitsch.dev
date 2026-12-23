@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "moving-nav",
-  "title": "Moving navigation playground",
+  "id": "tab-nav",
+  "title": "Tab navigation playground",
   "description": "Select an item, change the motion and the tab, or try another palette.",
   "runtime": "vanilla",
   "entry": "index.html",
@@ -9,7 +9,7 @@
   "state": "playground-state.json",
   "controls": "controls.json",
   "hooks": [
-    "[data-moving-nav]",
+    "[data-tab-nav]",
     ".navbar",
     ".nav-button"
   ],

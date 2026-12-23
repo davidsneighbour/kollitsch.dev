@@ -1,7 +1,7 @@
 ---
 fmContentType: blog
-title: A moving bottom navigation with CSS and a little JavaScript
-description: Build a bottom navigation whose tab slides to the selected item, with CSS transitions, a spring-like easing curve, and a playground to change it.
+title: A tab navigation with CSS and a little JavaScript
+description: Build a tab navigation whose active tab slides to the selected item, with CSS transitions, a spring-like easing curve, and a playground to change it.
 summary: A tab grows out of the bar and slides to the selected icon while the panel changes colour. CSS draws and animates the shape, and a few lines of JavaScript select the item.
 date: 2026-12-07T12:00:00+07:00
 draft: true
@@ -11,7 +11,7 @@ tags:
   - accessibility
   - code-playground
 cover:
-  src: postimages/postimage-for-moving-bottom-navigation.png
+  src: postimages/postimage-for-tab-navigation.png
   type: image
   title: "The bar with Notifications selected"
   alt: "A white navigation bar with four icons on a green panel. A tab rises from the bar behind the selected bell icon."
@@ -19,11 +19,11 @@ cover:
 
 import CodePlayground from "@components/content/sourcecode/CodePlayground.astro";
 
-A bottom navigation doesn't need an animation library to feel alive. In this one, a tab grows out of the bar and slides to the icon you select. The icon rises into the tab, and the panel above changes its colour. CSS does all the drawing and moving. JavaScript only says which item is selected.
+A tab navigation doesn't need an animation library to feel alive. In this one, a tab grows out of the bar and slides to the icon you select. The icon rises into the tab, and the panel above changes its colour. CSS does all the drawing and moving. JavaScript only says which item is selected.
 
 Select an icon to see it move, or change the settings below the preview:
 
-<CodePlayground leaf="2026/moving-bottom-navigation" example="moving-nav" />
+<CodePlayground leaf="2026/tab-navigation" example="tab-nav" />
 
 ## One number moves everything
 

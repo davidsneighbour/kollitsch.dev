@@ -13,7 +13,7 @@ describe('About page', () => {
   it('shows the portrait with a text alternative before the text', async () => {
     const src = await read('layouts/ContentPageAbout.astro');
 
-    expect(src).toContain('alt="Patrick Kollitsch"');
+    expect(src).toContain('alt="Caricature of Patrick Kollitsch');
     expect(src.indexOf('<Image')).toBeLessThan(src.indexOf('<slot />'));
   });
 

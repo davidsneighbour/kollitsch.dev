@@ -13,11 +13,28 @@ function run(html: string): string {
 describe('addHeadingAnchors', () => {
   it('appends an empty labelled anchor to h2 to h4 with an id', () => {
     const html = run('<h2 id="setup">Setup</h2>');
-    expect(html).toMatch(/^<h2 id="setup">Setup<a [^>]+><\/a><\/h2>$/);
+    expect(html).toMatch(
+      /^<h2 id="setup" aria-label="Setup">Setup<a [^>]+><\/a><\/h2>$/,
+    );
     expect(html).toContain('class="heading-anchor"');
     expect(html).toContain('href="#setup"');
-    expect(html).toContain('aria-label="Link to this section"');
+    expect(html).toContain('aria-label="Link to section: Setup"');
     expect(run('<h4 id="x">X</h4>')).toContain('href="#x"');
+  });
+
+  it('names the anchor and the heading after the full heading text', () => {
+    const html = run('<h3 id="c">Use  <code>git</code>\n<em>now</em></h3>');
+    expect(html).toContain('<h3 id="c" aria-label="Use git now">');
+    expect(html).toContain('aria-label="Link to section: Use git now"');
+  });
+
+  it('keeps an existing heading label and names an empty heading', () => {
+    expect(run('<h2 id="a" aria-label="Own">A</h2>')).toContain(
+      '<h2 id="a" aria-label="Own">',
+    );
+    expect(run('<h2 id="b"></h2>')).toContain(
+      '<h2 id="b"><a aria-label="Link to this section"',
+    );
   });
 
   it('skips h1, h5, and headings without an id', () => {

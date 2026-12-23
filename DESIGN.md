@@ -633,7 +633,7 @@ In light mode, prose headings inherit the surrounding reading colour instead of 
 
 * **Cover:** the single post cover is 2:1 and 21:9 from the `lg` breakpoint, so the first paragraph starts higher on wide screens. The breadcrumb sits between the cover and the title.
 * **Table of contents:** posts with 4 or more `h2` headings show a closed `<details>` "On this page" box above the body, styled like the breadcrumb bar (`bg-black/5`, `dark:bg-white/5`, `rounded-sm`). `h3` entries are indented and one step smaller.
-* **Section anchors:** `h2` to `h4` in post bodies carry a `#` anchor after the text: `gray-400` in light mode (`primary-500` on hover); in dark mode it follows the dark heading-link colours. It is hidden until the heading is hovered or the anchor has keyboard focus, and stays at 60% opacity on touch screens. It fades in over `150ms` with the prose-link easing; reduced motion removes the transition.
+* **Section anchors:** `h2` to `h4` in post bodies carry a `#` anchor after the text: `gray-400` in light mode (`primary-500` on hover); in dark mode it follows the dark heading-link colours. It is hidden until the heading is hovered or the anchor has keyboard focus, and stays at 60% opacity on touch screens. It fades in over `150ms` with the prose-link easing; reduced motion removes the transition. For screen readers, each anchor names its section ("Link to section: Setup"), and the heading keeps only its own text as its name (`src/utils/rehype-heading-anchors.ts`).
 * **Skip link:** "Skip to content" is the first focusable element on every page. It is visually hidden until focused, then shows top left as a `primary-700` box with white text (`primary-500` with `gray-950` in dark mode).
 
 ### Animated Rule (heading underlines & `<hr>`)

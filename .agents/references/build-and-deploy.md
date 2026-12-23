@@ -13,6 +13,8 @@ Read this when working on the build pipeline, generated assets, environment vari
 
 The pre-build step needs API tokens, which is why `AGENTS.md` forbids `npm run build` in sandboxed environments.
 
+Rendered posts are cached: Astro keeps the HTML of content collections in `.astro/data-store.json` (dev server) and `node_modules/.astro/data-store.json` (build). A change to a `remark` or `rehype` plugin in `src/utils/` does not clear them, so posts keep the old HTML in the dev server and in `npm run deploy`. After such a change, delete these two files, and restart the dev server with `touch RESTART`. Do not use `npm run clean:dev-cache` for this, because it also deletes the processed images in `node_modules/.astro/`.
+
 CSS minification: Vite minifies production CSS with Lightning CSS, using `build.cssTarget` as browser targets. Astro sets `build.target` to `esnext`, which leaves Lightning CSS without targets; it then folds `animation-timeline` into the `animation` shorthand, which browsers reject, so scroll-driven animations vanish from production only. `astro.config.ts` therefore sets `vite.build.cssTarget` from the `production` browserslist in `package.json` (`src/scripts/build/css-target.ts`). Keep that setting. The dev server does not minify, so check scroll-driven or other new CSS syntax in a production build: `npx astro build --outDir scratch/<name>` (inside the repository, because Astro renames files across the output folder), then delete the folder. See `documentation/development/css-minification.md`.
 
 ## Social (OG) images

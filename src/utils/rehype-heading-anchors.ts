@@ -9,6 +9,10 @@ const ANCHORED_HEADINGS = new Set(['h2', 'h3', 'h4']);
  * link adds no text to the heading. Astro's heading collection (and so the
  * table of contents) reads the heading text unchanged.
  *
+ * The label names the section, so that a list of links tells the anchors
+ * apart. The heading gets its own text as `aria-label`, because its name would
+ * otherwise include the label of the anchor.
+ *
  * The headings need ids before this runs: list Astro's `rehypeHeadingIds`
  * before this plugin in `astro.config.ts`.
  */
@@ -26,6 +30,17 @@ export function addHeadingAnchors(tree: Root): void {
   walk(tree.children);
 }
 
+function textOf(nodes: ElementContent[]): string {
+  return nodes
+    .map((node) => {
+      if (node.type === 'text') return node.value;
+      if (node.type !== 'element') return '';
+      const { alt } = node.properties ?? {};
+      return typeof alt === 'string' ? alt : textOf(node.children);
+    })
+    .join('');
+}
+
 function appendAnchor(heading: Element): void {
   const id = heading.properties?.id;
   if (typeof id !== 'string' || id.length === 0) return;
@@ -36,10 +51,12 @@ function appendAnchor(heading: Element): void {
       child.properties.className.includes('heading-anchor'),
   );
   if (hasAnchor) return;
+  const text = textOf(heading.children).replace(/\s+/g, ' ').trim();
+  if (text) heading.properties.ariaLabel ??= text;
   heading.children.push({
     children: [],
     properties: {
-      ariaLabel: 'Link to this section',
+      ariaLabel: text ? `Link to section: ${text}` : 'Link to this section',
       className: ['heading-anchor'],
       href: `#${id}`,
     },

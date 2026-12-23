@@ -5,6 +5,7 @@
  */
 import { getCollection } from 'astro:content';
 import Search from '@components/features/search/Search.astro';
+import { getTagGroup } from '@data/tag-groups.ts';
 import Layout from '@layouts/ContentPage.astro';
 import { formatDate, getPostsSortedByDraft } from '@utils/content.ts';
 import { getTags } from '@utils/tags.ts';
@@ -16,18 +17,23 @@ const post = {
   },
 };
 
-const tags = (await getTags({ order: 'count-desc', threshold: 1 })).map(
-  ({ aliases, count, label, url }) => ({
-    count,
-    label,
-    url,
-    ...(aliases && { aliases }),
-  }),
-);
+const allTags = await getTags({ order: 'count-desc', threshold: 1 });
+const tags = allTags.map(({ aliases, count, label, url }) => ({
+  count,
+  label,
+  url,
+  ...(aliases && { aliases }),
+}));
+// Topics only, as at the top of `/tags/`. The largest tags are series.
+const popularTags = allTags
+  .filter(({ id }) => getTagGroup(id) === 'topic')
+  .slice(0, 10);
 const recentPosts = getPostsSortedByDraft(await getCollection('blog')).slice(
   0,
   5,
 );
+const linkClass =
+  'inline-flex min-h-6 items-center underline underline-offset-2 hover:text-primary-800 pointer-coarse:min-h-11 dark:hover:text-primary-400';
 ---
 
 <Layout
@@ -38,21 +44,38 @@ const recentPosts = getPostsSortedByDraft(await getCollection('blog')).slice(
     queryParam="q"
     tags={tags}
   >
-    <Fragment slot="no-results">
+    <Fragment slot="start">
       <p>
-        You can also browse
+        Use quotes to find an exact phrase, for example
         <a
-          class="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-primary-800 pointer-coarse:min-h-11 dark:hover:text-primary-400"
-          href="/tags/"
-          >all tags</a
-        >
-        and the latest posts:
+          class={linkClass}
+          href="/find/?q=%22dark+mode%22"
+          >"dark mode"</a
+        >.
       </p>
+      <h2 class="mt-6 text-xl after:hidden">Popular tags</h2>
+      <ul class="mt-2 flex flex-wrap gap-x-4">
+        {popularTags.map(({ count, label, url }) => (
+          <li>
+            <a class={linkClass} href={url}>
+              #{label} ({count})
+            </a>
+          </li>
+        ))}
+        <li>
+          <a
+            class={linkClass}
+            href="/tags/"
+            >All tags</a
+          >
+        </li>
+      </ul>
+      <h2 class="mt-6 text-xl after:hidden">Latest posts</h2>
       <ul class="mt-2">
         {recentPosts.map((recent) => (
-          <li class="py-2">
+          <li class="py-1">
             <a
-              class="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-primary-800 pointer-coarse:min-h-11 dark:hover:text-primary-400"
+              class={linkClass}
               href={`/blog/${recent.id}/`}
               set:html={recent.data.title}
             />

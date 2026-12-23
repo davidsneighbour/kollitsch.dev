@@ -12,8 +12,9 @@ Renders the site search on `/find/`: a field, the matching tags, and a list of r
 | Field | Value |
 | --- | --- |
 | Component | `src/components/features/search/Search.astro` |
-| Data | the Pagefind index in `pagefind/` under `BASE_URL`; rules in [`src/utils/site-search.pure.ts`](../../../../src/utils/site-search.pure.ts) |
-| Tests | [`src/components/features/search/Search.test.ts`](../../../../src/components/features/search/Search.test.ts), [`src/utils/site-search.pure.test.ts`](../../../../src/utils/site-search.pure.test.ts), [`src/data/search-index.test.ts`](../../../../src/data/search-index.test.ts) |
+| Data | the Pagefind index in `pagefind/` under `BASE_URL`, and the word list `/find/words.json` (`src/pages/find/words.json.ts`) |
+| Logic | [`src/utils/site-search-engine.ts`](../../../../src/utils/site-search-engine.ts), with its rules in [`src/utils/site-search.pure.ts`](../../../../src/utils/site-search.pure.ts); the header search uses the same files |
+| Tests | [`src/components/features/search/Search.test.ts`](../../../../src/components/features/search/Search.test.ts), [`src/utils/site-search-engine.test.ts`](../../../../src/utils/site-search-engine.test.ts), [`src/utils/site-search.pure.test.ts`](../../../../src/utils/site-search.pure.test.ts), [`src/data/search-index.test.ts`](../../../../src/data/search-index.test.ts) |
 
 ## Props
 
@@ -23,7 +24,7 @@ Renders the site search on `/find/`: a field, the matching tags, and a list of r
 | `pageSize` | `number` | `10` | Results shown at first, and added by each "Show more results" |
 | `tags` | `SearchTag[]` | `[]` | Tags to offer above the results, in the order of their importance |
 
-The slot `no-results` holds what the page offers when a search finds nothing or fails.
+The slot `start` holds what the page offers before a search, and when a search finds nothing or fails.
 
 ## Usage
 
@@ -44,7 +45,7 @@ const tags = await getTags({ order: 'count-desc', threshold: 1 });
 ---
 
 <Search queryParam="q" pageSize={10} tags={tags}>
-  <p slot="no-results">Browse <a href="/tags/">all tags</a>.</p>
+  <p slot="start">Browse <a href="/tags/">all tags</a>.</p>
 </Search>
 ```
 
@@ -70,14 +71,19 @@ The index must exist in `dist/pagefind/`. `npm run build` creates it; after a ba
 
 - **Order:** results are in the order of relevance. Do not sort by date, because new weak matches would then be above better answers.
 - **URL:** the query is in the URL while the visitor types, so reload, Back, and shared links restore it. The number of loaded results is in the history state (`searchShown`), beside Astro's scroll position. Back restores both.
-- **Weak matches:** Pagefind shortens unknown words until something matches. `findMissingWords()` compares the query with the matched words of the first results. For a word without a real match, a search with quotes then looks through all results. When that finds nothing, the status says "No exact match", and the page shows at most five similar results (`MAX_WEAK_RESULTS`). A word with up to four letters must match itself, its plural, or a longer word that contains it, so "cors" does not match "core". "C#" and "C++" keep their symbols.
+- **All words:** a result must have all words of the query. Quotes search for an exact phrase. When pages have all words, the search stops here.
+- **Partial matches:** otherwise, `runSearch()` ignores filler words, such as "how" and "to", and looks for each other word. `pickBestWords()` then chooses the words that occur together. It prefers rare words, the last words of a question, and groups with more than two pages. The status names what happened, for example `No post has all words. 6 results for "git branch"` or `No match for "worktree". 47 results for "git"`.
+- **Typing errors:** a word with at least five letters and one wrong, missing, extra, or swapped letter is corrected with the words of titles and tags. The status asks `Did you mean "tailwind"?`, and the page shows those results.
+- **Similar words:** Pagefind shortens unknown words until something matches. Such a page is a result only when a word shares at least five letters, and half of the query word. At most five of them show (`MAX_WEAK_RESULTS`), as "similar results". "C#" and "C++" keep their symbols.
 - **Text of a result:** when the title matches the whole query, the description of the post shows. Otherwise the text is the passage with the most matches (`createPassage()`), with "…" where it is cut. The date shows for posts, and "Page" for pages.
-- **Lost connection:** Pagefind returns an empty list when it cannot download a part of the index. Before the page says that nothing matches, `checkConnection()` requests `pagefind-entry.json`, and the page shows the connection text if that fails.
-- **Tags:** tags that match the query show above the results. When the results are missing or weak and no tag matches, similar tags show instead, for example after a typing error.
-- **No results:** the page offers the single words of the query, and the content of the slot `no-results`. The same content shows when the index cannot be loaded; the next search tries again.
+- **Lost connection:** Pagefind returns an empty list when it cannot download a part of the index. Before it says that nothing matches, the engine requests `pagefind-entry.json`, and the page shows the connection text if that fails.
+- **Tags:** tags that match the query, or its corrected form, show above the results.
+- **Before a search, and without results:** the page shows the slot `start`: on `/find/`, a hint about phrases, the most used topic tags, and the latest posts. The same content shows when the index cannot be loaded; the next search tries again.
+- **Keys:** the up and down arrow keys move between the field and the results.
+- **Page title:** the query is in the title of the page, so that tabs and the history differ.
 - **Focus:** the field has focus when the page opens without a query. `Ctrl+K` or `Cmd+K` moves the focus to it. The clear button and Escape empty the field and keep the focus there. "Show more results" moves the focus to the first new result.
 - **Status:** the visible count changes with each search. A hidden element with `role="status"` gets the same text one second later, so that slow typing is not announced letter by letter. It also announces how many results show after "Show more results".
-- **Statistics:** one search sends one Matomo event with the final count, after the query stays the same for 1.5 seconds, after Enter, or when the visitor opens a result. Queries with one or two letters, and restored searches, send none.
+- **Statistics:** one search sends one Matomo event with the number of pages that have all words, or 0 when the search had to change the query, after the query stays the same for 1.5 seconds, after Enter, or when the visitor opens a result. Queries with one or two letters, and restored searches, send none.
 - **Without JavaScript:** a short text with links to the posts and tags replaces the search.
 
-The compact search in the navigation bar is [`PageFind`](../../layout/header/search/page-find.md).
+The search in the navigation bar is [`PageFind`](../../layout/header/search/page-find.md).

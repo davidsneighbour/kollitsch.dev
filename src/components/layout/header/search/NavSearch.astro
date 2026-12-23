@@ -319,10 +319,8 @@ const searchInputId = `${componentId}-search-input`;
     }
 
     const getInput = () => {
-      // The fallback slot content carries [data-nav-search-input], but a
-      // slotted replacement (e.g. PageFind's <pagefind-searchbox>) renders
-      // its own undecorated <input> instead, so fall back to finding it by
-      // its position inside the panel.
+      // The fallback slot content and PageFind carry [data-nav-search-input].
+      // Another replacement may not, so fall back to the first field.
       const input =
         root.querySelector('[data-nav-search-input]') ??
         panel.querySelector('input, textarea');
@@ -469,6 +467,14 @@ const searchInputId = `${componentId}-search-input`;
      */
     const openSearch = () => {
       if (isOpen) {
+        return;
+      }
+
+      // The search page has a field of its own, so a second one is not needed.
+      const pageField = document.querySelector('[data-search-input]');
+      if (pageField instanceof HTMLInputElement) {
+        pageField.focus();
+        pageField.select();
         return;
       }
 
@@ -630,15 +636,6 @@ const searchInputId = `${componentId}-search-input`;
     unsubscribeOpen = tinykeys(window, {
       [SEARCH_OPEN_KEY]: (event) => {
         event.preventDefault();
-        // The search page has a larger field of its own.
-        const field = document.querySelector<HTMLInputElement>(
-          '[data-search-input]',
-        );
-        if (field) {
-          field.focus();
-          field.select();
-          return;
-        }
         document
           .querySelector('[data-nav-search-root]')
           ?.dispatchEvent(new CustomEvent('nav-search:open'));
@@ -652,3 +649,12 @@ const searchInputId = `${componentId}-search-input`;
     unsubscribeOpen = undefined;
   });
 </script>
+
+<style>
+  /* The search needs its script. */
+  @media (scripting: none) {
+    [data-nav-search-toggle] {
+      display: none;
+    }
+  }
+</style>

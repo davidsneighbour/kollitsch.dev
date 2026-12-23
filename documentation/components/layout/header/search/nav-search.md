@@ -91,7 +91,8 @@ An inline script (scoped per instance via a random `data-component-id`) manages 
 - Hides the `<nav>` behind `invisible`, `pointer-events-none`, `aria-hidden`, and `inert` while the panel is open, so it cannot receive focus or be announced.
 - Hides every other control in the right region (for example the mobile menu button and theme toggle) behind `invisible` and `inert` while the panel is open. Only the search toggle, which acts as the close button, stays visible above the panel. The controls are looked up on every render, because callers may replace them.
 - Moves focus into the first focusable field inside the `search` slot on open (via `requestAnimationFrame`, selecting existing text if the field supports `.select()`), and restores focus to whichever element had it before opening (or the toggle button, as a fallback) on close.
-- Opens with `Ctrl+K` or `Cmd+K` (event `nav-search:open`). On a page with its own search field, such as `/find/`, the shortcut moves the focus to that field.
+- Opens with `Ctrl+K` or `Cmd+K` (event `nav-search:open`). On a page with its own search field, such as `/find/`, the button and the shortcut move the focus to that field, and the panel stays closed.
+- The button is hidden without JavaScript.
 - Closes on `Escape` and on any click outside the search surface or toggle button.
 - Continuously measures the outer wrapper's width (on `resize` and via a `ResizeObserver`) and writes it to the `searchOuterWidthVarName` CSS custom property on the search panel, so consumers can size the panel relative to the bar's own width.
 

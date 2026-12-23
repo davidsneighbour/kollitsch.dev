@@ -16,7 +16,7 @@ beforeAll(async () => {
   $ = load(
     await container.renderToString(Search, {
       props: { pageSize: 5, queryParam: 'query', tags },
-      slots: { 'no-results': '<p id="ways-on">Ways on</p>' },
+      slots: { start: '<p id="ways-on">Ways on</p>' },
     }),
   );
   source = await fs.readFile(
@@ -34,7 +34,7 @@ describe('Search component', () => {
     const root = $('[data-site-search]');
     expect(root.attr('data-page-size')).toBe('5');
     expect(root.attr('data-query-param')).toBe('query');
-    expect(root.attr('data-bundle-path')).toBe('/pagefind/');
+    expect(root.attr('data-base')).toBe('');
     expect(JSON.parse(root.attr('data-tags') ?? '')).toEqual(tags);
   });
 
@@ -49,7 +49,7 @@ describe('Search component', () => {
   });
 
   it('hides the controls that need a query, and the ways on', () => {
-    for (const name of ['clear', 'more', 'tags', 'help', 'shorter']) {
+    for (const name of ['clear', 'more', 'tags', 'help']) {
       expect($(`[data-search-${name}]`).attr('hidden')).toBeDefined();
     }
     expect($('[data-search-help] #ways-on')).toHaveLength(1);
@@ -67,13 +67,13 @@ describe('Search component', () => {
     expect(source).toContain('withQuery(window.location.href, param, query)');
   });
 
-  it('checks the connection before it says that nothing matches', () => {
-    expect(source).toContain(
-      'if (found.length === 0 || isWeak) await checkConnection()',
+  it('never inserts HTML from the index', async () => {
+    const engine = await fs.readFile(
+      path.join(process.cwd(), 'src/utils/site-search-engine.ts'),
+      'utf8',
     );
-  });
-
-  it('never inserts HTML from the index', () => {
-    expect(source).not.toMatch(/innerHTML|insertAdjacentHTML|set:html/);
+    expect(source + engine).not.toMatch(
+      /innerHTML|insertAdjacentHTML|set:html/,
+    );
   });
 });

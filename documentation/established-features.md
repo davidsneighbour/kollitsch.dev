@@ -126,6 +126,8 @@ Date: 14 November 2026. Decision: Use compact navigation below a 48rem header co
 
 The menu reports its expanded state, makes closed content inert, supports Escape with focus restoration, and closes when search opens. Preserve these interaction and accessibility states during future layout work.
 
+Date: 23 December 2026. Decision: On phones, the header search always shows the link `All results for "..."` while there is text in the field (issue #2311). Reason: The site owner relies on it as the way from the quick results to `/find/`. Change rule: Do not hide, move, or replace the link. Keep it outside the scrolling list, at least 44px high, and above an open phone keyboard. `src/components/layout/header/search/PageFind.test.ts` and `src/test/layout/header/HeaderSearch.spec.ts` check this.
+
 ## Small scrolled mobile brand
 
 Date: 14 November 2026, updated 26 November 2026. Decision: Compact navigation shows the brand combination mark at 1.75rem high, shown only after the large title leaves view (issue #2244). Since 26 November 2026 the brand is the combination mark from `src/brand/kollitsch-brand/` instead of Changa One text, in both the compact and the wide layout, at the site owner's request (issue #2256). Since 11 December 2026 the brand appears through the wordmark hand-over while the large title scrolls away (see "Brand logo header title", issue #2278). Reason: The normal mobile sticky header should remain one row, with the logo left and the three controls right. Change rule: Preserve the initial large-title view, the full combination mark, and minimum control targets. At enlarged text sizes the logo scales down to the available width.

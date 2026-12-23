@@ -5,15 +5,15 @@ created: 2026-07-27T00:00:00+07:00
 updated: 2026-12-23T00:00:00+07:00
 ---
 
-Embeds the Pagefind search box widget and themes it to match the site's design tokens.
+The quick search in the header: a field with a list of the first results, and a link to all results on `/find/`.
 
 ## File locations
 
 | Field | Value |
 | --- | --- |
 | Component | `src/components/layout/header/search/PageFind.astro` |
-| Data | none |
-| Tests | [`src/components/layout/header/search/PageFind.test.ts`](../../../../../src/components/layout/header/search/PageFind.test.ts) |
+| Data | [`src/utils/site-search-engine.ts`](../../../../../src/utils/site-search-engine.ts), shared with the [search page](../../../features/search/search.md) |
+| Tests | [`src/components/layout/header/search/PageFind.test.ts`](../../../../../src/components/layout/header/search/PageFind.test.ts), [`src/test/layout/header/HeaderSearch.spec.ts`](../../../../../src/test/layout/header/HeaderSearch.spec.ts) |
 
 ## Props
 
@@ -28,19 +28,19 @@ Embeds the Pagefind search box widget and themes it to match the site's design t
 import PageFind from '@components/layout/header/search/PageFind.astro';
 ---
 
-<div id="pagefind-container">
-  <PageFind />
-</div>
+<PageFind />
 ```
+
+Use the component once per page, because the list has a fixed `id`. `Header.astro` puts it into the slot `search` of [`NavSearch`](nav-search.md).
 
 ## Behaviour
 
-Renders a `<pagefind-searchbox>` custom element, a global `<style>` block that maps Pagefind's `--pf-*` CSS custom properties onto the site's design tokens (colours, shadows, typography, sizing, and dark-mode overrides scoped to `#pagefind-container`), and loads `/pagefind/pagefind-component-ui.js` as a module script plus its stylesheet `/pagefind/pagefind-component-ui.css`.
-
-`npx astro build` must have run at least once before these Pagefind assets exist in `dist/`; the component does not generate them itself.
-
-The last row of the list is the link `All results for "..."`, which opens the [search page](../../../features/search/search.md) with the same query. Pagefind has no option for this, so the script of the component adds the link to the rendered box. Tab moves from the field to the link, and Enter opens it when nothing was found. Otherwise, Enter opens the selected result.
+- **Engine:** the search rules, texts, and highlights are the same as on `/find/`. The component does not use the interface of Pagefind (`pagefind-component-ui.js`). Nothing is downloaded before the first search.
+- **Link to all results:** the last row is `All results for "..."`. It MUST always be visible while there is text in the field, above all on phones (protected rule in `DESIGN.md`, issue #2311). It is outside the scrolling list, and the script limits the height of the panel to the part of the screen above an open keyboard (`visualViewport`).
+- **Enter:** the field is in a normal form, so Enter opens `/find/` with the query. Enter opens a result only when the visitor chose it with the arrow keys. No result is selected at first.
+- **Tab:** moves from the field to the link to all results. The list closes when the focus leaves the form.
+- **Status:** a line above the results shows when the search changed the query, found nothing, or failed. A hidden element with `role="status"` announces every result count after a pause.
 
 ## Extending
 
-To restyle the search results dropdown, adjust the `--pf-*` custom properties in the `<style>` block rather than overriding Pagefind's own CSS, since the widget reads its appearance entirely from those variables.
+The list shows seven results (`MAX_RESULTS`). Change the search rules in the shared files, not here, so that both searches stay equal.

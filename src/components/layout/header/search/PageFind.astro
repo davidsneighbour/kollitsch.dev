@@ -1,234 +1,296 @@
 ---
+import Icon from '@components/shared/elements/Icon.astro';
+
 export interface Props {
   /** Page with all results. Gets the query in the parameter `q` */
   resultsPage?: string;
 }
 
 const { resultsPage = '/find/' }: Props = Astro.props;
+const listId = 'header-search-results';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<pagefind-searchbox
-  style="width: 100%;"
-  data-results-page={resultsPage}
-></pagefind-searchbox>
-<style is:global>
-  @reference "@styles/theme.css";
-  #pagefind-container {
-    /* Colors */
-    --pf-text: var(--color-gray-900);
-    --pf-text-secondary: var(--color-gray-500);
-    --pf-text-muted: var(--color-gray-500);
-    --pf-background: var(--color-white);
-    --pf-border: var(--color-gray-200);
-    --pf-border-focus: var(--color-gray-400);
-    --pf-skeleton: var(--color-gray-200);
-    --pf-skeleton-shine: var(--color-gray-100);
-    --pf-hover: var(--color-gray-100);
-    --pf-mark: var(--color-gray-900);
-    --pf-scroll-shadow: color-mix(in oklab, var(--color-black) 8%, transparent);
-
-    /* Shadows */
-    --pf-shadow-sm: var(--shadow-sm);
-    --pf-shadow-md: var(--shadow-md);
-    --pf-shadow-lg: var(--shadow-lg);
-
-    /* Error states */
-    --pf-error-bg: var(--color-red-50);
-    --pf-error-border: var(--color-red-200);
-    --pf-error-text: var(--color-red-600);
-    --pf-error-text-secondary: var(--color-red-700);
-
-    /* Focus ring */
-    --pf-outline-focus: var(--color-brand-main-accent);
-    --pf-outline-width: calc(var(--spacing) * 0.5);
-    --pf-outline-offset: calc(var(--spacing) * 0.5);
-
-    /* Typography */
-    --pf-font: var(--font-sans);
-
-    /* Sizing */
-    --pf-input-height: calc(var(--spacing) * 9);
-    --pf-input-font-size: var(
-      --text-base
-    ); /* Keep at 16px+ to prevent iOS auto-zoom on focus */
-    --pf-summary-font-size: var(--text-2xl);
-    --pf-result-title-font-size: var(--text-2xl);
-    --pf-result-excerpt-font-size: var(--text-2xl);
-
-    /* Results layout */
-    --pf-results-display: flex;
-    --pf-results-flex-direction: column;
-    --pf-results-flex-wrap: nowrap;
-    --pf-results-columns: none; /* grid-template-columns value, used when display is grid */
-    --pf-results-gap: calc(var(--spacing) * 2);
-
-    --pf-border-radius: var(--radius-sm);
-    --pf-image-width: calc(var(--spacing) * 16);
-    --pf-image-height: calc(var(--spacing) * 12);
-
-    /* Icons (SVG data URIs) */
-    /* --pf-icon-search: url("data:image/svg+xml,...");
-    --pf-icon-arrow: url("data:image/svg+xml,..."); */
-
-    /* Modal */
-    --pf-modal-backdrop: color-mix(
-      in oklab,
-      var(--color-black) 50%,
-      transparent
-    );
-    --pf-modal-max-width: calc(var(--spacing) * 140);
-    --pf-modal-max-height: min(80dvh, calc(var(--spacing) * 200));
-    --pf-modal-top: 10dvh;
-
-    /* Searchbox dimensions */
-    --pf-searchbox-dropdown-max-height: calc(var(--spacing) * 80);
-
-    /* Dropdown settings */
-    --pf-dropdown-max-height: calc(var(--spacing) * 70);
-    --pf-dropdown-z-index: var(--z-50);
-  }
-  /*
-   * NavSearch feeds the panel's full outer width into
-   * --pf-searchbox-max-width (see searchOuterWidthVarName in Header.astro),
-   * which is why the searchbox and its results dropdown otherwise stretch
-   * edge-to-edge. On larger screens, cap it back down to a readable
-   * measure. The cap is in `ch`, so it must be set where `ch` resolves
-   * against the searchbox's own font size, not the surrounding nav bar's -
-   * hence redefining font-size on the component itself before using `ch`.
-   */
-
-  @media (min-width: 64rem) {
-    #pagefind-container pagefind-searchbox {
-      font-size: var(--pf-input-font-size);
-    }
-
-    #pagefind-container {
-      --pf-searchbox-max-width: 65ch;
-    }
-  }
-
-  .nav-search-all {
-    @apply flex min-h-11 shrink-0 items-center border-t border-gray-200 px-3 py-2 text-base wrap-anywhere text-gray-900 underline underline-offset-2 hover:bg-gray-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800;
-  }
-
-  [data-theme="dark"] #pagefind-container {
-    --pf-text: var(--color-gray-200);
-    --pf-text-secondary: var(--color-gray-400);
-    --pf-text-muted: var(--color-gray-400);
-    --pf-background: var(--color-gray-900);
-    --pf-border: var(--color-gray-700);
-    --pf-border-focus: var(--color-gray-600);
-    --pf-skeleton: var(--color-gray-800);
-    --pf-skeleton-shine: var(--color-gray-700);
-    --pf-hover: var(--color-gray-800);
-    --pf-mark: var(--color-gray-200);
-    --pf-scroll-shadow: color-mix(
-      in oklab,
-      var(--color-white) 10%,
-      transparent
-    );
-    --pf-outline-focus: var(--color-brand-main-accent);
-
-    --pf-shadow-sm: var(--shadow-sm);
-    --pf-shadow-md: var(--shadow-md);
-    --pf-shadow-lg: var(--shadow-lg);
-
-    --pf-error-bg: var(--color-red-950);
-    --pf-error-border: var(--color-red-900);
-    --pf-error-text: var(--color-red-400);
-    --pf-error-text-secondary: var(--color-red-500);
-  }
-</style>
-<script
-  is:inline
-  src="/pagefind/pagefind-component-ui.js"
-  type="module"
-></script>
-<!-- `npx astro build` must have run once to generate the pagefind styles in the dist directory -->
-<link
-  href="/pagefind/pagefind-component-ui.css"
-  rel="stylesheet"
+{/* A normal form, so Enter opens the page with all results. */}
+<form
+  action={resultsPage}
+  class="typography-ui relative w-full"
+  data-base={base}
+  data-header-search
 >
+  <Icon
+    name="lucide:search"
+    class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-gray-600 dark:text-gray-400"
+    aria-hidden="true"
+  />
+  <input
+    type="search"
+    name="q"
+    role="combobox"
+    aria-label="Search posts and pages"
+    aria-autocomplete="list"
+    aria-controls={listId}
+    aria-expanded="false"
+    inputmode="search"
+    enterkeyhint="search"
+    autocomplete="off"
+    spellcheck="false"
+    placeholder="Search"
+    class="h-10 w-full min-w-0 rounded-md border border-input bg-white py-1 pr-3 pl-9 text-base text-gray-900 outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-gray-600 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-hidden pointer-coarse:h-11 dark:bg-gray-900 dark:text-gray-200 dark:placeholder:text-gray-400 [&::-webkit-search-cancel-button]:hidden"
+    data-nav-search-input
+  >
+  <div
+    class="absolute inset-x-0 top-full z-50 mt-1 flex max-h-96 flex-col overflow-hidden rounded-md border border-gray-200 bg-white text-gray-900 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+    data-header-search-panel
+    hidden
+  >
+    <p
+      class="shrink-0 px-3 py-2 text-sm wrap-anywhere text-gray-600 dark:text-gray-400"
+      data-header-search-status
+    ></p>
+    <ul
+      id={listId}
+      role="listbox"
+      aria-label="Search results"
+      tabindex="-1"
+      class="min-h-0 overflow-y-auto overscroll-contain"
+      data-header-search-list
+      data-lenis-prevent
+    ></ul>
+    {/*
+     * Always visible while there is text in the field, above all on phones:
+     * never hide it, and never move it into the scrolling list. See DESIGN.md
+     * and `src/test/layout/header/HeaderSearch.spec.ts`.
+     */}
+    <a
+      class="flex min-h-11 shrink-0 items-center border-t border-gray-200 px-3 py-2 text-base underline underline-offset-2 hover:bg-gray-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring dark:border-gray-700 dark:hover:bg-gray-800"
+      href={resultsPage}
+      data-header-search-all
+    >
+      <span class="line-clamp-2 wrap-anywhere">All results</span>
+    </a>
+  </div>
+  <p
+    role="status"
+    class="sr-only"
+    data-header-search-announcer
+  ></p>
+</form>
+
+<template data-header-search-template>
+  <li role="presentation">
+    <a
+      role="option"
+      aria-selected="false"
+      tabindex="-1"
+      class="block px-3 py-2 text-gray-900 hover:bg-gray-100 dark:text-gray-200 aria-selected:bg-gray-100 aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-ring dark:hover:bg-gray-800 dark:aria-selected:bg-gray-800"
+    >
+      <span
+        class="block text-base wrap-anywhere"
+        data-title
+      ></span>
+      <span
+        class="line-clamp-1 text-sm wrap-anywhere text-gray-600 dark:text-gray-400"
+        data-text
+      ></span>
+    </a>
+  </li>
+</template>
 
 <script>
-  import { withQuery } from '@utils/site-search.pure.ts';
+  import { splitWords, withQuery } from '@utils/site-search.pure.ts';
+  import {
+    appendParts,
+    createResultView,
+    getSearchIndex,
+    runSearch,
+  } from '@utils/site-search-engine.ts';
 
-  /**
-   * Adds the link to all results below the quick results. Pagefind renders its
-   * search box itself, and has no option for this.
-   */
-  function initAllResults(box: HTMLElement): void {
-    if (box.dataset['allResultsBound'] === 'true') return;
-    box.dataset['allResultsBound'] = 'true';
+  const TYPING_PAUSE = 300;
+  /** Screen readers hear a result only after the visitor stops typing. */
+  const ANNOUNCE_PAUSE = 1000;
+  const MAX_RESULTS = 7;
+  /** Room for two results and the link, also above a phone keyboard. */
+  const MIN_HEIGHT = 160;
+  const MAX_HEIGHT = 384;
 
-    const link = document.createElement('a');
-    link.className = 'nav-search-all';
+  function initHeaderSearch(form: HTMLFormElement): void {
+    if (form.dataset['headerSearchBound'] === 'true') return;
+    const find = <T extends Element>(name: string) =>
+      form.querySelector<T>(`[data-header-search-${name}]`);
+    const input = form.querySelector('input');
+    const panel = find<HTMLElement>('panel');
+    const status = find<HTMLElement>('status');
+    const list = find<HTMLElement>('list');
+    const all = find<HTMLAnchorElement>('all');
+    const allText = all?.querySelector('span');
+    const announcer = find<HTMLElement>('announcer');
+    const template = document.querySelector<HTMLTemplateElement>(
+      '[data-header-search-template]',
+    );
+    if (
+      !(input && panel && status && list) ||
+      !(all && allText && announcer && template)
+    ) {
+      console.error('header-search: incomplete markup', { form });
+      return;
+    }
+    form.dataset['headerSearchBound'] = 'true';
 
-    const update = (input: HTMLInputElement) => {
-      const query = input.value.trim();
-      const page = new URL(
-        box.dataset['resultsPage'] ?? '/find/',
-        window.location.href,
-      );
-      link.href = withQuery(page.href, 'q', query);
-      link.textContent = `All results for "${query}"`;
-      link.hidden = query === '';
-      // Pagefind can render its box again, which removes the link.
-      const results = box.querySelector('.pf-searchbox-dropdown');
-      const footer = results?.querySelector('.pf-searchbox-footer') ?? null;
-      if (results && link.parentElement !== results)
-        results.insertBefore(link, footer);
+    const index = getSearchIndex(form.dataset['base'] ?? '');
+    // Each search gets a number, so that a slow answer never replaces a newer one.
+    let run = 0;
+    let active = -1;
+    let typingTimer = 0;
+    let announceTimer = 0;
+
+    const options = () => [
+      ...list.querySelectorAll<HTMLAnchorElement>('[role="option"]'),
+    ];
+
+    const select = (next: number) => {
+      active = next;
+      options().forEach((option, position) => {
+        option.setAttribute('aria-selected', String(position === active));
+      });
+      const option = options()[active];
+      if (option) {
+        input.setAttribute('aria-activedescendant', option.id);
+        option.scrollIntoView({ block: 'nearest' });
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
     };
 
-    box.addEventListener('input', (event) => {
-      if (event.target instanceof HTMLInputElement) update(event.target);
+    /** Keeps the link to all results above the keyboard of a phone. */
+    const fit = () => {
+      if (panel.hidden) return;
+      const view = window.visualViewport;
+      const bottom = view ? view.offsetTop + view.height : window.innerHeight;
+      const space = bottom - panel.getBoundingClientRect().top - 8;
+      panel.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, space))}px`;
+    };
+
+    const toggle = (isOpen: boolean) => {
+      panel.hidden = !isOpen;
+      input.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) fit();
+      else select(-1);
+    };
+
+    const showStatus = (text: string, isVisible: boolean) => {
+      status.textContent = text;
+      status.hidden = !isVisible;
+      window.clearTimeout(announceTimer);
+      announceTimer = window.setTimeout(() => {
+        announcer.textContent = text;
+      }, ANNOUNCE_PAUSE);
+    };
+
+    const search = async (query: string, current: number) => {
+      try {
+        const answer = await runSearch(index, query);
+        const page = await Promise.all(
+          answer.results.slice(0, MAX_RESULTS).map((result) => result.data()),
+        );
+        if (current !== run) return;
+        list.replaceChildren(
+          ...page.map((data, position) => {
+            const item = template.content.firstElementChild?.cloneNode(
+              true,
+            ) as HTMLElement;
+            const view = createResultView(data, answer.query);
+            const option = item.querySelector('a');
+            const title = item.querySelector<HTMLElement>('[data-title]');
+            const text = item.querySelector<HTMLElement>('[data-text]');
+            if (option) {
+              option.href = view.url;
+              option.id = `${list.id}-${position}`;
+            }
+            if (title) appendParts(title, view.title);
+            if (text) appendParts(text, view.text);
+            return item;
+          }),
+        );
+        list.scrollTop = 0;
+        select(-1);
+        // The usual case needs no text, because the list shows the results.
+        showStatus(
+          answer.status,
+          answer.query !== query || page.length === 0 || answer.isSimilar,
+        );
+      } catch (error) {
+        if (current !== run) return;
+        console.error('header-search: search failed', error);
+        list.replaceChildren();
+        showStatus('The search could not be loaded. Please try again.', true);
+      }
+      fit();
+    };
+
+    const update = () => {
+      const query = input.value.trim();
+      run += 1;
+      window.clearTimeout(typingTimer);
+      if (splitWords(query).length === 0) {
+        list.replaceChildren();
+        showStatus('', false);
+        toggle(false);
+        return;
+      }
+      const page = new URL(form.action, window.location.href);
+      all.href = withQuery(page.href, input.name, query);
+      allText.textContent = `All results for "${query}"`;
+      if (list.childElementCount === 0) {
+        status.textContent = 'Searching...';
+        status.hidden = false;
+      }
+      toggle(true);
+      typingTimer = window.setTimeout(search, TYPING_PAUSE, query, run);
+    };
+
+    input.addEventListener('input', update);
+    input.addEventListener('focus', () => {
+      if (panel.hidden && input.value.trim() !== '') update();
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.isComposing || panel.hidden) return;
+      const count = options().length;
+      if (event.key === 'ArrowDown' && count > 0) {
+        event.preventDefault();
+        select(Math.min(active + 1, count - 1));
+      } else if (event.key === 'ArrowUp' && count > 0) {
+        event.preventDefault();
+        select(Math.max(active - 1, -1));
+      } else if (event.key === 'Enter' && active >= 0) {
+        // Without a selected result, the form opens all results.
+        event.preventDefault();
+        options()[active]?.click();
+      }
+    });
+    form.addEventListener('submit', (event) => {
+      if (splitWords(input.value).length === 0) event.preventDefault();
+    });
+    form.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && !form.contains(next)) toggle(false);
     });
 
-    // Runs before Pagefind, which closes the list on Tab, and does nothing on
-    // Enter when it found nothing.
-    box.addEventListener(
-      'keydown',
-      (event) => {
-        const input = box.querySelector('input');
-        if (!input || !box.querySelector('.pf-searchbox.open')) return;
-        // Not the Tab from below, which closes the list.
-        const isInField = event.isTrusted && event.target === input;
-        const goesToLink = isInField && event.key === 'Tab' && !event.shiftKey;
-        const goesBack =
-          event.target === link && event.key === 'Tab' && event.shiftKey;
-        const opensLink =
-          isInField &&
-          event.key === 'Enter' &&
-          box.querySelector('.pf-searchbox-empty:not([hidden])') !== null;
-        if (!(goesToLink || goesBack || opensLink) || link.hidden) return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (goesToLink) link.focus();
-        else if (goesBack) input.focus();
-        else link.click();
-      },
-      { capture: true },
-    );
-
-    // Pagefind closes the list only from its own field.
-    box.addEventListener('focusout', (event) => {
-      if (event.target !== link) return;
-      if (
-        event.relatedTarget instanceof Node &&
-        box.contains(event.relatedTarget)
-      )
-        return;
-      box
-        .querySelector('input')
-        ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+    const controller = new AbortController();
+    const { signal } = controller;
+    window.visualViewport?.addEventListener('resize', fit, { signal });
+    // The header gets another height when the page scrolls.
+    document.addEventListener('nav-search:layout', fit, { signal });
+    document.addEventListener('astro:before-swap', () => controller.abort(), {
+      once: true,
     });
   }
 
   document.addEventListener('astro:page-load', () => {
-    for (const box of document.querySelectorAll<HTMLElement>(
-      'pagefind-searchbox',
+    for (const form of document.querySelectorAll<HTMLFormElement>(
+      '[data-header-search]',
     )) {
-      initAllResults(box);
+      initHeaderSearch(form);
     }
   });
 </script>

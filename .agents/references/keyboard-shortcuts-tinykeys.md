@@ -64,7 +64,7 @@ Keys are matched against `KeyboardEvent.key` and `KeyboardEvent.code`. Use `code
 | `$mod+K` | Open the header search, or go to the field on `/find/` | `src/components/layout/header/search/NavSearch.astro` (`SEARCH_OPEN_KEY` constant) |
 | `Shift+A` | Restore hidden dev bar | `src/components/devtools/Breakpoints.astro` (`DEVBAR_SHOW_KEY` constant at top of file) |
 
-Do not use a single letter or character for a visitor shortcut, because speech input can start it by accident (WCAG 2.1.4). The Pagefind search box has its own `mod+k` listener, which can only reach its field while the header search is open.
+Do not use a single letter or character for a visitor shortcut, because speech input can start it by accident (WCAG 2.1.4).
 
 ### Changing a shortcut
 

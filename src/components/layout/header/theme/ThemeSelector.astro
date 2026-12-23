@@ -289,9 +289,7 @@ const { defaultTheme = 'dark' }: Props = Astro.props;
     activeRun += 1;
     const run = activeRun;
     const rect = origin?.getBoundingClientRect();
-    const originX = rect
-      ? (rect.left + rect.width / 2) / window.innerWidth
-      : 1;
+    const originX = rect ? (rect.left + rect.width / 2) / window.innerWidth : 1;
     const plan = createCurtainPlan(originX);
 
     // Set before the old snapshot is taken: it suspends other view

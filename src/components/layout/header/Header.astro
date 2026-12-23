@@ -56,7 +56,6 @@ if (!activeItem && import.meta.env.DEV) {
     openSearchLabel="Open site search"
     closeSearchLabel="Close site search"
     searchRegionLabel="Site search"
-    searchOuterWidthVarName="--pf-searchbox-max-width"
     centerClass="justify-end"
     rightClass="shrink-0 pr-3"
   >
@@ -179,12 +178,7 @@ if (!activeItem && import.meta.env.DEV) {
     </Fragment>
 
     <Fragment slot="search">
-      <div
-        class="flex w-full items-center gap-3"
-        id="pagefind-container"
-      >
-        <PageFind />
-      </div>
+      <PageFind />
     </Fragment>
   </NavSearch>
   <ProgressBar
@@ -702,17 +696,13 @@ if (!activeItem && import.meta.env.DEV) {
 
   /*
    * The search panel itself (`[data-nav-search-panel]`) still spans the
-   * full header width - that's needed so NavSearch's ResizeObserver can
-   * feed an accurate width into --pf-searchbox-max-width (see PageFind.astro).
-   * Without this, the glass surface behind the (now width-capped) searchbox
-   * would stay stretched full-width too, leaving a large empty gap to its
-   * right. Cap the surface itself to match the searchbox's capped width plus
-   * its icon/close-button gutters (pl-3 + pr-17 = 5rem), and pin it to the
-   * right so it stays anchored under the toggle button it opened from.
+   * full header width, so that it covers the navigation. On larger screens,
+   * cap the surface to a readable width, and pin it to the
+   * right, so it stays anchored under the toggle button it opened from.
    */
   @media (min-width: 64rem) {
     [data-nav-search-surface] {
-      font-size: var(--pf-input-font-size);
+      font-size: var(--text-base);
       max-width: calc(65ch + 5rem);
       margin-inline-start: auto;
     }

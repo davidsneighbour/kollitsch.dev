@@ -1,9 +1,13 @@
 /**
- * Rules for the site search on `/find/`. Pure, so that the browser script in
- * `Search.astro` and the unit tests share one implementation.
+ * Rules for the site search on `/find/` and in the header. Pure, so that both
+ * searches and the unit tests share one implementation.
  */
 
-import { normaliseTagLabel, searchTagLabels } from './tag-search.pure.ts';
+import {
+  isWithinOneEdit,
+  normaliseTagLabel,
+  searchTagLabels,
+} from './tag-search.pure.ts';
 
 export interface SearchTag {
   aliases?: string[];
@@ -26,7 +30,7 @@ const WORD_ENDING =
 /** Words up to this length are often the start of an unrelated word. */
 const SHORT_WORD = 4;
 
-/** Pagefind always returns something similar. More than this is noise. */
+/** Words that only begin like the query are a guess, so show few of them. */
 export const MAX_WEAK_RESULTS = 5;
 
 /** Length of a passage in words. The page cuts it after two lines. */
@@ -210,24 +214,6 @@ export function createPassage(
   return joinParts(parts);
 }
 
-/** Status text for a finished search. */
-export function describeResults(
-  query: string,
-  total: number,
-  missingWords: readonly string[] = [],
-): string {
-  // Quotes around a phrase are part of the query syntax.
-  const name = `"${query.replace(/^"+|"+$/g, '')}"`;
-  if (total === 0) return `No results for ${name}.`;
-  const noun = total === 1 ? 'result' : 'results';
-  if (missingWords.length === 0) return `${total} ${noun} for ${name}`;
-  const isWholeQuery = missingWords.length === new Set(splitWords(query)).size;
-  const words = missingWords.map((word) => `"${word}"`).join(', ');
-  return isWholeQuery
-    ? `No exact match for ${name}. ${total} similar ${noun}`
-    : `No exact match for ${words}. ${total} similar ${noun}`;
-}
-
 /**
  * Tags to offer above the results: those that match the whole query, or else
  * those whose name is one of its words. Keeps the order of `tags`.
@@ -256,29 +242,6 @@ export function findMatchingTags(
     .slice(0, limit);
 }
 
-/** Tags that resemble the query, for example after a typing error. */
-export function findSimilarTags(
-  tags: readonly SearchTag[],
-  query: string,
-  limit = 5,
-): SearchTag[] {
-  const { kind, matches } = searchTagLabels(
-    tags.map((tag) => tag.label),
-    query,
-    tags.map((tag) => tag.aliases ?? []),
-  );
-  if (kind !== 'fuzzy') return [];
-  return tags.filter((_, index) => matches.has(index)).slice(0, limit);
-}
-
-/** Single words to try when a query of several words finds nothing. */
-export function suggestShorterQueries(query: string, limit = 4): string[] {
-  const words = [...new Set(splitWords(query))].filter(
-    (word) => word.length > 2,
-  );
-  return words.length > 1 ? words.slice(0, limit) : [];
-}
-
 /** The address of the search page with, or without, a query. */
 export function withQuery(href: string, param: string, query: string): string {
   const url = new URL(href);
@@ -290,4 +253,146 @@ export function withQuery(href: string, param: string, query: string): string {
 /** Whether a settled search is worth one event in the search statistics. */
 export function shouldTrack(query: string, lastTracked: string): boolean {
   return query.length >= MIN_TRACKED_LENGTH && query !== lastTracked;
+}
+
+/** Words of a question that say nothing about its topic. */
+const FILLER_WORDS = new Set(
+  `a about after all also am an and any are as at be before but by can could did
+  do does doing for from get give had has have he help her him his how i if in
+  into is it its just like make me my need no not of on one or our out please
+  she should so some than that the their them then there these they this those
+  to too up us use using want was way we were what when where which who why will
+  with without would you your`.split(/\s+/),
+);
+
+/** More words than this do not make a question clearer. */
+const MAX_WORDS = 8;
+
+/** The words of a query that describe its topic. */
+export function pickTopicWords(query: string): string[] {
+  const words = [...new Set(splitWords(query))];
+  const topic = words.filter((word) => !FILLER_WORDS.has(word));
+  return (topic.length > 0 ? topic : words).slice(0, MAX_WORDS);
+}
+
+/** Shorter words are too often one letter away from an unrelated word. */
+const MIN_TYPO_LENGTH = 5;
+
+/** The words of titles and tags that can correct a query, most used first. */
+export function listKnownWords(texts: readonly string[]): string[] {
+  const counts = new Map<string, number>();
+  for (const text of texts) {
+    // Titles can contain HTML.
+    for (const word of splitWords(text.replace(/<[^>]*>/g, ' '))) {
+      if (word.length < MIN_TYPO_LENGTH - 1 || /^\d+$/.test(word)) continue;
+      counts.set(word, (counts.get(word) ?? 0) + 1);
+    }
+  }
+  return [...counts]
+    .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
+    .map(([word]) => word);
+}
+
+/** The first known word that is one typing error away. */
+export function correctWord(
+  word: string,
+  knownWords: readonly string[],
+): string | undefined {
+  if (word.length < MIN_TYPO_LENGTH) return undefined;
+  return knownWords.find(
+    (known) => known !== word && isWithinOneEdit(word, known),
+  );
+}
+
+/** Whether at least half of the query word is the beginning of the found word. */
+export function isSimilarWord(queryWord: string, foundWord: string): boolean {
+  return (
+    commonPrefixLength(queryWord, foundWord) >=
+    Math.max(5, Math.ceil(queryWord.length / 2))
+  );
+}
+
+/** One or two pages are often a coincidence, so these groups count less. */
+const FEW_PAGES = [0, 0.7, 0.85];
+
+/**
+ * The words to search when no page has all of them: those that occur together,
+ * and of these the group that says most. A rare word says more than a common
+ * one, and the last words of a question more than the first, because they
+ * usually name the topic ("rename git branch"). `pages` holds the pages of
+ * each word, in the order of the query.
+ */
+export function pickBestWords(
+  pages: ReadonlyMap<string, ReadonlySet<string>>,
+): string[] {
+  const words = [...pages].slice(0, MAX_WORDS).map(([word, ids], position) => ({
+    ids,
+    value: Math.log(1 + 1000 / ids.size) * (1 + position / (2 * pages.size)),
+    word,
+  }));
+  let best: string[] = [];
+  let bestScore = 0;
+  for (let group = 1; group < 2 ** words.length; group += 1) {
+    const chosen = words.filter((_, index) => group & (1 << index));
+    const together = [...(chosen[0]?.ids ?? [])].filter((page) =>
+      chosen.every(({ ids }) => ids.has(page)),
+    ).length;
+    const value = chosen.reduce((sum, item) => sum + item.value, 0);
+    const score = value * (FEW_PAGES[together] ?? 1);
+    if (score > bestScore) {
+      best = chosen.map(({ word }) => word);
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/** What a search found, and how it had to change the query. */
+export interface SearchSummary {
+  /** Pairs of a typed word and the known word that replaced it */
+  corrections: readonly (readonly [string, string])[];
+  /** Topic words that occur in the index, but not together with the others */
+  dropped: readonly string[];
+  /** Whether the results only begin like the query */
+  isSimilar: boolean;
+  /** Words without a match in the index */
+  missing: readonly string[];
+  /** The query that the results belong to */
+  query: string;
+  total: number;
+}
+
+const MAX_NAME_LENGTH = 60;
+
+function quote(text: string): string {
+  // Quotes around a phrase are part of the query syntax.
+  const name = text.replace(/^"+|"+$/g, '');
+  return name.length > MAX_NAME_LENGTH
+    ? `"${name.slice(0, MAX_NAME_LENGTH).trimEnd()}…"`
+    : `"${name}"`;
+}
+
+/** Status text for a finished search. */
+export function describeSearch(typed: string, summary: SearchSummary): string {
+  const { corrections, dropped, isSimilar, missing, query, total } = summary;
+  if (total === 0) return `No results for ${quote(typed)}.`;
+  const noun = total === 1 ? 'result' : 'results';
+  if (isSimilar) {
+    return `No exact match for ${quote(typed)}. ${total} similar ${noun}`;
+  }
+
+  const notes: string[] = [];
+  if (missing.length > 0) {
+    notes.push(`No match for ${missing.map(quote).join(', ')}.`);
+  }
+  if (dropped.length > 0) notes.push('No post has all words.');
+  if (corrections.length > 0) {
+    return [...notes, `Did you mean ${quote(query)}? ${total} ${noun}`].join(
+      ' ',
+    );
+  }
+  if (notes.length === 0 && typed.startsWith('"') && query !== typed) {
+    notes.push('No exact match for the phrase.');
+  }
+  return [...notes, `${total} ${noun} for ${quote(query)}`].join(' ');
 }

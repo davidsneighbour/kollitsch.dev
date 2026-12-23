@@ -2,19 +2,23 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  correctWord,
   createPassage,
-  describeResults,
+  describeSearch,
   findMatchingTags,
   findMissingWords,
-  findSimilarTags,
   hasSymbol,
   isRealMatch,
+  isSimilarWord,
+  listKnownWords,
   markMatches,
   matchesWholeQuery,
+  pickBestWords,
+  pickTopicWords,
+  type SearchSummary,
   type SearchTag,
   shouldTrack,
   splitWords,
-  suggestShorterQueries,
   withQuery,
 } from './site-search.pure.ts';
 
@@ -155,20 +159,119 @@ describe('createPassage', () => {
   });
 });
 
-describe('describeResults', () => {
-  it('describes good, similar, and missing results', () => {
-    expect(describeResults('hugo', 1)).toBe('1 result for "hugo"');
-    expect(describeResults('hugo', 12)).toBe('12 results for "hugo"');
-    expect(describeResults('"docker daemon"', 1)).toBe(
-      '1 result for "docker daemon"',
+describe('pickTopicWords', () => {
+  it('drops filler words, but not when nothing else is left', () => {
+    expect(pickTopicWords('How to remove a Git submodule?')).toEqual([
+      'remove',
+      'git',
+      'submodule',
+    ]);
+    expect(pickTopicWords('what to do')).toEqual(['what', 'to', 'do']);
+  });
+});
+
+describe('correctWord', () => {
+  it('corrects one typing error in longer words only', () => {
+    const known = ['tailwind', 'core', 'docker'];
+    expect(correctWord('tailwnd', known)).toBe('tailwind');
+    expect(correctWord('dockre', known)).toBe('docker');
+    expect(correctWord('cors', known)).toBeUndefined();
+    expect(correctWord('kubernetes', known)).toBeUndefined();
+  });
+});
+
+describe('listKnownWords', () => {
+  it('lists longer words without HTML, the most used first', () => {
+    expect(
+      listKnownWords(['Git <em class="big">stash</em> 2024', 'Hugo', 'hugo']),
+    ).toEqual(['hugo', 'stash']);
+  });
+});
+
+describe('isSimilarWord', () => {
+  it('needs half of the query word', () => {
+    expect(isSimilarWord('authentification', 'authentication')).toBe(true);
+    expect(isSimilarWord('worktree', 'working')).toBe(false);
+    expect(isSimilarWord('kubernetes', 'k')).toBe(false);
+  });
+});
+
+describe('pickBestWords', () => {
+  // A list, because the order of the words matters.
+  const pages = (...entries: [string, string[]][]) =>
+    new Map(entries.map(([word, ids]) => [word, new Set(ids)]));
+
+  const many = (count: number, prefix: string) =>
+    Array.from({ length: count }, (_, id) => `${prefix}${id}`);
+
+  it('chooses words that occur together, and prefers rare ones', () => {
+    expect(
+      pickBestWords(
+        pages(
+          ['remove', many(25, 'a')],
+          ['git', [...many(40, 'a'), 's']],
+          ['submodule', ['s']],
+        ),
+      ),
+    ).toEqual(['git', 'submodule']);
+    expect(pickBestWords(new Map())).toEqual([]);
+  });
+
+  it('prefers several pages to one that has the words by coincidence', () => {
+    expect(
+      pickBestWords(
+        pages(
+          ['rename', [...many(4, 'r'), 'x']],
+          ['git', many(45, 'g')],
+          ['branch', [...many(6, 'g'), ...many(6, 'b'), 'x']],
+        ),
+      ),
+    ).toEqual(['git', 'branch']);
+  });
+});
+
+describe('describeSearch', () => {
+  const describeIt = (
+    typed: string,
+    total: number,
+    changes: Partial<SearchSummary> = {},
+  ) =>
+    describeSearch(typed, {
+      corrections: [],
+      dropped: [],
+      isSimilar: false,
+      missing: [],
+      query: typed,
+      total,
+      ...changes,
+    });
+
+  it('says what the search found, and what it changed', () => {
+    expect(describeIt('hugo', 1)).toBe('1 result for "hugo"');
+    expect(describeIt('"docker daemon"', 2)).toBe(
+      '2 results for "docker daemon"',
     );
-    expect(describeResults('xyz', 0)).toBe('No results for "xyz".');
-    expect(describeResults('worktree', 9, ['worktree'])).toBe(
-      'No exact match for "worktree". 9 similar results',
+    expect(describeIt('xyz', 0)).toBe('No results for "xyz".');
+    expect(describeIt('auth', 2, { isSimilar: true })).toBe(
+      'No exact match for "auth". 2 similar results',
     );
-    expect(describeResults('git worktree', 1, ['worktree'])).toBe(
-      'No exact match for "worktree". 1 similar result',
+    expect(describeIt('"git it"', 3, { query: 'git' })).toBe(
+      'No exact match for the phrase. 3 results for "git"',
     );
+    expect(
+      describeIt('gti branhc css', 6, {
+        corrections: [['branhc', 'branch']],
+        dropped: ['css'],
+        missing: ['gti'],
+        query: 'branch',
+      }),
+    ).toBe(
+      'No match for "gti". No post has all words. Did you mean "branch"? 6 results',
+    );
+  });
+
+  it('shortens a very long query', () => {
+    expect(describeIt('word '.repeat(80), 0).length).toBeLessThan(90);
   });
 });
 
@@ -192,26 +295,6 @@ describe('findMatchingTags', () => {
     expect(labels('git worktree')).toEqual(['git']);
     expect(labels('asto')).toEqual([]);
     expect(labels('')).toEqual([]);
-  });
-});
-
-describe('findSimilarTags', () => {
-  const tags = [tag('typescript', ['ts']), tag('git')];
-
-  it('offers tags after a typing error, but not beside real matches', () => {
-    expect(findSimilarTags(tags, 'typscript')).toEqual([tags[0]]);
-    expect(findSimilarTags(tags, 'typescript')).toEqual([]);
-    expect(findSimilarTags(tags, 'xqzvkjw')).toEqual([]);
-  });
-});
-
-describe('suggestShorterQueries', () => {
-  it('offers words only for a query of several words', () => {
-    expect(suggestShorterQueries('reload my astro astro')).toEqual([
-      'reload',
-      'astro',
-    ]);
-    expect(suggestShorterQueries('astro')).toEqual([]);
   });
 });
 

@@ -3,8 +3,7 @@ fmContentType: blog
 title: Keep emojis upright in italic blockquotes
 description: "Emojis in italic blockquotes lean over because the browser fakes an italic for them. One line of CSS, font-synthesis-style, keeps them upright."
 summary: "Emoji fonts have no italic, so the browser slants the emojis in your italic blockquotes itself. One line of CSS stops that, and a small font alias helps when your text font has no italic either."
-date: 2026-12-10T16:30:00+07:00
-draft: true
+date: 2026-12-24T05:24:00+07:00
 tags:
   - css
   - typography
@@ -73,4 +72,4 @@ The [`unicode-range`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference
 
 That is a lot more to look after than one line of CSS, so I would only use it when the one line isn't enough.
 
-You could also wrap every emoji in a `span` with `font-style: normal` when you build the site. That is the most exact way and the most work, and I didn't build it for this post.
+You could also wrap every emoji in a `span` with `font-style: normal` when you build the site. That is the most exact way, probably overkill, and the most work.

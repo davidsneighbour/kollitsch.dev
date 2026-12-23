@@ -1,28 +1,30 @@
 ---
 fmContentType: blog
 title: Cut a corner for a status badge with CSS
-description: Use CSS border-shape to curve a card border around a check badge, from a simple overlap to a semicircular cut-out.
+description: Shape a CSS card border with border-shape, then compare five ways to fit a check badge into its corner, from a simple overlap to a semicircular cut-out.
 summary: A check badge can sit over a card corner or tuck into a cut-out. Compare the outlines, then edit the CSS to see how the badge diameter and the gap determine the shape.
-date: 2026-12-12T07:00:00+07:00
-draft: true
+date: 2026-12-24T05:54:07+07:00
 tags:
   - css
   - code-playground
 cover:
   src: postimages/postimage-for-css-corner-icons.png
+  type: image
+  title: Five corner treatments for the same check badge
+  alt: Five cards show a blue check badge overlapping a corner, sitting in an angular cut-out, or fitting into one of three progressively deeper curves.
 ---
 
 import CodePlayground from "@components/content/sourcecode/CodePlayground.astro";
 
 A round check badge usually sits over the corner of a card. I saw a clip that made the border take a detour around the badge, leaving a sliver of background between the two. The badge stayed a circle throughout. The card's outline did all the work.
 
-Select "Edit code" to change `--check` and `--gap` in the CSS tab. The preview follows the clip from a plain overlap through a sharp cut-out to curves that wrap around roughly 90, 135, and 180 degrees of the badge.
+Select "Edit code" to change `--check` and `--gap` in the CSS tab. The first two cards show an overlap and a sharp cut-out. The other three curves wrap roughly 90, 135, and 180 degrees around the badge.
 
 <CodePlayground leaf="2026/css-corner-icons" example="corner-badges" desktopSource />
 
 ## Start with the clearance
 
-The clip starts with a 24 px badge and a 4 px gap. That gives the border a target radius of 16 px around the centre of the badge. The example stores that relationship as `--r: calc(var(--check) / 2 + var(--gap))`.
+In the example, a 24 px badge and a 4 px gap give the border a target radius of 16 px from the badge centre. The example stores that relationship as `--r: calc(var(--check) / 2 + var(--gap))`.
 
 For the quarter turn, three corners in the polygon trace the cut-out. Each corner turns by 30 degrees. The offset from each tangency point to the corresponding vertex is the radius multiplied by `tan(15deg)`, half the turn angle. The angular card exposes those vertices. Add `round var(--r)` to the polygon and the browser rounds them into an arc, with smaller curves where it meets the straight edges.
 
@@ -56,4 +58,4 @@ The cut-out uses lengths and the far edges use percentages. That lets the card g
 
 The example starts with a rounded rectangle and places the badge over its top-left corner. An `@supports` query checks for `border-shape` with a polygon, and a second query checks the rounded syntax. The badge and the visible "Selected" label survive either way. The check mark is decorative because the label already communicates the state.
 
-Browser support is still limited. See [MDN's border-shape reference and compatibility table](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-shape).
+Browser support is still limited. See the [border-shape reference and compatibility table](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-shape).

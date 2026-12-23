@@ -19,6 +19,11 @@
   "editor.formatOnSaveMode": "modificationsIfAvailable",
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "astro.config.ts": "ec.config.mjs, components.json, config.toml, frontmatter.json, .posthaste.toml, .ncurc.json, *.config.ts",
+    "*.json": "${capture}.schema.json",
+    "*.toml": "${capture}.schema.json"
+  },
   "files.associations": {
     "**/*.astro": "astro",
     "**/*.css": "tailwindcss"
@@ -84,6 +89,7 @@
   "better-todo-tree.highlights.useColourScheme": true,
   "better-todo-tree.tree.scanMode": "workspace only",
   "typescript.preferences.importModuleSpecifier": "non-relative",
+  "typos.config": "src/config/typos.toml",
   "vale.enableSpellcheck": true,
   "vale.valeCLI.config": "src/config/.vale.ini",
   "vale.valeCLI.installVale": true,
@@ -119,11 +125,5 @@
     "titleBar.activeForeground": "#15202b",
     "titleBar.inactiveBackground": "#00c95099",
     "titleBar.inactiveForeground": "#15202b99"
-  },
-  "typos.config": "src/config/typos.toml",
-  "explorer.fileNesting.patterns": {
-    "astro.config.ts": "ec.config.mjs, components.json, config.toml, frontmatter.json, .posthaste.toml, .ncurc.json",
-    "*.json": "${capture}.schema.json",
-    "*.toml": "${capture}.schema.json"
   }
 }

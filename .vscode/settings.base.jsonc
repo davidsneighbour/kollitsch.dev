@@ -26,6 +26,11 @@
   "explorer.fileNesting.enabled": true,
   // file nesting setup
   "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "astro.config.ts": "ec.config.mjs, components.json, config.toml, frontmatter.json, .posthaste.toml, .ncurc.json, *.config.ts",
+    "*.json": "${capture}.schema.json",
+    "*.toml": "${capture}.schema.json"
+  },
   "files.associations": {
     "**/*.astro": "astro",
     "**/*.css": "tailwindcss"
@@ -103,6 +108,7 @@
   "better-todo-tree.tree.scanMode": "workspace only",
   // path resolution in components (and others)
   "typescript.preferences.importModuleSpecifier": "non-relative",
+  "typos.config": "src/config/typos.toml",
   // PLUGIN: vale setup
   "vale.enableSpellcheck": true,
   "vale.valeCLI.config": "src/config/.vale.ini",

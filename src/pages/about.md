@@ -46,3 +46,5 @@ Some notes are substantial guides. Others answer the kind of oddly specific ques
 Read [the latest posts](/blog/), browse [all topics](/tags/), or follow along [by RSS](/rss.xml).
 
 Much like the web itself, **kollitsch.dev is never really finished**. Which seems like a reasonably good reason to come back.
+
+If your own website is not finished either, [write to me](/connect/). I usually reply within a few days.

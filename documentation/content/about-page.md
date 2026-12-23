@@ -18,7 +18,7 @@ The page `/about/` introduces the site owner. Its order is: who he is, what he o
 
 ## Links
 
-The page gives each reader a next step: the offer ends with a link to `/connect/`, and the last section links to three posts, `/blog/`, `/tags/`, and the RSS feed. Link only to published posts.
+The page gives each reader a next step: the offer ends with a link to `/connect/`, and the last section links to three posts, `/blog/`, `/tags/`, and the RSS feed. The page ends with a second link to `/connect/` and the usual reply time, which must agree with the text on `/connect/`. Link only to published posts.
 
 ## Dates
 

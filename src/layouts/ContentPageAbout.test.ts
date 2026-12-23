@@ -29,7 +29,8 @@ describe('About page', () => {
 
     expect(page).toContain('@layouts/ContentPageAbout.astro');
     expect(page).not.toMatch(/^draft: true$/m);
-    expect(page).toContain('](/connect/)');
+    expect(page.match(/\]\(\/connect\/\)/g)).toHaveLength(2);
+    expect(page.trim().split('\n').at(-1)).toContain('](/connect/)');
     expect(page).toContain('](/blog/)');
   });
 

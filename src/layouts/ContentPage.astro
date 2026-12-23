@@ -49,7 +49,7 @@ const commentsPost = post ?? { id: Astro.url.pathname, data: { title: frontmatte
         "data-search-description": inlineMarkdownToText(frontmatter?.description ?? ""),
       }}
     >
-      <Heading level={1} class="mb-6" transitionName={post?.id ? `post-title-${post.id}` : ""}>
+      <Heading level={1} class="mb-6 text-4xl md:text-5xl xl:text-6xl" transitionName={post?.id ? `post-title-${post.id}` : ""}>
         {frontmatter?.title ?? post?.data.title}
       </Heading>
       <ReadingArea>

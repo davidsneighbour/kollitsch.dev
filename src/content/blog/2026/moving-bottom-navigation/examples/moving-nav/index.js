@@ -11,8 +11,8 @@ for (const demo of document.querySelectorAll('[data-moving-nav]')) {
   demo.style.setProperty('--surface', state.surface);
   demo.style.setProperty('--icon-muted', state.iconMuted);
   demo.style.setProperty('--icon-active', state.iconActive);
-  navbar.style.setProperty('--shape-width', `${state.shapeWidth}px`);
-  navbar.style.setProperty('--shape-rise', `${state.shapeRise}px`);
+  navbar.style.setProperty('--tab-width', `${state.tabWidth}px`);
+  navbar.style.setProperty('--tab-rise', `${state.tabRise}px`);
   navbar.style.setProperty('--item-count', String(buttons.length));
 
   const colours = [
@@ -41,5 +41,5 @@ for (const demo of document.querySelectorAll('[data-moving-nav]')) {
     // Native buttons already turn Enter and Space into click events.
     button.addEventListener('click', () => activate(index));
   });
-  activate(state.activeItem);
+  activate(0);
 }

@@ -182,39 +182,37 @@ describe('moving navigation example in a real browser', () => {
     }
   });
 
-  it('applies geometry, duration, active item, and palette settings', async () => {
+  it('applies geometry, duration, and palette settings', async () => {
     const page = await preview({
       ...defaults,
-      activeItem: 3,
       duration: 950,
       profile: '#112233',
-      shapeRise: 56,
-      shapeWidth: 180,
       surface: '#eeeeee',
+      tabRise: 56,
+      tabWidth: 90,
     });
     try {
       expect(
         await page
-          .locator('.navbar')
+          .locator('.nav-tab')
           .evaluate((el) => getComputedStyle(el, '::before').width),
-      ).toBe('180px');
+      ).toBe('90px');
       expect(
         await page
-          .locator('.navbar')
-          .evaluate((el) => getComputedStyle(el, '::before').top),
-      ).toBe('-56px');
+          .locator('.nav-tab')
+          .evaluate((el) => getComputedStyle(el).height),
+      ).toBe('56px');
       expect(
         await page
-          .locator('.navbar')
-          .evaluate(
-            (el) => getComputedStyle(el, '::before').transitionDuration,
-          ),
+          .locator('.nav-tab')
+          .evaluate((el) => getComputedStyle(el).transitionDuration),
       ).toBe('0.95s');
       expect(
         await page
           .locator('.navbar')
           .evaluate((el) => getComputedStyle(el).backgroundColor),
       ).toBe('rgb(238, 238, 238)');
+      await page.getByRole('button', { exact: true, name: 'Profile' }).click();
       expect(
         await page
           .getByRole('button', { exact: true, name: 'Profile' })
@@ -232,16 +230,43 @@ describe('moving navigation example in a real browser', () => {
     }
   });
 
+  it('centres the tab on the selected item at every preview width', async () => {
+    const page = await preview(defaults, 'reduce');
+    try {
+      for (const width of [320, 500, 900]) {
+        await page.setViewportSize({ height: 600, width });
+        for (const name of ['Home', 'Explore', 'Notifications', 'Profile']) {
+          const button = page.getByRole('button', { exact: true, name });
+          await button.click();
+          const item = await button.boundingBox();
+          const tab = await page.locator('.nav-tab').boundingBox();
+          if (!item || !tab) throw new Error('The bar is not rendered.');
+          expect(tab.x + tab.width / 2).toBeCloseTo(item.x + item.width / 2, 0);
+          // The feet stay inside the cell, so the edges never cut them off.
+          expect(
+            await page
+              .locator('.nav-tab')
+              .evaluate(
+                (el) =>
+                  Number.parseFloat(getComputedStyle(el, '::after').width) <=
+                  el.clientWidth + 0.5,
+              ),
+          ).toBe(true);
+        }
+      }
+    } finally {
+      await page.close();
+    }
+  });
+
   it('removes every transition under reduced motion and still activates', async () => {
     const page = await preview({ ...defaults, duration: 1200 }, 'reduce');
     try {
       const durations = await page.evaluate(() => [
         getComputedStyle(document.querySelector('.demo') as Element)
           .transitionDuration,
-        getComputedStyle(
-          document.querySelector('.navbar') as Element,
-          '::before',
-        ).transitionDuration,
+        getComputedStyle(document.querySelector('.nav-tab') as Element)
+          .transitionDuration,
         getComputedStyle(document.querySelector('.nav-icon-frame') as Element)
           .transitionDuration,
       ]);

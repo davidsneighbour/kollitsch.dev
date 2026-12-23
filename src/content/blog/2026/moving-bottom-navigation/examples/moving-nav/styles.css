@@ -35,32 +35,61 @@ body {
 .navbar {
   --active-index: 0;
   --item-count: 4;
-  --shape-width: 138px;
-  --shape-rise: 42px;
+  --tab-width: 116px;
+  --tab-rise: 42px;
 
   position: relative;
   isolation: isolate;
   background: var(--surface);
 }
 
-/* A wide ellipse creates the smooth rise beneath the active icon. */
-.navbar::before {
-  content: "";
+/* One cell wide, so moving by 100% of its own width reaches the next item. */
+.nav-tab {
+  --tab-radius: 18px;
+  --tab-size: min(var(--tab-width), 100% - 2 * var(--tab-radius));
+
   position: absolute;
   z-index: -1;
-  top: calc(-1 * var(--shape-rise));
-  left: calc((100% / var(--item-count)) * (var(--active-index) + .5));
-  width: var(--shape-width);
-  height: 84px;
-  border-radius: 50% 50% 42% 42%;
-  background: var(--surface);
+  bottom: 100%;
+  left: 0;
+  width: calc(100% / var(--item-count));
+  height: var(--tab-rise);
+  transform: translateX(calc(var(--active-index) * 100%));
+  transition: transform var(--move-duration) var(--spring);
+}
+
+.nav-tab::before,
+.nav-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
   transform: translateX(-50%);
-  transition: left var(--move-duration) var(--spring);
+}
+
+/* The tab: a flat top with two rounded corners. */
+.nav-tab::before {
+  bottom: -1px;
+  width: var(--tab-size);
+  height: calc(100% + 1px);
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+  background: var(--surface);
+}
+
+/* The feet: two inverted corners that blend the tab into the bar. */
+.nav-tab::after {
+  --foot: transparent var(--tab-radius), var(--surface) calc(var(--tab-radius) + 0.5px);
+
+  width: calc(var(--tab-size) + 2 * var(--tab-radius));
+  height: var(--tab-radius);
+  background:
+    radial-gradient(circle at 0 0, var(--foot)) left / var(--tab-radius) 100% no-repeat,
+    radial-gradient(circle at 100% 0, var(--foot)) right / var(--tab-radius) 100% no-repeat;
 }
 
 .nav-items {
   position: absolute;
-  inset: calc(-1 * var(--shape-rise)) 0 0;
+  inset: calc(-1 * var(--tab-rise)) 0 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: end;
@@ -88,20 +117,15 @@ body {
   place-items: center;
   border-radius: 50%;
   color: var(--icon-muted);
-  background: transparent;
   transform: translateY(0) scale(1);
   transition:
     transform var(--move-duration) var(--spring),
-    color 220ms ease,
-    background-color 220ms ease,
-    box-shadow 220ms ease;
+    color 220ms ease;
 }
 
 .nav-button[aria-pressed="true"] .nav-icon-frame {
   color: var(--icon-active);
-  background: var(--surface);
-  box-shadow: 0 5px 12px rgb(0 0 0 / .17);
-  transform: translateY(-37px) scale(1.08);
+  transform: translateY(calc(-24px - var(--tab-rise) / 2)) scale(1.08);
 }
 
 .nav-icon {
@@ -121,7 +145,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .demo,
-  .navbar::before,
+  .nav-tab,
   .nav-icon-frame {
     transition: none;
   }
@@ -143,11 +167,6 @@ body {
   font-size: 0.875rem;
 }
 
-.instructions {
-  max-width: 680px;
-  margin-inline: auto;
-  font-size: 1rem;
-}
 .status { font-size: 0.875rem; }
 
 @media (max-width: 400px) {
@@ -157,6 +176,10 @@ body {
 
   .nav-items {
     padding-bottom: 32px;
+  }
+
+  .nav-tab {
+    --tab-radius: 10px;
   }
 
   .nav-icon-frame {

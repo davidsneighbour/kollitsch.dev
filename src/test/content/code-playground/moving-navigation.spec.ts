@@ -21,19 +21,17 @@ test('navigation controls update the preview and reset restores all defaults', a
     .getByRole('slider', { name: 'Motion duration', exact: true })
     .fill('900');
   await section
-    .getByRole('slider', { name: 'Shape width', exact: true })
-    .fill('180');
+    .getByRole('slider', { name: 'Tab width', exact: true })
+    .fill('90');
   await section
-    .getByRole('slider', { name: 'Shape rise', exact: true })
+    .getByRole('slider', { name: 'Tab rise', exact: true })
     .fill('50');
   await section.getByLabel('Profile panel hex value').fill('#112233');
-  await section.getByRole('slider', { name: /^Active item/ }).fill('3');
-  await expect(
-    frame.getByRole('button', { name: 'Profile', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
-  await expect(frame.locator('.navbar')).toHaveCSS('--shape-width', '180px');
-  await expect(frame.locator('.navbar')).toHaveCSS('--shape-rise', '50px');
+  await expect(frame.locator('.navbar')).toHaveCSS('--tab-width', '90px');
+  await expect(frame.locator('.navbar')).toHaveCSS('--tab-rise', '50px');
   await expect(frame.locator('.demo')).toHaveCSS('--move-duration', '900ms');
+  // A changed setting rebuilds the preview, so select the item afterwards.
+  await frame.getByRole('button', { name: 'Profile', exact: true }).click();
   await expect(frame.locator('.demo')).toHaveCSS('--panel-color', '#112233');
 
   await section.getByRole('button', { name: 'Reset all' }).click();
@@ -42,10 +40,10 @@ test('navigation controls update the preview and reset restores all defaults', a
     section.getByRole('slider', { name: 'Motion duration', exact: true }),
   ).toHaveValue('560');
   await expect(
-    section.getByRole('slider', { name: 'Shape width', exact: true }),
-  ).toHaveValue('138');
+    section.getByRole('slider', { name: 'Tab width', exact: true }),
+  ).toHaveValue('116');
   await expect(
-    section.getByRole('slider', { name: 'Shape rise', exact: true }),
+    section.getByRole('slider', { name: 'Tab rise', exact: true }),
   ).toHaveValue('42');
   await expect(section.getByLabel('Profile panel hex value')).toHaveValue(
     '#c88bd0',

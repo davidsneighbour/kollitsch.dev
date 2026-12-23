@@ -2,7 +2,7 @@
   "version": 1,
   "id": "moving-nav",
   "title": "Moving navigation playground",
-  "description": "Select an item, change the motion and ellipse, or try another palette. Reset all restores the supplied prototype settings.",
+  "description": "Select an item, change the motion and the tab, or try another palette.",
   "runtime": "vanilla",
   "entry": "index.html",
   "activeFile": "styles.css",

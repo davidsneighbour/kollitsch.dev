@@ -1,8 +1,7 @@
 {
   "duration": 560,
-  "shapeWidth": 138,
-  "shapeRise": 42,
-  "activeItem": 0,
+  "tabWidth": 116,
+  "tabRise": 42,
   "surface": "#ffffff",
   "iconMuted": "#a6a7aa",
   "iconActive": "#34343a",

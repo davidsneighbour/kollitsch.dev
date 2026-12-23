@@ -11,31 +11,22 @@
       "unit": "ms"
     },
     {
-      "id": "shapeWidth",
+      "id": "tabWidth",
       "type": "range",
-      "label": "Shape width",
-      "min": 80,
-      "max": 200,
+      "label": "Tab width",
+      "min": 72,
+      "max": 134,
       "step": 1,
       "unit": "px"
     },
     {
-      "id": "shapeRise",
+      "id": "tabRise",
       "type": "range",
-      "label": "Shape rise",
-      "min": 20,
+      "label": "Tab rise",
+      "min": 36,
       "max": 56,
       "step": 1,
       "unit": "px"
-    },
-    {
-      "id": "activeItem",
-      "type": "range",
-      "label": "Active item (0 Home, 1 Explore, 2 Notifications, 3 Profile)",
-      "min": 0,
-      "max": 3,
-      "step": 1,
-      "unit": ""
     },
     {
       "id": "surface",
@@ -46,7 +37,7 @@
       "id": "iconMuted",
       "type": "colour",
       "label": "Inactive icon",
-      "help": "Original prototype colour. Check contrast after changing the palette."
+      "help": "The default has low contrast against white. The text labels carry the names."
     },
     {
       "id": "iconActive",

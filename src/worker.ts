@@ -17,6 +17,8 @@ const contactPath = '/api/send-email';
 const apexHostname = 'kollitsch.dev';
 const wwwHostname = `www.${apexHostname}`;
 const resendEndpoint = 'https://api.resend.com/emails';
+// Shorter than the limit in the browser, so that the visitor gets this answer.
+const resendTimeout = 15_000;
 
 function redirectWwwToApex(url: URL): Response {
   url.hostname = apexHostname;
@@ -109,21 +111,34 @@ async function sendContactEmail(request: Request, env: Env): Promise<Response> {
     contact.message,
   ].join('\n');
 
-  const resendResponse = await fetch(resendEndpoint, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: env.RESEND_FROM,
-      to: [env.RESEND_TO],
-      reply_to: contact.email,
-      subject: `New message from ${fullName}`,
-      html,
-      text,
-    }),
-  });
+  let resendResponse: Response;
+
+  try {
+    resendResponse = await fetch(resendEndpoint, {
+      method: 'POST',
+      signal: AbortSignal.timeout(resendTimeout),
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: env.RESEND_FROM,
+        to: [env.RESEND_TO],
+        reply_to: contact.email,
+        subject: `New message from ${fullName}`,
+        html,
+        text,
+      }),
+    });
+  } catch (error) {
+    // No answer from Resend: the message may or may not have been sent.
+    console.error('Contact form email delivery got no answer.', error);
+
+    return jsonResponse(
+      { error: 'Unable to confirm that your message was sent.' },
+      { status: 504 },
+    );
+  }
 
   if (!resendResponse.ok) {
     console.error('Contact form email delivery failed.', {

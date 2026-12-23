@@ -54,6 +54,30 @@ test.describe('Contact form submission states', () => {
     ).toHaveAttribute('href', /^https:\/\/wa\.me\//);
   });
 
+  test('a stalled connection ends with a message and a usable button', async ({ page }) => {
+    await page.clock.install();
+    await submitContactForm(page, 'stalled');
+    await expect(page.getByRole('button', { name: 'Sending...' })).toBeVisible();
+
+    await page.clock.fastForward(21_000);
+    await expect(failure(page)).toContainText('The connection failed');
+    await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible();
+    await expect(page.getByLabel('Message')).toHaveValue('Hello there.');
+  });
+
+  test('without JavaScript, only the other channel is offered', async ({ browser }) => {
+    const context = await browser.newContext({ ignoreHTTPSErrors: true, javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/connect/');
+
+    await expect(page.locator('#contact-form')).toBeHidden();
+    // Text matchers on a parent skip <noscript>, so check the link itself.
+    const link = page.locator('[data-contact] noscript a');
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', /^https:\/\/wa\.me\//);
+    await context.close();
+  });
+
   test('another message can be written after the confirmation', async ({ page }) => {
     await submitContactForm(page, 'success');
     await page.getByRole('button', { name: 'Write another message' }).click();

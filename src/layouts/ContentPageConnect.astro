@@ -60,7 +60,7 @@ const linkClass =
           method="POST"
           action="/api/send-email"
           aria-label="Contact form"
-          class="mt-8 grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2"
+          class="mt-8 grid grid-cols-1 noscript:hidden gap-x-6 gap-y-6 sm:grid-cols-2"
         >
           <div>
             <label for="first-name" class="mb-2 block text-sm/6">First name</label>
@@ -130,7 +130,7 @@ const linkClass =
             </template>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
               <button type="submit" class={buttonClass}>Send message</button>
-              <p class="max-w-[44ch] text-sm text-gray-600 dark:text-gray-400">
+              <p class="max-w-[44ch] hyphens-none text-sm text-gray-600 dark:text-gray-400">
                 I use your details to reply, and I keep the message for reference. See the <a
                   href="/privacy-policy/#32-contact-form"
                   class={linkClass}>privacy policy</a>.
@@ -148,7 +148,7 @@ const linkClass =
           <strong data-contact-email class="font-medium wrap-anywhere">you</strong>, usually within a few days.
         </p>
         <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">
-          Is the address wrong? Write another message and correct it there. Your details stay filled in.
+          Is the address wrong? Send me a short note with the correct one. I already have your message.
         </p>
         <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
           <button type="button" data-contact-again class={secondaryButtonClass}>Write another message</button>
@@ -177,11 +177,11 @@ const linkClass =
 
   /**
    * Development only: answer without network traffic, so that no email is sent.
-   *   ?scenario=success|email-missing|invalid-email|message-missing|server-500|network
+   *   ?scenario=success|email-missing|invalid-email|message-missing|server-500|network|stalled
    *   &preview=1 renders the scenario on load
    *   &toolbar=1 shows a button for each scenario
    */
-  const scenarios: Record<string, () => Response> = import.meta.env.DEV
+  const scenarios: Record<string, (signal: AbortSignal) => Response | Promise<Response>> = import.meta.env.DEV
     ? {
         "email-missing": () => Response.json({ errors: { email: "Email is required." } }, { status: 400 }),
         "invalid-email": () =>
@@ -192,9 +192,16 @@ const linkClass =
         },
         "server-500": () =>
           Response.json({ error: "Unable to send your message right now. Please try again later." }, { status: 502 }),
+        stalled: (signal) =>
+          new Promise((_resolve, reject) => {
+            signal.addEventListener("abort", () => reject(signal.reason));
+          }),
         success: () => Response.json({ message: "Thank you for your message!" }),
       }
     : {};
+
+  // Without a limit, a stalled connection would block the form.
+  const sendingLimit = 20_000;
 
   // The draft survives navigation in this tab, for example to the privacy
   // policy. The browser deletes it with the tab; sending deletes it at once.
@@ -281,16 +288,20 @@ const linkClass =
       sent.scrollIntoView({ block: "center" });
     };
 
-    const deliver = async (request: () => Response | Promise<Response>): Promise<void> => {
+    const deliver = async (request: (signal: AbortSignal) => Response | Promise<Response>): Promise<void> => {
       if (sending) return;
       sending = true;
       failure.textContent = "";
       submit.setAttribute("aria-disabled", "true");
       submit.textContent = "Sending...";
+      const limit = new AbortController();
+      const timer = setTimeout(() => limit.abort(), sendingLimit);
       const values = readContactValues(Object.fromEntries(new FormData(form)));
 
       try {
-        const response = await request();
+        const response = await request(limit.signal);
+        // The Worker got no answer from the mail service: delivery is unknown.
+        if (response.status === 504) throw new Error("Delivery not confirmed");
         if (response.ok) {
           showSent(values);
         } else {
@@ -300,6 +311,7 @@ const linkClass =
       } catch {
         failure.textContent = connectionFailure;
       } finally {
+        clearTimeout(timer);
         sending = false;
         submit.removeAttribute("aria-disabled");
         submit.textContent = submitLabel;
@@ -320,15 +332,16 @@ const linkClass =
       failure.textContent = "";
       if (showErrors(validateContact(values))) return;
 
-      void deliver(() => {
+      void deliver((signal) => {
         if (import.meta.env.DEV) {
           const name = new URLSearchParams(location.search).get("scenario") ?? "success";
-          return (scenarios[name] ?? scenarios["success"]!)();
+          return (scenarios[name] ?? scenarios["success"]!)(signal);
         }
         return fetch(form.action, {
           body: JSON.stringify({ ...values, honeyPot: textValue(data["honeyPot"]) }),
           headers: { Accept: "application/json", "Content-Type": "application/json" },
           method: "POST",
+          signal,
         });
       });
     });

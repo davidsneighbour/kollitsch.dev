@@ -94,6 +94,18 @@ describe('worker contact endpoint', () => {
     expect(await response.json()).not.toHaveProperty('errors');
   });
 
+  it('reports an unconfirmed delivery when Resend does not answer', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new DOMException('Timed out', 'TimeoutError');
+      }),
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect((await send(contact)).status).toBe(504);
+  });
+
   it('sends a valid message with the visitor as the reply address', async () => {
     const resend = vi.fn(async (_url: string, _init: RequestInit) => new Response('{}'));
     vi.stubGlobal('fetch', resend);

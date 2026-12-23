@@ -12,7 +12,8 @@ const contactFields: readonly ContactField[] = [
   'email',
   'message',
 ];
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Dots only between other characters: no double, leading, or trailing dots.
+const emailPattern = /^[^\s@.]+(?:\.[^\s@.]+)*@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 function property(source: unknown, key: string): unknown {
   return typeof source === 'object' && source !== null

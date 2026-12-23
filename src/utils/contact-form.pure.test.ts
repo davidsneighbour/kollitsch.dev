@@ -48,6 +48,25 @@ describe('validateContact', () => {
       'full email',
     );
   });
+
+  it.each([
+    'a..b@example.com',
+    '.a@example.com',
+    'a.@example.com',
+    'a@example..com',
+    'a@.example.com',
+    'a@example.com.',
+  ])('rejects the misplaced dot in %s', (email) => {
+    expect(validateContact({ ...valid, email }).email).toContain('full email');
+  });
+
+  it.each([
+    'first.last+tag@mail.example.co.uk',
+    "o'neil@example.com",
+    'käthe@müller.example',
+  ])('accepts %s', (email) => {
+    expect(validateContact({ ...valid, email })).toEqual({});
+  });
 });
 
 describe('readContactErrors', () => {

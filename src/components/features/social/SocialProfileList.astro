@@ -17,7 +17,7 @@ const { items = socialNetworksFor('connect'), class: className = '' }: Props =
   Astro.props;
 ---
 
-<ul class={`mt-4 space-y-3 ${className}`}>
+<ul class={`mt-4 space-y-1 ${className}`}>
   {items.map((network) => (
     <li>
       <IconLink
@@ -32,9 +32,6 @@ const { items = socialNetworksFor('connect'), class: className = '' }: Props =
           ? `${network.label}: ${network.profile.handle}`
           : network.label}
       </IconLink>
-      <p class="-mt-2 ml-7 text-sm text-gray-600 dark:text-gray-400">
-        {network.profile.title}
-      </p>
     </li>
   ))}
 </ul>

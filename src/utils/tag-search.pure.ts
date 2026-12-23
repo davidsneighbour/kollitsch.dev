@@ -4,10 +4,12 @@
  */
 
 export interface TagSearchResult {
-  /** `literal` when labels contain the query, `fuzzy` when they only resemble it. */
+  /** `literal` when a word in a label, or an alias, starts with the query,
+   * `fuzzy` when labels only resemble it. */
   kind: 'literal' | 'fuzzy' | 'none';
   /** Index of each matching label, with the character positions that
-   * matched. The list is empty for a typing error that no position explains. */
+   * matched. The list is empty when the label does not contain the query, for
+   * example after a match with an alias. */
   matches: Map<number, number[]>;
 }
 
@@ -73,6 +75,21 @@ export function isWithinOneEdit(a: string, b: string): boolean {
   );
 }
 
+/**
+ * Position of `needle` at the start of a word in `haystack`, or -1. A word
+ * starts after any character that is not a letter or digit.
+ */
+export function wordStartIndex(haystack: string, needle: string): number {
+  let index = haystack.indexOf(needle);
+  while (index > 0 && /[\p{L}\p{N}]/u.test(haystack[index - 1] ?? '')) {
+    index = haystack.indexOf(needle, index + 1);
+  }
+  return index;
+}
+
+/** One or two letters occur in too many tags to be a useful guess. */
+const MIN_GUESS_LENGTH = 3;
+
 /** Shorter words are too often one letter away from an unrelated tag. */
 const MIN_TYPO_LENGTH = 4;
 
@@ -90,39 +107,54 @@ export function describeTagCount(visible: number, total: number): string {
  * Searches labels for a query in three steps, and stops at the first step that
  * finds something, so that weaker matches never dilute better ones:
  *
- * 1. labels that contain the query,
- * 2. labels, or single words in them, that are one typing error away,
+ * 1. labels with a word that starts with the query, and aliases that start
+ *    with it,
+ * 2. labels that contain the query inside a word, and labels, aliases, or
+ *    single words in them that are one typing error away,
  * 3. labels that contain the characters of the query in order, close together.
+ *
+ * `aliases` holds the other names of each label, at the same index.
  */
 export function searchTagLabels(
   labels: readonly string[],
   query: string,
+  aliases: readonly (readonly string[])[] = [],
 ): TagSearchResult {
   const needle = normaliseTagQuery(query);
   const matches = new Map<number, number[]>();
   if (needle === '') return { kind: 'none', matches };
 
   const haystacks = labels.map(normaliseTagLabel);
+  const otherNames = labels.map((_, index) =>
+    (aliases[index] ?? []).map(normaliseTagLabel),
+  );
+  const run = (start: number) =>
+    start === -1
+      ? []
+      : Array.from({ length: needle.length }, (_, offset) => start + offset);
+
+  haystacks.forEach((haystack, index) => {
+    const start = wordStartIndex(haystack, needle);
+    const isAlias = otherNames[index]?.some((name) => name.startsWith(needle));
+    if (start !== -1 || isAlias) matches.set(index, run(start));
+  });
+  if (matches.size > 0) return { kind: 'literal', matches };
+  if (needle.length < MIN_GUESS_LENGTH) return { kind: 'none', matches };
 
   haystacks.forEach((haystack, index) => {
     const start = haystack.indexOf(needle);
-    if (start === -1) return;
-    matches.set(
-      index,
-      Array.from({ length: needle.length }, (_, offset) => start + offset),
-    );
+    if (start !== -1) {
+      matches.set(index, run(start));
+      return;
+    }
+    if (needle.length < MIN_TYPO_LENGTH) return;
+    const names = [haystack, ...(otherNames[index] ?? [])];
+    const words = names.flatMap((name) => [name, ...name.split('-')]);
+    if (words.some((word) => isWithinOneEdit(word, needle))) {
+      matches.set(index, fuzzyPositions(haystack, needle) ?? []);
+    }
   });
-  if (matches.size > 0) return { kind: 'literal', matches };
-
-  if (needle.length >= MIN_TYPO_LENGTH) {
-    haystacks.forEach((haystack, index) => {
-      const words = [haystack, ...haystack.split('-')];
-      if (words.some((word) => isWithinOneEdit(word, needle))) {
-        matches.set(index, fuzzyPositions(haystack, needle) ?? []);
-      }
-    });
-    if (matches.size > 0) return { kind: 'fuzzy', matches };
-  }
+  if (matches.size > 0) return { kind: 'fuzzy', matches };
 
   haystacks.forEach((haystack, index) => {
     const positions = fuzzyPositions(haystack, needle);

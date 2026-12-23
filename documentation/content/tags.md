@@ -82,9 +82,9 @@ cover:
 | `id` | yes | Canonical lowercase kebab-case tag id used for URLs and alias resolution |
 | `title` | yes | Full title for tag metadata and card contexts |
 | `linktitle` | no | Plain-text label used in tag links; falls back to `title` |
-| `aliases` | no | Lowercase alternative ids that resolve to the canonical tag |
+| `aliases` | no | Lowercase alternative names that resolve to the canonical tag, and that the tag search finds, for example `js` for `javascript` |
 | `badge` | no | Badge presentation metadata; see [Tag Badges](#tag-badges) |
-| `description` | yes | Non-empty, Markdown-capable tag description; the tag page shows it in the intro and uses it as the meta description |
+| `description` | yes | Non-empty, Markdown-capable tag description; the tag page renders it in the intro. The meta description and the tag card use its plain text |
 | `featured` | no | Enables the tag card on the tag overview when the tag is present |
 | `weight` | no | Sort weight for featured-tag helpers; defaults to `0` |
 | `cover` | no | Cover image or video metadata for tag cards |
@@ -142,7 +142,7 @@ The tag overview at `/tags/` has two different tag sets:
 - The search index uses `getTags({ order: 'label-asc', threshold: 1 })`, so it
   can find every tag with at least one post.
 
-The search field displays the note "Tags with a single post are hidden. Search includes all tags." The visible cloud is intentionally smaller, while search can surface single-use tags and tags hidden from the default cloud.
+The search field displays the note "Search also finds the tags not shown here, most of them with a single post." The visible cloud is intentionally smaller, while search can surface single-use tags and tags hidden from the default cloud.
 
 Above the groups, one row shows the six most used topics. It is calculated from the post counts and needs no maintenance.
 

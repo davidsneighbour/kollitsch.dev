@@ -42,7 +42,9 @@ describe('TagFilter component (props & source checks)', () => {
   it('uses the shared, unit-tested matching rules', async () => {
     const src = await fs.readFile(componentPath, 'utf8');
     expect(src).toContain("from '@utils/tag-search.pure.ts'");
-    expect(src).toContain('searchTagLabels(labels, input.value)');
+    expect(src).toMatch(
+      /searchTagLabels\(\s*labels,\s*input\.value,\s*aliases/,
+    );
   });
 
   it('keeps search-only tags hidden until filtering starts', async () => {
@@ -70,12 +72,12 @@ describe('TagFilter component (props & source checks)', () => {
     expect(src).toContain('window.history.replaceState');
   });
 
-  it('has one live region and offers a way on without matches', async () => {
+  it('has one live region and offers the site search during every search', async () => {
     const src = await fs.readFile(componentPath, 'utf8');
 
     expect(src.match(/aria-live=/g)).toHaveLength(1);
     expect(src).toContain('href="/find/"');
     expect(src).toContain('new URLSearchParams({ q: query })');
-    expect(src).toContain("isSearching && kind !== 'literal'");
+    expect(src).toContain('siteSearch.hidden = !isSearching');
   });
 });

@@ -67,12 +67,12 @@ const inputId = `tag-filter-input-${safeFilterId}`;
   </p>
 
   <p
-    class="tag-filter-empty mt-2 text-base"
-    data-tag-filter-empty
+    class="tag-filter-site-search mt-2 text-base"
+    data-tag-filter-site-search
     hidden
   >
     <a
-      class="inline-flex min-h-6 max-w-full items-center wrap-anywhere underline underline-offset-2 pointer-coarse:min-h-11"
+      class="inline-flex min-h-6 max-w-full items-center wrap-anywhere underline underline-offset-2 hover:text-primary-800 dark:hover:text-primary-400 pointer-coarse:min-h-11"
       href="/find/"
       >Search all posts</a
     >
@@ -81,12 +81,12 @@ const inputId = `tag-filter-input-${safeFilterId}`;
 
 <style>
   /*
-   * Softens the moment when a search finds no exact match and the link to the
-   * site search appears - opacity only, no movement. The keystroke-driven
+   * Softens the moment when a search starts and the link to the site search
+   * appears - opacity only, no movement. The keystroke-driven
    * show/hide of matched tags itself stays instant (100+/day action); this
    * only covers the link.
    */
-  .tag-filter-empty {
+  .tag-filter-site-search {
     opacity: 100%;
     transition: opacity 150ms ease-out;
 
@@ -103,7 +103,7 @@ const inputId = `tag-filter-input-${safeFilterId}`;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .tag-filter-empty {
+    .tag-filter-site-search {
       transition: none;
     }
   }
@@ -120,8 +120,10 @@ const inputId = `tag-filter-input-${safeFilterId}`;
     const input = root.querySelector('[data-tag-filter-input]');
     const note = root.querySelector<HTMLElement>('[data-tag-filter-note]');
     const status = root.querySelector<HTMLElement>('[data-tag-filter-status]');
-    const empty = root.querySelector<HTMLElement>('[data-tag-filter-empty]');
-    const emptyLink = empty?.querySelector('a');
+    const siteSearch = root.querySelector<HTMLElement>(
+      '[data-tag-filter-site-search]',
+    );
+    const siteSearchLink = siteSearch?.querySelector('a');
     const filterId = root.getAttribute('data-tag-filter-id') ?? 'default';
     const queryParam = root.getAttribute('data-tag-filter-param');
 
@@ -144,6 +146,7 @@ const inputId = `tag-filter-input-${safeFilterId}`;
         (link) => {
           const span = link.querySelector<HTMLElement>('[data-tag-label]');
           return {
+            aliases: link.getAttribute('data-aliases')?.split(',') ?? [],
             hiddenByDefault:
               link.getAttribute('data-tag-filter-default-hidden') === 'true',
             label: link.getAttribute('data-label') ?? '',
@@ -160,6 +163,7 @@ const inputId = `tag-filter-input-${safeFilterId}`;
       `[data-tag-filter-default-only="${CSS.escape(filterId)}"]`,
     );
     const labels = tags.map((tag) => tag.label);
+    const aliases = tags.map((tag) => tag.aliases);
     const defaultCount = tags.filter((tag) => !tag.hiddenByDefault).length;
 
     const highlight = (tag: (typeof tags)[number], positions: number[]) => {
@@ -206,7 +210,7 @@ const inputId = `tag-filter-input-${safeFilterId}`;
 
     const apply = () => {
       const isSearching = normaliseTagQuery(input.value) !== '';
-      const { kind, matches } = searchTagLabels(labels, input.value);
+      const { kind, matches } = searchTagLabels(labels, input.value, aliases);
 
       tags.forEach((tag, index) => {
         const positions = matches.get(index);
@@ -236,14 +240,14 @@ const inputId = `tag-filter-input-${safeFilterId}`;
         // would make the live region announce it.
         if (status.textContent?.trim() !== text) status.textContent = text;
       }
-      // Similar tags are a guess, so they get the same way on as no match.
-      const offerSiteSearch = isSearching && kind !== 'literal';
-      if (emptyLink && offerSiteSearch) {
+      // A tag covers only the posts that carry it, so every search offers the
+      // way to all posts.
+      if (siteSearchLink && isSearching) {
         const query = input.value.trim();
-        emptyLink.href = `/find/?${new URLSearchParams({ q: query })}`;
-        emptyLink.textContent = `Search all posts for "${query}"`;
+        siteSearchLink.href = `/find/?${new URLSearchParams({ q: query })}`;
+        siteSearchLink.textContent = `Search all posts for "${query}"`;
       }
-      if (empty) empty.hidden = !offerSiteSearch;
+      if (siteSearch) siteSearch.hidden = !isSearching;
     };
 
     const storeQuery = () => {

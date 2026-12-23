@@ -182,7 +182,7 @@ components:
   prose-link-dark-hover:
     textColor: "{colors.link-dark-hover}"
   pagination-inactive:
-    textColor: "{colors.on-surface-muted}"
+    textColor: "{colors.on-surface}"
   pagination-inactive-dark:
     textColor: "{colors.pagination-inactive-dark}"
   prose-heading:
@@ -418,8 +418,8 @@ Colour grids use the existing card surface pair (`surface-raised` /
 The swatch itself is user-provided content colour; the surrounding component
 must stay neutral so the colour value remains easy to inspect.
 
-Pagination controls use muted gray in light mode and `gray-300` in dark mode
-for inactive or disabled labels; hover states shift to the link hover primary
+Pagination controls use `gray-600` in light mode and `gray-300` in dark mode
+for inactive or disabled labels, and `primary-700` for the current page in light mode; hover states shift to the link hover primary
 shade for that theme. Disabled pagination text still needs normal text
 contrast because it is visible navigational state, not purely decorative chrome.
 
@@ -449,7 +449,7 @@ Content-first, single-column primary reading path.
 
 * **Content max-width:** `max-w-5xl` (1024px) for article bodies and primary content regions. Text lines stay within comfortable reading length.
 * **CTA max-width:** `max-w-2xl` (672px) for call-to-action blocks, author bios, and narrower focused content.
-* **Heading links:** `h2` to `h4` with an `id` have a scroll margin of 80px (`--spacing(20)`), so the 57px sticky header never covers the target of a link.
+* **Space for the sticky header:** `html` has a `scroll-padding-top` of 80px (`--spacing(20)`), so the 57px sticky header covers neither the target of a link nor an element that receives keyboard focus. Do not add a separate `scroll-margin-top` to headings: the two values add up.
 * **Horizontal page padding:** `px-1` (4px) on mobile, `sm:px-2` (8px), and `md:px-3` (12px) from the `wide` container in `src/data/setup.json`. The narrow mobile edge is deliberate (site owner decision, 23 December 2026, issue #2299): it gives small screens the longest possible text lines. Design reviews and detectors MUST NOT flag it.
 * **Spacing scale:** Based on a 4px unit (`--spacing: 0.25rem`). Practical intervals: 4 / 8 / 16 / 24 / 32 / 64px. Vertical rhythm is built from these values; do not introduce intermediate steps.
 * **Responsive strategy:** Mobile-first. Font sizes, reading widths, and layout density all scale up linearly via Tailwind breakpoint utilities (`sm`, `md`, `lg`, `xl`).
@@ -543,7 +543,7 @@ The results on `/find/` use one column, two from `sm`, and three from `lg`, and 
 
 The Pagefind search field on `/find/` (`Search.astro`) is styled through Pagefind's own class names instead of the shadcn recipe: a white field with `gray-900` text and a `gray-600` placeholder in light mode, `bg-white/5` with `text-white` and a `gray-400` placeholder in dark mode, and `primary-700` text on `primary-50` for the "Load more results" button in light mode (AA contrast).
 
-The tag search on `/tags/` (`TagFilter.astro`) uses `gray-600` in light mode and `gray-400` in dark mode for its placeholder, note, and status text, because `text-muted-foreground` stays below 4.5:1 on the page surface.
+The tag search on `/tags/` (`TagFilter.astro`) uses `gray-600` in light mode and `gray-400` in dark mode for its placeholder, note, and status text, because `text-muted-foreground` stays below 4.5:1 on the page surface. The link to the site search and the "All tags" link darken to `primary-800` on hover in light mode, because the default link hover (`primary-600`) has only 3.10:1.
 
 Do not rely on `@tailwindcss/forms`' class-strategy names (for example
 `form-input`). This project runs the plugin with `strategy: "base"` (see

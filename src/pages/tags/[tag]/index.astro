@@ -12,6 +12,7 @@ import ArticleCard from '@components/content/article/Preview.astro';
 import TagIntro from '@components/content/taxonomy/TagIntro.astro';
 import setup from '@data/setup.json' with { type: 'json' };
 import Layout from '@layouts/DefaultPage.astro';
+import { inlineMarkdownToText } from '@utils/inline-markdown.pure.ts';
 import { getAllTagIds, getTag, tagUrl } from '@utils/tags.ts';
 import Pagination from '@/components/content/navigation/Pagination.astro';
 
@@ -42,8 +43,9 @@ const paginatedPosts = taggedPosts.slice(0, pageSize);
 // Metadata
 const post = {
   data: {
-    description:
-      tagEntry?.data.description || `Posts tagged with #${canonicalLabel}`,
+    description: tagEntry
+      ? inlineMarkdownToText(tagEntry.data.description)
+      : `Posts tagged with #${canonicalLabel}`,
     title: `#${canonicalLabel}`,
   },
 };

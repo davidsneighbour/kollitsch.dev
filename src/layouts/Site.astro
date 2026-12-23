@@ -108,11 +108,6 @@ const IS_DEV = import.meta.env.DEV;
         }
       })();
     </script>
-    <script>
-      document.addEventListener("astro:after-swap", () => {
-        window.scrollTo({ left: 0, top: 0, behavior: "instant" });
-      });
-    </script>
     <script is:inline>
       (() => {
         const releaseNavigationLocks = () => {

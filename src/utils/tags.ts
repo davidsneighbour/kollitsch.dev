@@ -107,6 +107,8 @@ export type TagListItem = {
   id: string;
   /** Display label (linktitle from tags collection; falls back to title). */
   label: string;
+  /** Other names for the tag, which the tag search also finds. */
+  aliases?: string[];
   /** Whether tag metadata is hidden from the overview tag cloud. */
   hideInTagCloud: boolean;
   /** Optional badge presentation metadata from the tags collection. */
@@ -649,6 +651,7 @@ export async function getTags(
     let finalLabel = label;
     let hideInTagCloud = false;
     let weight = 0;
+    let aliases: string[] | undefined;
     let badge: TagBadge | undefined;
     let icon: TagIcon | undefined;
 
@@ -660,6 +663,7 @@ export async function getTags(
         finalLabel = hit.data.linktitle;
         hideInTagCloud = hit.data.hideInTagCloud ?? false;
         weight = (hit.data as { weight?: number }).weight ?? 0;
+        aliases = hit.data.aliases;
         badge = getTagBadge(hit);
         icon = (hit.data as { icon?: TagIcon }).icon;
       } else {
@@ -677,6 +681,7 @@ export async function getTags(
     }
 
     items.push({
+      ...(aliases?.length ? { aliases } : {}),
       ...(badge ? { badge } : {}),
       count: info.count,
       hideInTagCloud,

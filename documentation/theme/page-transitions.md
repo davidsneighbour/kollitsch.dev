@@ -16,6 +16,10 @@ scroll input can't land mid-swap:
 `astro-transitioning` currently sets `cursor: wait` (see the "view transitions"
 section of `src/styles/theme.css`); extend that rule for further lock styling.
 
+## Scroll position
+
+Astro's router scrolls to the top (or to the link target) on a new page, and restores the last position for Back and Forward. Do not call `scrollTo` in an `astro:after-swap` listener: it runs after the router and overwrites the restored position.
+
 ## Blog preview-card transitions
 
 Blog post preview cards morph into the full single-post article surface when a

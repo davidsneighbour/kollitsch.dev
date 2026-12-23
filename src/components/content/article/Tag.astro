@@ -4,6 +4,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { slide } from 'astro:transitions';
 import PostImage from '@components/content/media/PostImage.astro';
+import { inlineMarkdownToText } from '@utils/inline-markdown.pure.ts';
 import type { TransitionAnimation } from 'astro';
 
 export interface Props {
@@ -67,6 +68,8 @@ const tagCardTransition = {
         <span class="line-clamp-2">{post.data.title}</span>
       </a>
     </h3>
-    <p class="line-clamp-3 text-base">{post.data.description}</p>
+    <p class="line-clamp-3 text-base">
+      {inlineMarkdownToText(post.data.description)}
+    </p>
   </div>
 </article>

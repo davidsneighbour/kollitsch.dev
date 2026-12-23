@@ -74,6 +74,7 @@ function getFontSize(count: number, hiddenByDefault: boolean): string {
         style={`font-size: ${getFontSize(tag.count, tag.hiddenByDefault)}; line-height: 1.1;`}
         {...(tag.hiddenByDefault && { dataTagFilterDefaultHidden: 'true' })}
         {...(props.showCounts && { count: tag.count })}
+        {...(tag.aliases && { aliases: tag.aliases })}
         {...(tag.badge && { badge: tag.badge })}
         {...(tag.icon && { icon: tag.icon })}
       />

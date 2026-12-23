@@ -20,7 +20,7 @@ Renders the introductory section of every tag archive page: an optional hero ima
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `title` | `string` | required | Heading text |
-| `description` | `string` | `undefined` | Optional paragraph shown below the heading |
+| `description` | `string` | `undefined` | Optional paragraph shown below the heading; inline Markdown (links, emphasis, code) is rendered |
 | `image` | `{ src: string; alt?: string; width?: number; height?: number }` | `undefined` | Optional hero image; `alt` falls back to `title`, `width`/`height` default to `1200`/`600` |
 
 ## Usage

@@ -462,6 +462,12 @@
 
   html {
     text-rendering: optimizelegibility;
+
+    /*
+     * Keeps link targets and focused elements clear of the 57px sticky
+     * header when the browser scrolls to them.
+     */
+    scroll-padding-top: --spacing(20);
   }
 
   /**
@@ -500,11 +506,6 @@
 
     /* @see https://www.joshwcomeau.com/css/custom-css-reset/#five-improve-text-rendering-6 */
     -webkit-font-smoothing: antialiased;
-  }
-
-  /* Links to a heading must not leave it under the sticky header. */
-  :is(h2, h3, h4)[id] {
-    scroll-margin-top: --spacing(20);
   }
 
   h1,

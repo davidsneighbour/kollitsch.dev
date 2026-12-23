@@ -8,6 +8,8 @@ export interface Props {
   href: string;
   label: string;
   dataLabel: string;
+  /** Other names for the tag, which `TagFilter` also finds */
+  aliases?: string[];
   badge?: TagBadge;
   /** Extra classes for the chip, appended after `badge.class` */
   class?: string;
@@ -24,6 +26,7 @@ const {
   href,
   label,
   dataLabel,
+  aliases,
   badge,
   class: className,
   count,
@@ -45,6 +48,7 @@ const badgeProps = {
   ...(badgeClass ? { class: badgeClass } : {}),
   ...(title ? { title } : {}),
   'data-label': dataLabel,
+  ...(aliases?.length ? { 'data-aliases': aliases.join(',') } : {}),
   ...(dataTagFilterDefaultHidden
     ? { 'data-tag-filter-default-hidden': dataTagFilterDefaultHidden }
     : {}),

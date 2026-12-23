@@ -18,6 +18,17 @@ describe('TagIntro component (props contract)', () => {
     expect(regex.test(src)).toBe(true);
   });
 
+  it('renders the Markdown of a description', async () => {
+    const src = await fs.readFile(
+      path.join(
+        process.cwd(),
+        'src/components/content/taxonomy/TagIntro.astro',
+      ),
+      'utf8',
+    );
+    expect(src).toContain('set:html={renderInlineMarkdown(description)}');
+  });
+
   it('heads every page of a tag and links back to all tags', async () => {
     const root = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),

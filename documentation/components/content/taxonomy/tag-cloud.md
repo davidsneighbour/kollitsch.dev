@@ -59,6 +59,8 @@ The page passes all tags with at least one post through `searchTags`, so
 single-use tags and tags hidden from the default cloud are still discoverable
 when filtering.
 
+Each link carries the `aliases` of its tag in `data-aliases`, so that the search finds `javascript` for `js`.
+
 Font-size scaling is calculated from the default visible tags only. Search-only entries render at `minSize` when a query reveals them.
 
 Chips are at least 24px high, and 36px on touch screens. The count is part of the link text, with a screen-reader-only "posts", so a link is announced as "#css 6 posts".

@@ -1,9 +1,11 @@
 ---
 // @todo refactor and comment
 import Heading from '@components/content/typography/Heading.astro';
+import { renderInlineMarkdown } from '@utils/inline-markdown.pure.ts';
 
 export interface Props {
   title: string;
+  /** Inline Markdown (links, emphasis, code) */
   description?: string;
   image?: {
     src: string;
@@ -29,10 +31,15 @@ const { title, description, image }: Props = Astro.props;
   )}
 
   <Heading level={1}>{title}</Heading>
-  {description && <p class="text-lg">{description}</p>}
+  {description && (
+    <p
+      class="text-lg [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-primary-800 dark:[&_a]:hover:text-primary-400"
+      set:html={renderInlineMarkdown(description)}
+    />
+  )}
   <p class="mt-2 text-base">
     <a
-      class="inline-flex min-h-6 items-center underline underline-offset-2 pointer-coarse:min-h-11"
+      class="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-primary-800 dark:hover:text-primary-400 pointer-coarse:min-h-11"
       href="/tags/"
       >All tags</a
     >

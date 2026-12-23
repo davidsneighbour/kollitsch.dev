@@ -1,6 +1,6 @@
 {
   "devDependencies": {
-    "lenis": "1.3.30",
+    "lenis": "1.3.32",
     "tinykeys": "4.0.1"
   }
 }

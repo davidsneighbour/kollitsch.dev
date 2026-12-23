@@ -1,8 +1,8 @@
 {
   "devDependencies": {
-    "cf": "1.1.0",
-    "@cloudflare/vite-plugin": "2.0.3",
-    "vite": "8.4.2"
+    "cf": "1.3.0",
+    "@cloudflare/vite-plugin": "2.2.3",
+    "vite": "8.4.5"
   },
   "scripts": {
     "deploy": "node src/scripts/maintenance/timed-run.ts --label \"npm run deploy\" -- npm run deploy:pipeline",

@@ -26,6 +26,6 @@
     ]
   },
   "devDependencies": {
-    "browserslist": "4.29.6"
+    "browserslist": "4.30.0"
   }
 }

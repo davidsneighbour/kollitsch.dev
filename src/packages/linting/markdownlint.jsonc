@@ -1,9 +1,9 @@
 {
   "devDependencies": {
-    "@github/markdownlint-github": "0.8.5",
+    "@github/markdownlint-github": "0.8.6",
     "@dnbhq/markdownlint-config": "2.0.1",
     "markdownlint": "0.42.2",
-    "markdownlint-cli2": "0.24.2",
+    "markdownlint-cli2": "0.25.0",
     "markdownlint-rule-extended-ascii": "0.2.1",
     "markdownlint-rule-list-duplicates": "0.0.1",
     "markdownlint-rule-relative-links": "5.1.4",
@@ -16,11 +16,11 @@
   },
   "overrides": {
     "markdownlint-cli2": {
-      "js-yaml": "5.6.0"
+      "js-yaml": "5.6.1"
     },
     "markdownlint-rule-title-case-style": {
       "markdownlint": {
-        "markdown-it": "15.0.3"
+        "markdown-it": "15.2.1"
       }
     },
     "smol-toml": "1.9.1"

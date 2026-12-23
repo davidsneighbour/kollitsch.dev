@@ -3,7 +3,6 @@ fmContentType: blog
 title: "The first release of an npm package, without the manual publish"
 description: "Use npm staged publishing to create a new package, connect a trusted publisher, and let GitHub Actions publish the first real version without a token."
 summary: "Trusted publishing needs a package that already exists. Staged publishing creates a placeholder for it, so the first real release can come from CI, with provenance and without a stored token."
-draft: true
 tags:
   - npm
   - github-actions
@@ -11,7 +10,7 @@ tags:
   - trusted-publishing
   - release-it
   - how-to
-date: "2026-12-22"
+date: "2026-12-23"
 cover:
   src: postimages/postimage-for-using-npx-link-for-local-package-development.jpg
   type: image

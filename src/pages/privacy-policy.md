@@ -54,7 +54,7 @@ Last updated: December 23, 2026
 
 ### 3.2. Contact form
 
-* If you use the contact form, the data you provide (email, name, message) is *only used to respond* to your request. It's not shared or used for any other purpose.
+* The data you provide (email, name, message) is used to respond to your request and kept for reference. It is not shared.
 * Contact form submissions are sent to a Cloudflare Worker endpoint at `/api/send-email`, which forwards the message via Resend using server-side credentials.
 * Spam protection is handled by validation and a hidden honeypot field. The current delivery path is the Cloudflare Worker endpoint plus Resend.
 * Submitted messages are stored *without a predefined time limit*. Messages may be kept indefinitely for communication or reference purposes.

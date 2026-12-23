@@ -1,0 +1,59 @@
+---
+fmContentType: blog
+title: Cut a corner for a status badge with CSS
+description: Use CSS border-shape to curve a card border around a check badge, from a simple overlap to a semicircular cut-out.
+summary: A check badge can sit over a card corner or tuck into a cut-out. Compare the outlines, then edit the CSS to see how the badge diameter and the gap determine the shape.
+date: 2026-12-12T07:00:00+07:00
+draft: true
+tags:
+  - css
+  - code-playground
+cover:
+  src: postimages/postimage-for-css-corner-icons.png
+---
+
+import CodePlayground from "@components/content/sourcecode/CodePlayground.astro";
+
+A round check badge usually sits over the corner of a card. I saw a clip that made the border take a detour around the badge, leaving a sliver of background between the two. The badge stayed a circle throughout. The card's outline did all the work.
+
+Try editing `--check` and `--gap` in the CSS tab. The preview follows the clip from a plain overlap through a sharp cut-out to curves that wrap around roughly 90, 135 and 180 degrees of the badge.
+
+<CodePlayground leaf="2026/css-corner-icons" example="corner-badges" />
+
+## Start with the clearance
+
+The clip starts with a 24 px badge and a 4 px gap. That gives the border a target radius of 16 px around the centre of the badge. The example stores that relationship as `--r: calc(var(--check) / 2 + var(--gap))`.
+
+For the quarter turn, three corners in the polygon trace the cut-out. Each corner turns by 30 degrees. The offset from each tangency point to the corresponding vertex is the radius multiplied by `tan(15deg)`, half the turn angle. The angular card exposes those vertices. Add `round var(--r)` to the polygon and the browser rounds them into an arc, with smaller curves where it meets the straight edges.
+
+## Wrap around half the badge
+
+For the deeper cut-out, the clip switches to a polygon built on 45-degree diagonals. The diagonal offset is the radius multiplied by the square root of two. The badge centre moves inwards with the shape so the card can wrap around more of its circumference.
+
+```css
+.card {
+  --check: 1.5rem;
+  --gap: 0.25rem;
+  --r: calc(var(--check) / 2 + var(--gap));
+  --c: calc(var(--r) * sqrt(2));
+
+  border-shape: polygon(
+    round var(--r),
+    0 var(--c),
+    var(--c) calc(2 * var(--c)),
+    calc(2 * var(--c)) var(--c),
+    var(--c) 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+```
+
+The cut-out uses lengths and the far edges use percentages. That lets the card get wider or taller while the clearance around the badge stays the same. Leave room for the notch in your content layout. Shaping a border doesn't move the text away from it.
+
+## Keep the plain card as a fallback
+
+The example starts with a rounded rectangle and places the badge over its top-left corner. An `@supports` query checks for `border-shape` with a polygon, and a second query checks the rounded syntax. The badge and the visible "Selected" label survive either way. The check mark is decorative because the label already communicates the state.
+
+Browser support is still limited. See [MDN's border-shape reference and compatibility table](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-shape).

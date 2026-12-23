@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "corner-badges",
+  "title": "Five ways to frame a corner badge",
+  "description": "Compare an overlapping badge, a sharp cut-out and three rounded cut-outs.",
+  "runtime": "vanilla",
+  "entry": "index.html",
+  "activeFile": "styles.css",
+  "state": "playground-state.json",
+  "controls": "controls.json",
+  "files": [
+    {
+      "path": "index.html"
+    },
+    {
+      "path": "styles.css"
+    },
+    {
+      "path": "playground-state.json",
+      "hidden": true
+    }
+  ]
+}

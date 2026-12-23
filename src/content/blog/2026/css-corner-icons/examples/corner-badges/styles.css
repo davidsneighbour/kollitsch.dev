@@ -1,0 +1,121 @@
+:root {
+  color-scheme: dark;
+  background: #111619;
+  color: #eaf2ff;
+  font: 1rem / 1.5 system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+.examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 1.75rem 1.25rem;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 1.5rem;
+}
+
+.fallback {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+}
+
+.card {
+  --check: 1.5rem;
+  --gap: 0.25rem;
+  --r: calc(var(--check) / 2 + var(--gap));
+  --centre: 0px;
+  --outline: #72a8ff;
+
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-block-size: 4.5rem;
+  padding: 0.75rem;
+  border: 2px solid var(--outline);
+  border-radius: 0.75rem;
+  background: #1f2b3d;
+}
+
+.card p {
+  margin: 0;
+}
+
+.badge {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(var(--centre) - 2px);
+  inset-inline-start: calc(var(--centre) - 2px);
+  display: grid;
+  inline-size: var(--check);
+  aspect-ratio: 1;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--outline);
+  color: #111619;
+}
+
+.badge::before {
+  display: block;
+  inline-size: 42%;
+  block-size: 24%;
+  transform: translateY(-12%) rotate(-45deg);
+  border-block-end: 2px solid currentcolor;
+  border-inline-start: 2px solid currentcolor;
+  content: "";
+}
+
+@supports (border-shape: polygon(0 0, 100% 0, 0 100%)) {
+  .angular {
+    --c: calc(var(--r) * tan(15deg));
+    --e: calc(var(--r) + var(--c));
+    --points:
+      0 var(--e), calc(2 * var(--c)) var(--e), var(--r) var(--r),
+      var(--e) calc(2 * var(--c)), var(--e) 0, 100% 0, 100% 100%, 0 100%;
+
+    border-shape: polygon(var(--points));
+  }
+}
+
+@supports (border-shape: polygon(round 1px, 0 0, 100% 0, 0 100%)) {
+  .fallback {
+    display: none;
+  }
+
+  .quarter {
+    border-shape: polygon(round var(--r), var(--points));
+  }
+
+  .three-eighths {
+    --centre: calc(var(--r) * sin(22.5deg));
+    --inner: calc(var(--centre) + var(--r) / cos(22.5deg));
+    --diagonal: calc(var(--centre) + var(--r) / (sqrt(2) * cos(22.5deg)));
+    --edge: calc(var(--centre) + var(--r) * cos(22.5deg));
+
+    border-shape: polygon(
+      round var(--r),
+      0 var(--edge), var(--centre) var(--inner), var(--diagonal) var(--diagonal),
+      var(--inner) var(--centre), var(--edge) 0, 100% 0, 100% 100%, 0 100%
+    );
+  }
+
+  .half {
+    --c: calc(var(--r) * sqrt(2));
+    --centre: var(--c);
+
+    border-shape: polygon(
+      round var(--r),
+      0 var(--c), var(--c) calc(2 * var(--c)), calc(2 * var(--c)) var(--c),
+      var(--c) 0, 100% 0, 100% 100%, 0 100%
+    );
+  }
+}

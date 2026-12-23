@@ -67,8 +67,14 @@ const {
   titlePostfix: setup.head?.postfix,
 });
 
-// robots policy
-const robots = isDraft ? 'noindex, nofollow, noarchive' : 'index, follow';
+// robots policy: the 404 page has no address of its own, so it gets no
+// canonical link and stays out of search engines
+const isNotFound = Astro.routePattern === '/404';
+const robots = isDraft
+  ? 'noindex, nofollow, noarchive'
+  : isNotFound
+    ? 'noindex, follow'
+    : 'index, follow';
 
 // only emit <base> if BASE_URL is not root to avoid breaking relative paths
 const shouldEmitBase = typeof baseUrl === 'string' && baseUrl !== '/';
@@ -97,10 +103,7 @@ const themeDark = getString(headCfg, 'themeColorDark', '#000000');
 
 {shouldEmitBase && <base href={baseUrl} target="_self" />}
 
-<link
-  rel="canonical"
-  href={canonicalUrl}
->
+{!isNotFound && <link rel="canonical" href={canonicalUrl} />}
 <link
   rel="alternate"
   type="application/rss+xml"

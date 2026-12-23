@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import PostImage from '@components/content/media/PostImage.astro';
-import SchemaBlogPost from '@components/seo/schema/BlogPosting.astro';
 import { getCardName, pickCardTag } from '@data/tag-groups.ts';
 import { getDateline } from '@utils/datetime.ts';
 import { getTagCounts, normaliseTags } from '@utils/tags.ts';
@@ -55,10 +54,7 @@ const cardTag = pickCardTag(
         data-astro-prefetch="viewport"
       >
         <span class="absolute inset-0"></span>
-        <span
-          class="line-clamp-3"
-          set:html={post.data.title}
-        />
+        <span set:html={post.data.title} />
       </a>
     </h2>
     <p
@@ -81,7 +77,4 @@ const cardTag = pickCardTag(
       {cardTag && <span>{getCardName(cardTag)}</span>}
     </p>
   </div>
-  {/* Inside the card: as a sibling it would count as a grid item and slow
-      down the staggered entrance of the cards. */}
-  <SchemaBlogPost post={post} />
 </article>

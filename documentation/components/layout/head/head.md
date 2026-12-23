@@ -2,7 +2,7 @@
 title: Head
 tags: []
 created: 2026-07-27T00:00:00+07:00
-updated: 2026-07-28T00:00:00+07:00
+updated: 2026-12-23T00:00:00+07:00
 ---
 
 Assembles the full `<head>` contents for every page: charset, viewport, title,
@@ -63,8 +63,9 @@ const { post } = Astro.props;
   `Astro.site`, plus absolute RSS, Atom, and JSON feed URLs.
 - Emits a `text/markdown` alternate link for blog posts that have a generated
   `.md` representation.
-- Emits `robots` as `noindex, nofollow, noarchive` for draft content and
-  `index, follow` otherwise.
+- Emits `robots` as `noindex, nofollow, noarchive` for draft content,
+  `noindex, follow` for the 404 page, and `index, follow` otherwise. The 404
+  page has no canonical link.
 - Emits a `<base>` tag only when `BASE_URL` is not `/`, to avoid breaking
   relative paths on the default deployment.
 - Reads `themeColorLight` and `themeColorDark` from `setup.head`, falling back

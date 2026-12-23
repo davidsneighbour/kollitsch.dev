@@ -104,8 +104,9 @@ const jumpClass =
     the middle centred. */}
 {props.totalPages > 1 && (
   <nav
-    class="mt-8 flex flex-wrap items-start justify-between border-t border-gray-300 px-3 text-sm lg:px-0 dark:border-gray-700"
+    class="mt-8 flex flex-wrap items-start justify-between border-t border-gray-300 bg-background px-3 text-sm lg:px-0 dark:border-gray-700"
     aria-label="Pagination"
+    data-obscures-mesh
   >
     <div class="-mt-px flex flex-1">
       {!isFirst && (

@@ -17,4 +17,13 @@ describe('Head component (props contract)', () => {
     const regex = /export\s+(?:interface|type)\s+[A-Za-z0-9_]*Props\b/;
     expect(regex.test(src)).toBe(true);
   });
+
+  it('keeps the 404 page out of search engines', async () => {
+    const testDir = path.dirname(fileURLToPath(import.meta.url));
+    const src = await fs.readFile(path.join(testDir, 'Head.astro'), 'utf8');
+
+    expect(src).toContain("Astro.routePattern === '/404'");
+    expect(src).toContain("'noindex, follow'");
+    expect(src).toMatch(/!isNotFound && [^}]*rel="canonical"/);
+  });
 });

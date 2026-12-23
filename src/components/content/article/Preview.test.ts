@@ -55,4 +55,12 @@ describe('Preview component (props contract)', () => {
     expect(src).toContain('figureClasses="pointer-events-none"');
     expect(src).toContain('<time datetime={dateline.publishedIso}>');
   });
+
+  it('leaves the structured data to the listing page', async () => {
+    const testDir = path.dirname(fileURLToPath(import.meta.url));
+    const src = await fs.readFile(path.join(testDir, 'Preview.astro'), 'utf8');
+
+    // The Blog schema lists the same posts (issue #2316).
+    expect(src).not.toContain('components/seo/schema');
+  });
 });

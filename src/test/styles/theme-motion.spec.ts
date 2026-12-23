@@ -123,7 +123,10 @@ test.describe('404 page entrance reduced motion', () => {
     const heading = page.getByRole('heading', { name: 'Page not found' });
     await expect(heading).toBeVisible();
 
-    const styles = await getMotionStyles(heading);
+    // The entrance runs on the children of `main`; the heading is inside one.
+    const styles = await getMotionStyles(
+      page.locator('main > section').filter({ has: heading }),
+    );
     expect(styles.animationName).toBe('none');
   });
 });
@@ -140,7 +143,10 @@ test.describe('404 page entrance with motion allowed', () => {
     const heading = page.getByRole('heading', { name: 'Page not found' });
     await expect(heading).toBeVisible();
 
-    const styles = await getMotionStyles(heading);
+    // The entrance runs on the children of `main`; the heading is inside one.
+    const styles = await getMotionStyles(
+      page.locator('main > section').filter({ has: heading }),
+    );
     expect(styles.animationName).toBe('fade-in-scale');
   });
 });

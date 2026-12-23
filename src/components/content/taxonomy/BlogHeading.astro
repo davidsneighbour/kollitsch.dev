@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Heading from '@components/content/typography/Heading.astro';
+import type { IntroPart } from '@utils/blog-listing.pure.ts';
 import { getBlogYears } from '@utils/content.ts';
 import { formatDateRange } from '@utils/datetime.ts';
 
@@ -9,8 +10,8 @@ export interface Props {
   posts: CollectionEntry<'blog'>[];
   currentPage: number;
   totalPages: number;
-  /** One sentence about the listing, shown on its first page only */
-  intro?: string;
+  /** Short introduction, shown on the first page only; objects are links */
+  intro?: IntroPart[];
   /** The year of a year page; without it, the row marks "All" as current */
   year?: string;
 }
@@ -35,8 +36,18 @@ const linkClass =
   <Heading level={1}>{title}</Heading>
 
   {intro && currentPage === 1 && (
-    <p class="mx-auto mt-2 max-w-[72ch] text-base sm:text-lg lg:max-w-none text-balance">
-      {intro}
+    <p class="mx-auto mt-2 max-w-[42rem] text-base text-balance sm:text-lg">
+      {intro.map((part) =>
+        typeof part === 'string' ? (
+          part
+        ) : (
+          <a
+            class="underline underline-offset-4 hover:text-primary-800 dark:hover:text-primary-400"
+            href={part.href}
+            set:text={part.text}
+          />
+        ),
+      )}
     </p>
   )}
 

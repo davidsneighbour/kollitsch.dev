@@ -1,9 +1,26 @@
 import { formatDateRange } from './datetime.ts';
 
+/** Plain text, or a subject that links to its tag page */
+export type IntroPart = string | { href: string; text: string };
+
 const BLOG_DESCRIPTION =
   'Part notebook, part technical blog, part reference library: what I learn while building websites, written down before I forget it.';
 // Too long for a meta description, so only the page shows the subjects.
-const BLOG_INTRO = `${BLOG_DESCRIPTION} Mostly Git, Linux, Bash, and Hugo, with some films and music in between.`;
+const BLOG_INTRO: IntroPart[] = [
+  `${BLOG_DESCRIPTION} Mostly `,
+  { href: '/tags/git/', text: 'Git' },
+  ', ',
+  { href: '/tags/linux/', text: 'Linux' },
+  ', ',
+  { href: '/tags/bash/', text: 'Bash' },
+  ', and ',
+  { href: '/tags/gohugo/', text: 'Hugo' },
+  ', with some ',
+  { href: '/tags/movies/', text: 'films' },
+  ' and ',
+  { href: '/tags/programming-music/', text: 'music' },
+  ' in between.',
+];
 
 export interface BlogListingInput {
   currentPage: number;
@@ -18,7 +35,7 @@ export interface BlogListingText {
   basePath: string;
   description: string;
   heading: string;
-  intro?: string;
+  intro?: IntroPart[];
   title: string;
 }
 

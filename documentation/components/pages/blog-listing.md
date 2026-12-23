@@ -40,4 +40,8 @@ This component has no client-side behaviour. It includes the layout with the com
 
 The last page of a listing leads on, below the pagination. A year links to the next older year with posts ("Older: posts from 2023"). The end of the blog, which is also the end of the oldest year, has a closing line with links to the tags and the search.
 
+The cards stand in one column on phones and in two columns from 640px. A third column would make the cards so narrow that most summaries are cut.
+
+The introduction of `/blog/` links its subjects to their tag pages. The list is in `src/utils/blog-listing.pure.ts`.
+
 `describeBlogListing()` gives every page its own title and description. The layout reads the title only from `post.data`; a `title` prop would be ignored without a warning. `/blog/1/` redirects to `/blog/` (`src/data/redirects.json`).

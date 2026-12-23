@@ -26,7 +26,6 @@ export const seriesTagIds: readonly string[] = [
   'for-the-ocd-inflicted',
   'kdev',
   'kurzschnitte',
-  'lab-notes',
   'laboratory',
   'patrick-versus',
   'programming-music',
@@ -39,29 +38,75 @@ const projectTagIds: readonly string[] = [
   'kdev',
 ];
 
+/** Tags for one version. A card shows the tag that they belong to. */
+const parentTagIds: Readonly<Record<string, string>> = {
+  'ubuntu-2204': 'ubuntu',
+  'ubuntu-2404': 'ubuntu',
+  'ubuntu-2510': 'ubuntu',
+};
+
+/** Names that differ from the tag id in more than a capital first letter. */
+const cardNames: Readonly<Record<string, string>> = {
+  ai: 'AI',
+  'alpine-js': 'Alpine.js',
+  apt: 'APT',
+  cli: 'CLI',
+  css: 'CSS',
+  'for-the-ocd-inflicted': 'For the OCD inflicted',
+  github: 'GitHub',
+  gitignore: '.gitignore',
+  gitlab: 'GitLab',
+  gohugo: 'Hugo',
+  golang: 'Go',
+  'how-to': 'How-to',
+  html: 'HTML',
+  javascript: 'JavaScript',
+  node: 'Node.js',
+  npm: 'npm',
+  'self-improvement': 'Self-improvement',
+  'star-trek': 'Star Trek',
+  svg: 'SVG',
+  'today-i-learned': 'Today I learned',
+  'trent-reznor': 'Trent Reznor',
+  typescript: 'TypeScript',
+  vscode: 'VS Code',
+  'wes-anderson': 'Wes Anderson',
+  wordpress: 'WordPress',
+};
+
+/** A topic with fewer posts does not help to compare cards. */
+const MIN_TOPIC_POSTS = 3;
+
 /**
  * Picks the one tag that a post card shows: the series of the post, otherwise
- * its topic with the most posts, otherwise its format.
+ * its topic with the most posts. A rare topic comes after the format, because
+ * a label that appears once does not help to compare cards.
  *
- * @param tags - the tags of one post
+ * @param ids - the tag ids of one post
  * @param counts - number of posts per tag id
  */
-export function pickCardTag<T extends { id: string }>(
-  tags: readonly T[],
+export function pickCardTag(
+  ids: readonly string[],
   counts: ReadonlyMap<string, number>,
-): T | undefined {
-  const series = tags.find(
-    ({ id }) => seriesTagIds.includes(id) && !projectTagIds.includes(id),
+): string | undefined {
+  const series = ids.find(
+    (id) => seriesTagIds.includes(id) && !projectTagIds.includes(id),
   );
   if (series) return series;
 
-  const byCount = [...tags].sort(
-    (a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0),
-  );
-  return (
-    byCount.find(({ id }) => getTagGroup(id) === 'topic') ??
-    byCount.find(({ id }) => getTagGroup(id) === 'format')
-  );
+  const count = (id: string) => counts.get(id) ?? 0;
+  const byCount = ids
+    .map((id) => parentTagIds[id] ?? id)
+    .sort((a, b) => count(b) - count(a));
+  const topic = byCount.find((id) => getTagGroup(id) === 'topic');
+  if (topic && count(topic) >= MIN_TOPIC_POSTS) return topic;
+  return byCount.find((id) => getTagGroup(id) === 'format') ?? topic;
+}
+
+/** The name of a tag on a card, for example `VS Code` for `vscode`. */
+export function getCardName(id: string): string {
+  const words = id.replaceAll('-', ' ');
+  return cardNames[id] ?? words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function getTagGroup(id: string): TagGroup {

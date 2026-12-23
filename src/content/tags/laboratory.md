@@ -1,12 +1,12 @@
 ---
-id: lab-notes
-title: "Lab Notes"
+id: laboratory
+title: "Laboratory"
 badge:
   icon:
     name: lucide:notebook-pen
     position: inline-start
 description: |
-  Short notes on things I learned, fixed, or finally understood.
+  Monthly reports from the laboratory of KOLLITSCH.dev*, and short notes on things I learned, fixed, or finally understood.
 featured: true
 cover:
   type: image

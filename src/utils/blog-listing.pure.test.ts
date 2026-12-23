@@ -13,8 +13,13 @@ describe('describeBlogListing', () => {
     const text = describeBlogListing({ currentPage: 1, dates, totalPages: 16 });
     expect(text.title).toBe('Blog');
     expect(text.basePath).toBe('/blog');
-    expect(text.intro).toContain(text.description);
-    expect(text.intro).toContain('Mostly Git');
+    const intro = (text.intro ?? [])
+      .map((part) => (typeof part === 'string' ? part : part.text))
+      .join('');
+    expect(intro).toContain(text.description);
+    expect(intro).toContain(
+      'Mostly Git, Linux, Bash, and Hugo, with some films and music',
+    );
     // Longer descriptions are cut in the head of the page.
     expect(text.description.length).toBeLessThan(150);
   });

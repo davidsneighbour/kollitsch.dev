@@ -2,7 +2,7 @@
 title: "Lab Notes: Limit Git status to the current directory"
 description: "Run git status -- . to show only changes in the current directory and below, and add a global statuss alias to make the scoped version a short command."
 tags:
-  - lab-notes
+  - laboratory
   - git
 cover:
   type: image

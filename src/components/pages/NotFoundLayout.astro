@@ -1,5 +1,6 @@
 ---
 import IconLink from '@components/shared/links/IconLink.astro';
+import BrandLogo from '@components/ui/BrandLogo.astro';
 
 export interface Props {
   backgroundSrc: string;
@@ -8,57 +9,91 @@ export interface Props {
 const { backgroundSrc } = Astro.props;
 ---
 
+{/* This page has no header, so nothing else applies the stored theme. The rule
+    is the one of ThemeSelector.astro: dark, unless the visitor chose another. */}
+<script
+  is:inline
+  data-astro-rerun
+>
+  (() => {
+    let theme = 'dark';
+    try {
+      theme = localStorage.getItem('kdev-theme') || theme;
+    } catch {
+      // No access to the storage: keep the default.
+    }
+    if (theme === 'auto') {
+      theme = matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light';
+    }
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
 <div class="relative h-full text-center">
   <main
+    id="main"
     class="absolute inset-0 z-10 bg-cover bg-center"
     style={`background-image: url(${backgroundSrc});`}
   >
-    <p class="font-changa text-9xl leading-8 h404">404</p>
-    <h1 class="m-0">Page not found</h1>
-    <p class="">Sorry, we couldn't find the page you're looking for.</p>
-    {/* On its own surface at the bottom, away from the raised hand */}
-    <nav
-      class="absolute inset-x-3 bottom-6 mx-auto flex w-fit flex-row flex-wrap justify-center gap-x-5 rounded-lg bg-card px-5 py-1 text-base shadow-sm sm:bottom-10"
-      aria-label="Ways to go on"
+    <a
+      href="/"
+      class="mx-auto mt-4 block w-48 sm:mt-6 sm:w-64"
     >
-      <IconLink
-        as="button"
-        icon="lucide:arrow-left"
-        linkClass="min-h-11 cursor-pointer text-primary-700 dark:text-primary-500"
-        data-go-back
-        hidden
+      <BrandLogo class="block h-auto w-full" />
+    </a>
+    <p class="h404 font-changa">404</p>
+    {/* Message and links together on their own surface, below the hand */}
+    <section
+      class="absolute inset-x-3 bottom-3 mx-auto w-fit rounded-lg bg-card px-5 pt-3 pb-1 shadow-sm sm:bottom-10"
+    >
+      <h1 class="m-0 text-2xl sm:text-3xl">Page not found</h1>
+      <p class="mt-1 text-base">
+        Sorry, I couldn't find the page you're looking for.
+      </p>
+      <nav
+        class="flex flex-row flex-wrap justify-center gap-x-5 text-base"
+        aria-label="Ways to go on"
       >
-        Go Back
-      </IconLink>
-      <IconLink
-        icon="lucide:house"
-        href="/"
-        linkClass="min-h-11"
-      >
-        Home
-      </IconLink>
-      <IconLink
-        icon="lucide:book-text"
-        href="/blog/"
-        linkClass="min-h-11"
-      >
-        All posts
-      </IconLink>
-      <IconLink
-        icon="lucide:search"
-        href="/find/"
-        linkClass="min-h-11"
-      >
-        Search
-      </IconLink>
-      <IconLink
-        icon="lucide:mail"
-        href="/connect/"
-        linkClass="min-h-11"
-      >
-        Contact Us
-      </IconLink>
-    </nav>
+        <IconLink
+          as="button"
+          icon="lucide:arrow-left"
+          linkClass="min-h-11 cursor-pointer text-primary-700 dark:text-primary-500"
+          data-go-back
+          hidden
+        >
+          Go back
+        </IconLink>
+        <IconLink
+          icon="lucide:house"
+          href="/"
+          linkClass="min-h-11"
+        >
+          Home
+        </IconLink>
+        <IconLink
+          icon="lucide:book-text"
+          href="/blog/"
+          linkClass="min-h-11"
+        >
+          All posts
+        </IconLink>
+        <IconLink
+          icon="lucide:search"
+          href="/find/"
+          linkClass="min-h-11"
+        >
+          Search
+        </IconLink>
+        <IconLink
+          icon="lucide:mail"
+          href="/connect/"
+          linkClass="min-h-11"
+        >
+          Contact me
+        </IconLink>
+      </nav>
+    </section>
   </main>
 </div>
 <style>
@@ -83,19 +118,21 @@ const { backgroundSrc } = Astro.props;
     }
   }
 
+  /* The photo itself stays the same; the dark theme only multiplies it. */
+  :global(:where([data-theme="dark"])) main {
+    background-blend-mode: multiply;
+    background-color: var(--color-olive-600);
+  }
+
   .h404 {
     color: var(--color-red-200);
-    /* Limited by the height too, so that the text ends above the hand */
-    font-size: min(33vw, 36svh);
-    margin-top: max(-9vw, -10svh);
+    /* Limited by the height too, so that the number ends above the hand */
+    font-size: min(38vw, 27svh);
     line-height: 1;
-    background-position: bottom;
-    background-attachment: fixed;
   }
 
   :global(:where([data-theme="dark"])) .h404 {
-    /* decorative brand accent, not a danger/error signal - see the final
-     * report's manual-review notes. */
+    /* decorative brand accent, not a danger/error signal */
     color: var(--color-primary-200);
   }
 </style>

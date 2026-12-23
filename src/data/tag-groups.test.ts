@@ -5,6 +5,7 @@ import matter from 'gray-matter';
 import { describe, expect, it } from 'vitest';
 import {
   formatTagIds,
+  getCardName,
   getTagGroup,
   pickCardTag,
   seriesTagIds,
@@ -36,12 +37,9 @@ describe('pickCardTag', () => {
     ['self-improvement', 19],
     ['git', 16],
     ['bash', 12],
+    ['ubuntu', 13],
   ]);
-  const pick = (...ids: string[]) =>
-    pickCardTag(
-      ids.map((id) => ({ id })),
-      counts,
-    )?.id;
+  const pick = (...ids: string[]) => pickCardTag(ids, counts);
 
   it('names the series first', () => {
     expect(pick('self-improvement', 'laboratory')).toBe('laboratory');
@@ -52,9 +50,26 @@ describe('pickCardTag', () => {
     expect(pick('a-new-tag', 'git')).toBe('git');
   });
 
-  it('falls back to the format, but never to a project or challenge', () => {
+  it('shows a version tag as the tag that it belongs to', () => {
+    expect(pick('ubuntu-2404', 'bash')).toBe('ubuntu');
+  });
+
+  it('prefers the format to a rare topic, and a rare topic to nothing', () => {
+    expect(pick('a-new-tag', 'how-to')).toBe('how-to');
+    expect(pick('a-new-tag', '100-days-to-offload')).toBe('a-new-tag');
+  });
+
+  it('never shows a project or a challenge', () => {
     expect(pick('kdev', 'how-to', '100-days-to-offload')).toBe('how-to');
     expect(pick('kdev', '100-days-to-offload')).toBeUndefined();
+  });
+});
+
+describe('getCardName', () => {
+  it('writes proper names correctly and other tags as words', () => {
+    expect(getCardName('vscode')).toBe('VS Code');
+    expect(getCardName('gohugo')).toBe('Hugo');
+    expect(getCardName('programming-music')).toBe('Programming music');
   });
 });
 

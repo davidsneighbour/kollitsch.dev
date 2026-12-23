@@ -17,7 +17,7 @@ Renders a small coloured badge/pill, either as a `<span>` or, when `href` is set
 
 ## Props
 
-<!-- vale proselint.Spelling = NO -->
+<!-- vale DNBWriting.proselint-Spelling = NO -->
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Renders a small coloured badge/pill, either as a `<span>` or, when `href` is set
 | `class` | `string` | `""` | Extra classes appended after the variant classes |
 | `title` | `string` | `undefined` | Optional tooltip. The visible text stays the accessible name |
 
-<!-- vale proselint.Spelling = YES -->
+<!-- vale DNBWriting.proselint-Spelling = YES -->
 
 ## Usage
 

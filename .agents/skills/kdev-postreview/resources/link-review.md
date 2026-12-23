@@ -14,7 +14,7 @@ This operation supports three scopes. Determine the scope before running Phase 1
 
 Do not silently widen scope. A request to review "this post" or "these posts" stays in `post` or `batch` scope even if a failing URL happens to appear elsewhere in the repository too — report that the URL is shared beyond the current scope, but do not fold unrelated posts into the review without asking.
 
-A `repository`-scope run may surface content files outside the post(s) the user originally opened. Treat that as expected for this scope, not as an accidental widening.
+A `repository`-scope run may surface content files outside the posts the user originally opened. Treat that as expected for this scope, not as an accidental widening.
 
 ## Existing broken-link implementation
 
@@ -160,7 +160,7 @@ Before diagnosing link failures, ensure that the Lychee process has outbound net
 
 Run the project's existing Lychee link-checking workflow, scoped according to the current [scope](#scope):
 
-* **post** — scope the Lychee run to the selected post's content file(s) when the workflow supports scoping. If it does not, run the normal repository-wide check but discard findings for content files outside the selected post before Phase 2.
+* **post** — scope the Lychee run to the selected post's content files when the workflow supports scoping. If it does not, run the normal repository-wide check but discard findings for content files outside the selected post before Phase 2.
 * **batch** — scope the Lychee run to the explicitly supplied post set, the same way.
 * **repository** — run the project's existing repository-wide Lychee link-checking workflow unscoped, exactly as today's repository-wide cleanup does.
 

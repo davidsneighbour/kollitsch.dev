@@ -36,7 +36,7 @@ src/assets/favicon/favicon.svg
             getImage() → SVG (passthrough, hash-versioned)                  │
 ```
 
-① See [Optimization opportunities](#optimization-opportunities).
+① See [Optimisation opportunities](#optimisation-opportunities).
 
 ## Stage 1: Pre-build icon generation
 
@@ -141,7 +141,7 @@ The values `themeColorLight` and `themeColorDark` are read from `setup.json → 
 
 ## The SVG source
 
-`favicon.svg` contains a single "K" letterform (135.47×135.47 viewBox) rendered as an SVG `<path>` on a `<rect>` background. It uses an embedded `<style>` block with a `@media (prefers-color-scheme: dark)` rule so the same file serves both colour schemes when referenced as a `<link rel="icon" type="image/svg+xml">`:
+`favicon.svg` contains a single "K" letterform (135.47×135.47 `viewBox`) rendered as an SVG `<path>` on a `<rect>` background. It uses an embedded `<style>` block with a `@media (prefers-color-scheme: dark)` rule so the same file serves both colour schemes when referenced as a `<link rel="icon" type="image/svg+xml">`:
 
 | Colour scheme | Background |
 | --- | --- |
@@ -151,7 +151,7 @@ The values `themeColorLight` and `themeColorDark` are read from `setup.json → 
 
 The dark-mode rule in the SVG applies only when the SVG is rendered as a favicon; it does **not** respond to the site's `data-theme` attribute because browsers render favicons in their own context.
 
-## Optimization opportunities
+## Optimisation opportunities
 
 ### High priority
 
@@ -195,4 +195,4 @@ The Web App Manifest spec supports SVG icons (`"type": "image/svg+xml"`). Adding
 Modern guidelines (including the Evil Martians favicon reference linked in `manifest.json.ts`) recommend a 32×32-only ICO. The 48×48 and 64×64 frames add ~18 KB to `favicon.ico` without benefit for current browsers.
 
 **7. Maskable icon needs padding verification.**
-The SVG letterform fills the full 135×135 viewBox. Maskable icons require the important content to fit inside a 409×409 circle within a 512×512 canvas (roughly 80% safe zone). The current artwork likely clips at the corners when applied as a maskable icon on Android. A separate `favicon-maskable.svg` with additional padding should be created and used only for the maskable entry.
+The SVG letterform fills the full 135×135 `viewBox`. Maskable icons require the important content to fit inside a 409×409 circle within a 512×512 canvas (roughly 80% safe zone). The current artwork likely clips at the corners when applied as a maskable icon on Android. A separate `favicon-maskable.svg` with additional padding should be created and used only for the maskable entry.

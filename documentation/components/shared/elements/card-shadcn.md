@@ -17,7 +17,7 @@ The generated shadcn/ui `Card` React component family (`Card`, `CardHeader`, `Ca
 
 ## Props
 
-Each part accepts `React.ComponentProps<"div">` (i.e. any standard `<div>` prop, plus `className`).
+Each part accepts `React.ComponentProps<"div">` (that is, any standard `<div>` prop, plus `className`).
 
 ## Usage
 

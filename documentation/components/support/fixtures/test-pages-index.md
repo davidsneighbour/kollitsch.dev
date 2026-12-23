@@ -5,7 +5,7 @@ created: 2026-07-27T00:00:00+07:00
 updated: 2026-07-27T00:00:00+07:00
 ---
 
-Auto-generates and renders a linked index of every `.astro` page under `src/pages/test/**`, used by `src/pages/test/test-pages-index.astro` as a developer landing page for manual test/fixture pages.
+Generates and renders a linked index of every `.astro` page under `src/pages/test/**`, used by `src/pages/test/test-pages-index.astro` as a developer landing page for manual test/fixture pages.
 
 ## File locations
 

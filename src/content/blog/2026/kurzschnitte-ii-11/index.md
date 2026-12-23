@@ -19,7 +19,7 @@ I promise to be more observant of regular link dumps from now on.
 
 ## WebDev
 
-- Ending the year with a wink, the final entry of htmhell’s Advent Calendar reflects on everyday HTML pitfalls and hard-earned lessons from the trenches. The [2025 day 25 post](https://www.htmhell.dev/adventcalendar/2025/25/) is less about shiny new techniques and more about recognising patterns that quietly cause trouble, making it a fitting reminder that boring, well-understood markup is often the real superpower.
+- Ending the year with a wink, the final entry of HTMHell’s Advent Calendar reflects on everyday HTML pitfalls and hard-earned lessons from the trenches. The [2025 day 25 post](https://www.htmhell.dev/adventcalendar/2025/25/) is less about shiny new techniques and more about recognising patterns that quietly cause trouble, making it a fitting reminder that boring, well-understood markup is often the real superpower.
 
 - Sticky headers are convenient until they are not, and this Frontend Masters article digs into that awkward middle ground. It walks through how to switch from `position: sticky` to `position: fixed` on scroll in a controlled way, with [“Toggle position: sticky to position: fixed on scroll”](https://frontendmasters.com/blog/toggle-position-sticky-to-position-fixed-on-scroll/) offering a pragmatic mix of CSS and JavaScript for layouts that need both elegance and predictability.
 

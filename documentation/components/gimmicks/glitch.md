@@ -30,7 +30,7 @@ Wraps child markup in Canvas UI's Glitch WebGL treatment, with a non-supporting-
 | `shift` | `number` | `30` | Horizontal slice offset in CSS pixels |
 | `rgbShift` | `number` | `4` | Chromatic RGB split in CSS pixels |
 | `blocks` | `number` | `0.5` | Amount of corrupted block artefacts |
-| `noise` | `number` | `0.35` | Analog noise and scanline flicker |
+| `noise` | `number` | `0.35` | Analogue noise and scanline flicker |
 
 ## Usage
 

@@ -4,7 +4,7 @@ title: All the things I use on a day-to-day basis
 linktitle: /uses
 cover: ./uses.jpg
 description: >-
-  A collection of tools, hardware and system setup I use to enable or easen up
+  A collection of tools, hardware and system setup I use to enable or ease
   my daily work, creation and art.
 date: 2022-02-13T11:29:07.000Z
 lastmod: 2022-07-28T14:21:43.000Z
@@ -41,7 +41,7 @@ My password manager of choice is [Enpass](https://www.enpass.io/) and I am using
 
 Tbd.
 
-## Organization
+## Organisation
 
 Calendar via Google Calendar, Contacts via Google Contacts, Notes via Google Keep, Files via Google Drive.
 
@@ -67,7 +67,7 @@ Raindrop.
 
 ## Look and feel
 
-To be written… Nothing ;) I stopped trying to optimize my look and feel. I am using the default theme of Ubuntu and the default theme of VSCode.
+To be written… Nothing ;) I stopped trying to optimise my look and feel. I am using the default theme of Ubuntu and the default theme of VSCode.
 
 ## UI
 
@@ -87,4 +87,4 @@ To be written… ~~Two mediocre all in one stations, one by Acer (never again), 
 
 ## About /uses
 
-[/uses](https://github.com/wesbos/awesome-uses) is a project that collects what tools, hardware and system setup *people like me*&trade; have to enable or easen up their daily work, creation and art. Find more at [uses.tech](https://uses.tech/).
+[/uses](https://github.com/wesbos/awesome-uses) is a project that collects what tools, hardware and system setup *people like me*&trade; have to enable or ease their daily work, creation and art. Find more at [uses.tech](https://uses.tech/).

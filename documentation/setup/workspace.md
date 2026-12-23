@@ -14,7 +14,7 @@ The workspace uses a three-file pipeline to keep VS Code settings reproducible w
 | File | Committed | Purpose |
 | --- | --- | --- |
 | `.vscode/settings.base.jsonc` | Yes | Shared project settings. Every collaborator gets these. |
-| `.vscode/settings.local.jsonc` | Yes | Per-machine overrides (colors, personal preferences). Merges on top of base. |
+| `.vscode/settings.local.jsonc` | Yes | Per-machine overrides (colours, personal preferences). Merges on top of base. |
 | `.vscode/settings.json` | Yes (generated) | Final merged output. Written by the sync script. Do not edit manually. |
 
 `settings.json` is the file VS Code actually reads. It is regenerated from the two source files by `npm run vscode:sync`. Manual edits to `settings.json` will be overwritten on the next sync and flagged by the audit.
@@ -52,15 +52,7 @@ narrow terminals. Project Vale commands use `--output=line` so each alert uses
 one stable line. Use `npm run lint:vale:file -- README.md` for ad-hoc file
 checks.
 
-The project Vale configuration uses these shared DNB packages:
-
-* `vale-aidetection`
-* `vale-config`
-* `vale-millennialisms`
-
-Markdown and MDX content enables the base DNB style set plus the `AIDetection`
-and `Millennialisms` styles from those packages. It also enables `DNB`
-explicitly so the full shared DNB configuration is active after synchronising.
+The configuration uses one pinned release of the shared [`vale-config`](https://github.com/davidsneighbour/vale-config) package. See [Vale](../content/vale.md#shared-rule-package) for the rule styles, and for how to update the package.
 
 ### What belongs where
 
@@ -70,7 +62,7 @@ explicitly so the full shared DNB configuration is active after synchronising.
 * Plugin enable/disable flags (`stylelint.enable`, `css.validate: false`).
 * File associations and nesting patterns.
 * Editor behaviour that should be consistent across machines (`editor.formatOnSave`, `editor.codeActionsOnSave`).
-* Project-wide color theme (`peacock.color`): the color identifies this workspace.
+* Project-wide colour theme (`peacock.color`): the colour identifies this workspace.
 
 **Put in `settings.local.jsonc`:**
 
@@ -94,7 +86,7 @@ explicitly so the full shared DNB configuration is active after synchronising.
 ### Safeguards and optimisation opportunities
 
 **1. Move Peacock writes to local.**
-Peacock writes both `peacock.color` and `workbench.colorCustomizations` to `settings.json` when you pick a color via the command palette. Since `workbench.colorCustomizations` already lives in `settings.local.jsonc`, consider also moving `peacock.color` there so both Peacock-related keys stay together in local.
+Peacock writes both `peacock.color` and `workbench.colorCustomizations` to `settings.json` when you pick a colour via the command palette. Since `workbench.colorCustomizations` already lives in `settings.local.jsonc`, consider also moving `peacock.color` there so both Peacock-related keys stay together in local.
 
 **2. Keep the lint-staged audit active.**
 `lint-staged` runs `vscode:audit` when `.vscode/settings.json`, `.vscode/settings.base.jsonc`, or `.vscode/settings.local.jsonc` is staged. This catches direct VS Code writes and source-file edits that have not been synced before commit.

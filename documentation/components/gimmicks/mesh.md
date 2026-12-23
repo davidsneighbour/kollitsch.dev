@@ -24,7 +24,7 @@ This document is intentionally more thorough than a typical entry in this tree: 
 
 ## Props
 
-<!-- vale proselint.Spelling = NO -->
+<!-- vale DNBWriting.proselint-Spelling = NO -->
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ This document is intentionally more thorough than a typical entry in this tree: 
 | `fadeEasing` | `string` | `"ease"` | CSS `transition-timing-function` for the fade; accepts a `linear(...)` multi-stop curve for a shape a single `cubic-bezier()` can't express (see [The fade curve](#the-fade-curve-a-three-phase-linear-curve)) |
 | `density` | `{ desktop?, tablet?, mobile?: { particles?: number; connectionRadius?: number } }` | `{ desktop: 110/135, tablet: 70/115, mobile: 40/95 }` (particles/connectionRadius) | Particle count and connection reach per breakpoint tier (`min-width: 1024px` / `768px` / below) |
 
-<!-- vale proselint.Spelling = YES -->
+<!-- vale DNBWriting.proselint-Spelling = YES -->
 
 Two internal constants are **not** props — deliberately, since they are the kind of value only touched while actively redesigning the physics feel, not during ordinary visual tuning: `CONCAVE_DEPTH` (how deep the top-edge "bowl" recesses, near the top of the `<script>` block) and the containment margin/strength/damping constants inside `updateParticles()`. See [Where to change what](#where-to-change-what).
 

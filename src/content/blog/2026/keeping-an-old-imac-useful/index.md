@@ -588,7 +588,7 @@ codec_name=hevc
 
 ### Downloading H.264 video formats with yt-dlp
 
-If you know you know. For 1080p or lower H.264 use this:
+If you know, you know. For 1080p or lower H.264 use this:
 
 ```bash
 yt-dlp \

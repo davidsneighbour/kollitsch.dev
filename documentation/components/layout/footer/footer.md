@@ -69,11 +69,11 @@ At enlarged text sizes, both terminal columns can shrink, the square portrait is
 
 The terminal column gap is capped at the existing 64px spacing value, and the feed-link group can wrap. This prevents enlarged spacing and feed text from widening the footer.
 
-<!-- vale Google.Spacing = NO -->
-<!-- vale Microsoft.Spacing = NO -->
+<!-- vale DNBWriting.Google-Spacing = NO -->
+<!-- vale DNBWriting.Microsoft-Spacing = NO -->
 <!-- The web ring is named Static.Quest. -->
 Below 48rem, the footer end follows this order: Static.Quest web ring, feeds on a separate row, then privacy and security links. The pledge badge follows. The desktop order remains privacy, security, feeds, web ring, and pledge. The document order prioritises the mobile reading sequence.
-<!-- vale Microsoft.Spacing = YES -->
-<!-- vale Google.Spacing = YES -->
+<!-- vale DNBWriting.Microsoft-Spacing = YES -->
+<!-- vale DNBWriting.Google-Spacing = YES -->
 
 Online-counter and garden commas directly follow the preceding text, with a space only after each comma. Author uptime day counts and milestone day counts use dots for digit grouping, for example `18.760 days` and `day 19.000`. Dates retain British English formatting.

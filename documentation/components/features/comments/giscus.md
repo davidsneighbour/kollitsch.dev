@@ -46,7 +46,7 @@ Renders a `<dnb-giscus>` custom element carrying its configuration as `data-*` a
 
 The `dnb-giscus` custom element (registered once, guarded by `customElements.get`):
 
-- Uses a shared `IntersectionObserver` (rootMargin `200px` below viewport) to defer loading the real Giscus `<script>` until the widget is about to scroll into view. Safe to include multiple times per page — each instance loads independently and only once (`data-initialised` guard).
+- Uses a shared `IntersectionObserver` (`rootMargin` `200px` below viewport) to defer loading the real Giscus `<script>` until the widget is about to scroll into view. Safe to include multiple times per page — each instance loads independently and only once (`data-initialised` guard).
 - Builds the Giscus client script's attributes from its own `data-*` attributes, validates that the required ones (`data-repo`, `data-repo-id`, `data-category`, `data-category-id`, `data-mapping`) are present, and logs (rather than throws) if any are missing.
 - Listens for the site's `theme-changed` event (dispatched by [`ThemeSelector`](../../layout/header/theme/theme-selector.md)) and, once the Giscus iframe has loaded, pushes the resolved theme to it via `postMessage({ giscus: { setConfig: { theme } } })` targeted at `https://giscus.app`, so the comment widget follows the site's live theme toggle without a full reload.
 - Re-observes any not-yet-initialised `dnb-giscus` elements on `astro:page-load`, so the lazy-load behaviour survives view-transition navigations.

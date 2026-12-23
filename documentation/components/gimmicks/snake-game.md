@@ -38,7 +38,7 @@ The footer terminal loads the module on demand. Do not import it statically.
 
 - `openSnakeGame()` creates a `<dialog>`, appends it to `<body>`, and opens it with `showModal()`. Only one game is open at a time; a second call returns the close function of the open game. Closing (the `exit` button, Escape, or the returned function) stops the timer, removes every listener and the resize observer, removes the dialogue, and calls `onClose`.
 - The board has 16 by 16 cells. A round starts with a three-cell snake in the middle, moving right. Nothing moves until the visitor presses Space or Enter, presses a direction key, or taps the board.
-- Arrow keys or WASD steer; on touch screens a swipe of at least 24px steers and a tap starts or pauses. Space, Enter, and P pause and resume. A reversal into the snake's own neck is ignored.
+- Arrow keys or WASD steer; on touch screens a swipe of at least 24px steers and a tap starts or pauses. Space, Enter, and P pause and continue. A reversal into the snake's own neck is ignored.
 - Each food scores one point and grows the snake by one cell. A wall or the snake's own body ends the round; Space starts a new round. The best score is kept while the dialogue is open.
 - One `setTimeout` step timer runs only while a round runs. The step starts at 140 ms and gets 3 ms shorter per point, down to 70 ms. Under `prefers-reduced-motion: reduce` it stays at 140 ms. Hiding the tab pauses the round.
 - The canvas follows its CSS size and the device pixel ratio (`ResizeObserver`). It reads the snake and food colours from the computed text colour of the canvas and of a hidden swatch, on every frame, so a theme change applies at the next step.

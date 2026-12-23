@@ -3,7 +3,7 @@ fmContentType: blog
 title: Creating a GPG Key for Github/Gitlab Deployment
 description: >-
   A quick guide on how to create a GPG key for signing your commits in Github or
-  Gitlab.
+  GitLab.
 date: 2022-02-23T22:43:14+07:00
 tags:
   - encryption

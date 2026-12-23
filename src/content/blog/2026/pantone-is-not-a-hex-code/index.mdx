@@ -21,11 +21,11 @@ tags:
 
 import CodePlayground from '@components/content/sourcecode/CodePlayground.astro';
 
-{/*<!-- vale proselint.Spelling = NO -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = NO -->*/}
 
 On 1 December 2026, [Pantone announced Aqua Splash as its Colour of the Year for 2027](https://www.pantone.com/articles/press-releases/pantone-announces-color-of-the-year-2027-aqua-splash). The blue-green shade has the reference PANTONE 14-4812; its [cotton edition is 14-4812 TCX](https://www.pantone.com/color-finder/14-4812-tcx).
 
-{/*<!-- vale proselint.Spelling = YES -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = YES -->*/}
 
 As a web developer living on a tropical island, I have two immediate reactions: that looks familiar, and what's the HEX code?
 
@@ -33,11 +33,11 @@ A usable starting point is `#85CED1`. The qualification matters: this is a **pub
 
 ## One digital colour, three notations
 
-{/*<!-- vale proselint.Spelling = NO -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = NO -->*/}
 
 [Colorxs lists `#85CED1` and RGB values of 133, 206, and 209](https://www.colorxs.com/color/pantone-14-4812-tcx-aqua-splash) for Aqua Splash. These are third-party values. Pantone's public colour finder identifies the cotton standard, but hides the numeric sRGB and HEX fields behind its colour-data service. I have not verified this approximation against Pantone's licensed data or measured a physical swatch.
 
-{/*<!-- vale proselint.Spelling = YES -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = YES -->*/}
 
 | Representation | Value |
 | --- | --- |
@@ -48,19 +48,19 @@ A usable starting point is `#85CED1`. The qualification matters: this is a **pub
 
 The last three describe the same sRGB colour, within the rounding of the HSL values. Converting HEX to RGB or HSL is a numerical operation. Choosing that sRGB colour to represent a cotton sample is a separate decision.
 
-{/*<!-- vale proselint.Spelling = NO -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = NO -->*/}
 
 [CSS defines hexadecimal colours in sRGB](https://www.w3.org/TR/css-color-4/#hex-notation). A HEX code alone is not a universal colour measurement: outside CSS, the application and colour profile also matter.
 
-{/*<!-- vale proselint.Spelling = YES -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = YES -->*/}
 
 ## Your monitor is not a piece of cotton
 
-{/*<!-- vale proselint.Spelling = NO -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = NO -->*/}
 
 Pantone provides several colour systems for different materials. Its [TCX references identify cotton textile standards](https://www.pantone.com/hk/en-hk/articles/technical/pantone-numbering-explained), rather than printing-ink recipes or pixel values.
 
-{/*<!-- vale proselint.Spelling = YES -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = YES -->*/}
 
 Cotton reflects the light that reaches it. A display produces light using red, green, and blue components. The fabric's dyes, surface, and texture affect its appearance, together with the light source and the surrounding colours. On screen, calibration, brightness, the display's capabilities, and the room all affect what you see.
 
@@ -84,11 +84,11 @@ Different lookup services may use different source data, viewing assumptions, pr
 
 ## Does OKLCH solve this?
 
-{/*<!-- vale proselint.Spelling = NO -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = NO -->*/}
 
 [Modern CSS supports more than sRGB](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value). `color(display-p3 ...)` can describe colours beyond sRGB. `lab()` and `lch()` use CIELAB coordinates, while `oklab()` and `oklch()` use Oklab coordinates, designed for improved perceptual uniformity.
 
-{/*<!-- vale proselint.Spelling = YES -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = YES -->*/}
 
 Those tools help with palettes and colour manipulation. Converting `#85CED1` to OKLCH still starts from the same sRGB approximation. It does not recover measurements of cotton or reveal a more accurate Pantone match.
 
@@ -98,7 +98,7 @@ A measured reference under specified conditions could support a better display r
 
 For this example, I would keep the source and the limitation beside the value:
 
-{/*<!-- vale proselint.Spelling = NO -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = NO -->*/}
 
 ```css
 :root {
@@ -110,7 +110,7 @@ For this example, I would keep the source and the limitation beside the value:
 }
 ```
 
-{/*<!-- vale proselint.Spelling = YES -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = YES -->*/}
 
 For a client project, agree the digital value with the client and record it in the design tokens. Check text contrast separately: a brand colour is not automatically a suitable text or button colour.
 
@@ -120,7 +120,7 @@ Calling the value an **sRGB approximation** makes the decision clear. The Panton
 
 Checked on 7 December 2026:
 
-{/*<!-- vale proselint.Spelling = NO -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = NO -->*/}
 
 - [Pantone's announcement, dated 1 December 2026](https://www.pantone.com/articles/press-releases/pantone-announces-color-of-the-year-2027-aqua-splash): the selection, year, and announcement date.
 - [Pantone's Aqua Splash colour finder](https://www.pantone.com/color-finder/14-4812-tcx): the name, cotton library, and simulation warning; numeric colour data is not publicly shown.
@@ -128,4 +128,4 @@ Checked on 7 December 2026:
 - [W3C CSS Colour Module Level 4](https://www.w3.org/TR/css-color-4/): colour spaces, sRGB notation, and gamut mapping.
 - [MDN CSS colour reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value): CSS notations and limits of device reproduction.
 
-{/*<!-- vale proselint.Spelling = YES -->*/}
+{/*<!-- vale DNBWriting.proselint-Spelling = YES -->*/}

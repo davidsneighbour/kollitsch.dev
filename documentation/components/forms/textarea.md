@@ -31,7 +31,7 @@ import { Textarea } from '@components/forms/textarea';
 
 ## Behaviour
 
-A thin `<textarea data-slot="textarea">` wrapper. Composes a fixed class string via the shared `cn()` helper ([`src/utils/shadcn-utils.ts`](../../../src/utils/shadcn-utils.ts)) covering border, background, focus-ring, placeholder, disabled, and `aria-invalid` states, plus `field-sizing-content` for content-driven auto-sizing. As a React component it needs an Astro `client:*` directive to hydrate; in practice this project copies its class recipe onto native `<textarea>` elements instead.
+A thin `<textarea data-slot="textarea">` wrapper. Composes a fixed class string via the shared `cn()` helper ([`src/utils/shadcn-utils.ts`](../../../src/utils/shadcn-utils.ts)) covering border, background, focus-ring, placeholder, disabled, and `aria-invalid` states, plus `field-sizing-content` for sizing by content. As a React component it needs an Astro `client:*` directive to hydrate; in practice this project copies its class recipe onto native `<textarea>` elements instead.
 
 ## Extending
 

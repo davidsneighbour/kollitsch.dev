@@ -11,8 +11,8 @@ cover:
   type: image
 ---
 
-<!-- vale DNB.Hedging = NO -->
-<!-- vale DNB.Agentic = NO -->
+<!-- vale DNBWriting.Hedging = NO -->
+<!-- vale DNBWriting.Agentic = NO -->
 
 *Hi, my name is Patrick Kollitsch and I am a recovering hedger.*
 

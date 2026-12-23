@@ -41,7 +41,7 @@ import ProgressBar from '@components/layout/header/navigation/Progress.astro';
 
 ## Behaviour
 
-An inline script computes scroll percentage as `scrollTop / (scrollHeight - clientHeight) * 100` and applies it to every `[data-reading-progress]` element on the page. The header instance is an absolutely positioned overlay inside the sticky navigation; its `pointer-events: none` class keeps hover, mouseover, and click hit-testing on the navigation underneath. For each progress element the script sets `aria-valuenow` to the rounded percentage, sets the `--scroll` CSS custom property (used by `.progress-fill`'s `scaleX`), and toggles a `data-complete` attribute once scroll reaches at least 99.9%, which switches the fill's border radius from "rounded end" to fully rounded.
+An inline script computes scroll percentage as `scrollTop / (scrollHeight - clientHeight) * 100` and applies it to every `[data-reading-progress]` element on the page. The header instance is an absolutely positioned overlay inside the sticky navigation; its `pointer-events: none` class keeps hover, mouseover, and click hit-testing on the navigation underneath. For each progress element the script sets `aria-valuenow` to the rounded percentage, sets the `--scroll` CSS custom property (used by `.progress-fill`'s `scaleX`), and toggles a `data-complete` attribute once scroll reaches at least 99.9%, which switches the border radius of the fill from "rounded end" to fully rounded.
 
 The listener re-runs on `scroll` (passive), `load`, and `astro:page-load` (so it re-initialises correctly after view-transition navigations), and guards against double-registration via `window.kdev.readingProgressInitialised`.
 

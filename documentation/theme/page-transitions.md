@@ -51,5 +51,5 @@ view-transition animations (`::view-transition-group/old/new`) as a fallback.
 ## Link hover
 
 All inline links (`src/styles/theme.css`, base `a` rule) already transition
-color on hover/focus (`transition-colors duration-300 ease-in-out`); this is
+colour on hover/focus (`transition-colors duration-300 ease-in-out`); this is
 the site-wide interactive-link motion and needs no per-component repetition.

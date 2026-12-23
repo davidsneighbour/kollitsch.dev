@@ -45,6 +45,6 @@ cover: ./colophon.jpg
 * Offering full stack web and app development services.
 * Offering WordPress and PHP programming services.
 * Offering full service online strategy and marketing services as a one man ~~army~~ agency.
-* Prototyped and launched a successful German weblog update checker in the 90's of past century.
+* Prototyped and launched a successful German weblog update checker in the 90s of past century.
 * Prototyped and programmed an online booking system for local tour companies on Koh Samui.
 * This Site (built with ~~[GoHugo](https://gohugo.io)~~ [Astro](https://astro.build/) and my own theme).

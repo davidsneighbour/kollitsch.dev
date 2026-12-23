@@ -22,7 +22,7 @@ Renders a post's or tag's cover, resolving it to either a responsive `<Picture>`
 | `post` | `CollectionEntry<"blog" \| "tags">` | required | The entry whose `data.cover` should be rendered |
 | `link` | `string` | `undefined` | When set, wraps the image in a full-bleed background link (image type only) |
 | `classes` | `string` | `"w-full max-w-full h-auto"` | Classes applied to the rendered image; any `rounded*` classes are also copied onto the `<figure>` so `overflow-hidden` clips at the same corner radius |
-| `quality` | `"low" \| "medium" \| "high" \| "max" \| number` | `"high"` | Mapped to a Sharp quality value (30/60/82/95), or used directly as a number from one to 100 |
+| `quality` | `"low" \| "medium" \| "high" \| "max" \| number` | `"high"` | Mapped to a Sharp quality value (30, 60, 82, or 95), or used directly as a number from one to 100 |
 | `widths` | `number[]` | `[320, 640, 768, 1024]` | Candidate widths for the responsive `<Picture>`, capped at the source image's actual width |
 | `formats` | `Array<"avif" \| "webp" \| "png" \| "jpeg">` | `["avif", "webp", "jpeg"]` | Formats generated for the `<Picture>` |
 | `sizes` | `string` | computed via `getTailwindSizes({ base: 3, maxContentWidth: 1280, md: 2, sm: 1 })` | `sizes` attribute for the `<Picture>` |

@@ -15,7 +15,7 @@ All icons are rendered through `@components/shared/elements/Icon.astro`, backed 
 | Simple Icons | `simple-icons:` | Brand and logo icons | [simpleicons.org](https://simpleicons.org), via `simple-icons-astro` |
 | Local | `local:` | Extreme cases only — a brand mark neither set can provide (for example a mark Simple Icons removed under legal pressure) | `src/components/icons/local/` |
 
-Every `IconName` is a hand-picked entry — there is no auto-generated list of every Lucide or Simple Icons icon. Add an icon to `src/utils/icon-names.ts` only when it's actually used somewhere in the site. See `src/components/icons/local/README.md` for when and how to add a local icon.
+Every `IconName` is a hand-picked entry — there is no generated list of every Lucide or Simple Icons icon. Add an icon to `src/utils/icon-names.ts` only when it's actually used somewhere in the site. See `src/components/icons/local/README.md` for when and how to add a local icon.
 
 ## Usage
 

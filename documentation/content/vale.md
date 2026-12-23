@@ -2,7 +2,7 @@
 title: Vale HTML Report
 tags: []
 created: 2026-09-12T00:00:00+07:00
-updated: 2026-12-12T00:00:00+07:00
+updated: 2026-12-23T00:00:00+07:00
 ---
 
 Vale prose linting has two modes: a terminal-only check for CI/quick feedback
@@ -41,20 +41,38 @@ and the message.
   that rule; the active rule is outlined. Use **Clear Rule** or **Reset** to
   remove the filter.
 
+## Shared rule package
+
+The rules come from one release of [`vale-config`](https://github.com/davidsneighbour/vale-config). `Packages` in `src/config/.vale.ini` names the exact version. The synced files are not in Git; `npm run update:pre:vale` downloads them.
+
+The version is pinned on purpose. VS Code syncs the package at each start (`vale.valeCLI.syncOnStartup`). With a link to the latest release, a new package version changes the commit hook without a commit in this repository.
+
+To update the package:
+
+1. Read the release notes of `vale-config`, and look for renamed styles or rules.
+2. Change the version in `Packages`, then run `npm run update:pre:vale`.
+3. Update the rule names in `src/config/.vale.ini` and in Vale comments. Vale does not report a name that no longer exists.
+4. Run the check in [Baseline](#baseline), and commit the version change together with the fixes.
+
 ## Rule set and tuning
 
-`src/config/.vale.ini` enables `Vale`, `Microsoft`, `Google`, `proselint`, `write-good`, `AIDetection`, `Millennialisms`, and `DNB` for Markdown and MDX. Each change to the upstream rules has a comment in that file. The changes are in five groups:
+`src/config/.vale.ini` enables `Vale`, `DNBWriting`, `DNBAIPatterns`, and `DNBMillennialisms` for Markdown and MDX. `DNBWriting` contains selected rules from Microsoft, Google, `alex`, `proselint`, Readability, and `write-good`, with names such as `DNBWriting.proselint-Redundancy`. Do not add the original styles: they report findings twice and bring back rules that the package leaves out.
 
-* **Duplicate styles are not listed.** The `DNB` package contains copies of every `alex` rule (`DNB.Insensitive*`) and every `Readability` metric (`DNB.Readability*`). `alex` and `Readability` are therefore not in `BasedOnStyles`.
-* **Duplicate rules are off.** When two rules report the same spans, one of them is set to `NO`. The comment names the rule that stays active.
-* **Rules that require US conventions are off.** British English puts punctuation outside quotation marks, writes dates as "31 July 2016", uses spaced dashes, uses British spelling, and keeps the word after a colon in a sentence-case heading in lowercase.
-* **Rules that flag deliberate voice choices are downgraded.** Expanded forms such as "cannot" (`Microsoft.Contractions`), paragraphs that start with "But" (`proselint.But`, `DNB.OpenlyBut`), and ordinals such as "20th" (`Google.Ordinal`) are not errors.
-* **One file has its own section.** `[**/DESIGN.md]` turns off `proselint.Spelling`. The rule compares British and American spellings of a word across the whole raw file, including code spans and frontmatter. `DESIGN.md` has British prose, and the design.md format fixes its American CSS and token names. Vale comments cannot turn the rule off in frontmatter. The `**/` prefix makes the section match both relative and absolute paths.
+`Vocab` lists the word list of this repository and those of the package. The setting replaces the one in the package, so it must name all of them.
 
-`Readability` stays in `Packages` for its opt-in `Readability.Polysyllables` rule. It lists every word of three or more syllables. To use it while you bring a readability score down, add `Readability.Polysyllables = YES` to the end of `src/config/.vale.ini` temporarily, then run:
+Each change to the package rules has a comment in the file. The changes are in four groups:
+
+* **A rule that requires US conventions is off.** British style uses spaced dashes (`DNBWriting.Microsoft-Dashes`).
+* **Rules that flag deliberate voice choices are warnings.** Examples are "obviously", exclamation marks, "I personally", and "first of all".
+* **The comparison of British and American spelling is a warning.** `DNBWriting.proselint-Spelling` compares the whole raw file, including code, so British prose with American CSS names always fails. `DNBWriting.Spelling` still reports American spelling in prose as an error.
+* **Two posts have their own section.** Each has a false positive in the frontmatter `title`, where Vale comments do not work. The `**/` prefix makes a section match both relative and absolute paths.
+
+`TokenIgnores` also skips the `<wordmark/>` element. Without this pattern, Vale joins the words around the element.
+
+`DNBWriting.Readability-Polysyllables` lists every word of three or more syllables, and is off by default. To use it while you bring a readability score down, add `DNBWriting.Readability-Polysyllables = YES` below `BasedOnStyles` temporarily, then run:
 
 ```shell
-vale --config src/config/.vale.ini --output=line --filter='.Name=="Readability.Polysyllables"' path/to/index.md
+vale --config src/config/.vale.ini --output=line --filter='.Name=="DNBWriting.Readability-Polysyllables"' path/to/index.md
 ```
 
 Remove the line again before you commit.
@@ -69,7 +87,6 @@ The commit hook (`.lintstagedrc.ts`) runs Vale with `--minAlertLevel=error` on e
 * It does not check Markdown files in the repository root, except `README.md`. Root files such as `AGENTS.md`, `DESIGN.md`, and `PRODUCT.md` are not checked.
 * It does not check `CHANGELOG.md` files in any folder, the generated agent definitions under `.claude/agents/`, or `.mdx` files.
 * The same file selection applies to `markdownlint-cli2` and `typos`. `src/config/lint-staged/markdown-files.ts` makes the selection; the glob in `.lintstagedrc.ts` matches all `.md` and `.markdown` files.
-* Files with errors from before the hook started to block commits must pass Vale when you next stage them.
 
 To check a file before you commit it, run:
 
@@ -79,17 +96,22 @@ npm run lint:vale:file -- --minAlertLevel=error path/to/file.md
 
 ## Baseline
 
-The accepted baseline is: no errors except the exceptions below. Warnings and suggestions are review aids, not a gate. The `.md` files in this list fail the commit hook when they are staged: fix the error when you next change the file.
+The accepted baseline is no errors in any file that the commit hook checks. Warnings and suggestions are review aids, not a gate.
 
-On 14 November 2026, a full run against `src/content/blog` reported 10,174 alerts in 191 files: 27 errors, 8,516 warnings, and 1,631 suggestions. The highest-volume rules are `DNB.Hedging`, `DNB.AgenticCommunal`, `Microsoft.Contractions`, `DNB.OpenlySentenceLength`, and `DNB.OpenlyFutureTense`. They stay active as warnings or suggestions on purpose: they point to passages to review, and not every hit needs a change.
+On 23 December 2026, a full run against `src/content/blog` reported 12 errors, 9,876 warnings, and 919 suggestions in 203 files. All errors are in `.mdx` files, which the hook does not check:
 
-The two `ai-in-contributions` errors from that run are fixed. The remaining 25 errors are these known items:
+<!-- vale DNBWriting.Spelling = NO -->
+* `2023/pantones-color-of-the-year-peach-fuzz-in-css/index.mdx` and `2025/kurzschnitte-ii-10/index.mdx` (`DNBWriting.Spelling`): American `color` in the `Color of the Year` branding and in CSS colour tool names. This is intentional.
+* `2024/kurzschnitte-ii-8/index.mdx` (`DNBWriting.Spelling`): "Kurzschnitte II's" in the frontmatter.
+* `2024/swiss-made-2069/index.mdx` (`DNBWriting.Microsoft-Plurals`): the alert is in the frontmatter `title`, and a title change also changes the social image.
+* `2025/kurzschnitte-ii-10/index.mdx` (`DNBWriting.proselint-Illogic`): the phrase "much-needed gap".
+<!-- vale DNBWriting.Spelling = YES -->
 
-<!-- vale proselint.Spelling = NO -->
-* `2023/pantones-color-of-the-year-peach-fuzz-in-css/index.mdx` and `2025/kurzschnitte-ii-10/index.mdx` (`DNB.Spelling`): American `color` in Pantone's `Color of the Year` branding and in CSS colour tool names. This is intentional.
-* `2026/kurzschnitte-ii-11/index.md` (`proselint.Spelling`): the product name `Kigen Color` next to British "colour" in the same post.
-* `2023/prevent-jsbuild-from-removing-un-unused-javascript-functionality/index.md` (`Microsoft.Spacing`, `Google.Spacing`) and `2024/swiss-made-2069/index.mdx` (`Google.OptionalPlurals`, `Microsoft.Plurals`): the alerts are in the frontmatter `title`. Vale comments cannot suppress frontmatter, and a title change also changes the social image.
-<!-- vale proselint.Spelling = YES -->
+To check the baseline, run:
+
+```shell
+npm run lint:vale:file -- --minAlertLevel=error src/content/blog documentation
+```
 
 Vale comments (`<!-- vale Rule.Name = NO -->`) work in `.md` files. In `.mdx` files with the current set-up, `{/* vale ... */}` comments have no effect.
 

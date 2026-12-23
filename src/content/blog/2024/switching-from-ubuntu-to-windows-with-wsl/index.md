@@ -121,7 +121,11 @@ I am keeping my opinion on why this has to be done explicitly instead of being a
 
 ### It's kind of a Docker container on Windows
 
+<!-- vale DNBWriting.proselint-LexicalIllusions = NO -->
+
 The problem with this statement is, that it's wrong. I don't know what exactly WSL is, because any research ended in paragraph long explanations how it's Linux on Windows but not a virtual machine, but maybe it is, but not all and it's running directly under Windows and bla bla bla. I don't really care what it is, in the end it seems to be a closed down environment in a box. Using VSCode it's relatively easy to "connect" to a WSL instance and work in it as if we are on Linux. That is one of the use cases that I wanted to accomplish. It suggests though that the whole installation is within a confined system.
+
+<!-- vale DNBWriting.proselint-LexicalIllusions = YES -->
 
 Take into account that, when trying to connect a PhpStorm instance with my Ubuntu, I basically killed GPG and all SSH functionality on that distribution. PhpStorm is changing the configuration and hanging itself between the shell and GPG, basically disabling all features required to push and pull, or even commit to Git. That is probably a story for another day.
 

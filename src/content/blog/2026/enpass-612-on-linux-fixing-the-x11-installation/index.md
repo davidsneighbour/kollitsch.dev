@@ -96,7 +96,7 @@ More importantly, it has helped me maintain good password hygiene for a very lon
 
 Enpass isn't a bad product. But a redesign this size doesn't belong in a minor semver bump, and it has me wondering whether it's time to reconsider the tool.
 
-There are longstanding limitations alongside the new interface problems. One particularly annoying example is export: Enpass can export a vault, but not an arbitrary tag, group, or other selected subset of items.
+There are long-standing limitations alongside the new interface problems. One particularly annoying example is export: Enpass can export a vault, but not an arbitrary tag, group, or other selected subset of items.
 
 For something as fundamental and long-lived as a password database, portability matters.
 

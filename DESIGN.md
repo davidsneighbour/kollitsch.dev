@@ -355,9 +355,9 @@ The visual language is built around three constraints:
 
 The overriding aesthetic is **engineered lightness**: generous line heights, minimal corner radii, no decorative shadows - hierarchy is achieved through tone, scale, and spacing rather than visual ornament.
 
-<!-- vale DNB.Spelling = NO -->
+<!-- vale DNBWriting.Spelling = NO -->
 ## Colors
-<!-- vale DNB.Spelling = YES -->
+<!-- vale DNBWriting.Spelling = YES -->
 
 The palette keeps its emotional range narrow on purpose. Two token families cover everything: `primary-*` (green, brand/interactive) and `grey-*` (blue-leaning neutral, structure and text). Every component reaches for one of these two semantic families - never a raw Tailwind colour name, and never orange or red as an accent. The only exception is the hover spectrum of the footer colophon (see "Footer Colophon Watermark").
 
@@ -708,9 +708,9 @@ height derived from `--colophon-title-size` and clips overflow, while the word
 itself is absolutely anchored slightly below the frame's bottom edge. This keeps
 the watermark visibly cut off instead of sitting fully inside the document flow.
 
-<!-- vale DNB.Spelling = NO -->
+<!-- vale DNBWriting.Spelling = NO -->
 ## Do's and Don'ts
-<!-- vale DNB.Spelling = YES -->
+<!-- vale DNBWriting.Spelling = YES -->
 
 * **Do** use `font-changa` only for headings and display text - never for body copy or code.
 * **Do** write theme overrides in scoped Astro `<style>` blocks as `:global(:where([data-theme="dark"])) .selector`. **Don't** write `:where([data-theme="dark"]) .selector` there: Astro scopes the ancestor too (`[data-astro-cid-…]:where(…)`), and `<html>` never carries the scope id, so the dark rule silently never applies.

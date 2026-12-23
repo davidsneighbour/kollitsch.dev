@@ -19,4 +19,16 @@ describe('BlogListing component', () => {
     expect(src).toContain('post={{ data: { description, title } }}');
     expect(src).not.toMatch(/<Layout[^>]*\stitle=/);
   });
+
+  it('leads on from the last page of a listing', async () => {
+    const src = await fs.readFile(
+      path.join(testDir, 'BlogListing.astro'),
+      'utf8',
+    );
+
+    expect(src).toContain('{isEnd && (');
+    expect(src).toContain('Older: posts from {olderYear}');
+    expect(src).toContain('href="/tags/"');
+    expect(src).toContain('href="/find/"');
+  });
 });

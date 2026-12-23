@@ -357,6 +357,7 @@ export async function getAllTagIds(): Promise<string[]> {
  * Useful for visual test pages, content edits, or storybook-style tooling.
  */
 export function resetTagCaches(): void {
+  tagCountsPromise = null;
   blogPostsPromise = null;
   tagIndexPromise = null;
   log.info('[tags] caches cleared');
@@ -499,6 +500,20 @@ export async function normaliseTags(
   }
 
   return out;
+}
+
+let tagCountsPromise: Promise<Map<string, number>> | null = null;
+
+/** Number of posts per canonical tag id. Cached, because every card asks. */
+export function getTagCounts(): Promise<Map<string, number>> {
+  tagCountsPromise ??= getTags({ threshold: 1 }).then((tags) => {
+    const counts = new Map<string, number>();
+    for (const { count, id } of tags) {
+      counts.set(id, (counts.get(id) ?? 0) + count);
+    }
+    return counts;
+  });
+  return tagCountsPromise;
 }
 
 // ──────────────────────────────────────────────────────────────────────────────

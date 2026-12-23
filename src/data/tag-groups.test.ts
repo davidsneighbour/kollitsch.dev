@@ -3,7 +3,12 @@
 import { globSync, readFileSync } from 'node:fs';
 import matter from 'gray-matter';
 import { describe, expect, it } from 'vitest';
-import { formatTagIds, getTagGroup, seriesTagIds } from './tag-groups.ts';
+import {
+  formatTagIds,
+  getTagGroup,
+  pickCardTag,
+  seriesTagIds,
+} from './tag-groups.ts';
 
 describe('getTagGroup', () => {
   it('treats unlisted tags as topics', () => {
@@ -21,6 +26,35 @@ describe('getTagGroup', () => {
     const ids = [...formatTagIds, ...seriesTagIds];
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  });
+});
+
+describe('pickCardTag', () => {
+  const counts = new Map([
+    ['100-days-to-offload', 144],
+    ['how-to', 31],
+    ['self-improvement', 19],
+    ['git', 16],
+    ['bash', 12],
+  ]);
+  const pick = (...ids: string[]) =>
+    pickCardTag(
+      ids.map((id) => ({ id })),
+      counts,
+    )?.id;
+
+  it('names the series first', () => {
+    expect(pick('self-improvement', 'laboratory')).toBe('laboratory');
+  });
+
+  it('takes the topic with the most posts, in any order', () => {
+    expect(pick('bash', 'git', 'how-to', '100-days-to-offload')).toBe('git');
+    expect(pick('a-new-tag', 'git')).toBe('git');
+  });
+
+  it('falls back to the format, but never to a project or challenge', () => {
+    expect(pick('kdev', 'how-to', '100-days-to-offload')).toBe('how-to');
+    expect(pick('kdev', '100-days-to-offload')).toBeUndefined();
   });
 });
 

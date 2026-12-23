@@ -156,8 +156,12 @@ Date: 23 December 2026. Decision: The tag overview at `/tags/` shows one row wit
 
 ## Post cards with one link
 
-Date: 23 December 2026. Decision: A post card (`Preview.astro`) has one link. The title link covers the whole card, and the card shows its date and one topic. Captions and photo credits show only on the post page, and a video cover shows its poster with a `Video` badge (issue #2312). Reason: Invisible credit links on the covers caught taps and opened another website, and some covers played a video instead of opening the post. Change rule: Do not add a second link, a button, a caption, or a player to the card. A caption link must never take clicks or taps while its caption is invisible. `src/test/content/article/Preview.spec.ts` checks this.
+Date: 23 December 2026. Decision: A post card (`Preview.astro`) has one link. The title link covers the whole card, and the card shows its date and one label (its series, otherwise its most used topic). Captions and photo credits show only on the post page, and a video cover shows its poster with a `Video` badge (issue #2312). Reason: Invisible credit links on the covers caught taps and opened another website, and some covers played a video instead of opening the post. Change rule: Do not add a second link, a button, a caption, or a player to the card. A caption link must never take clicks or taps while its caption is invisible. `src/test/content/article/Preview.spec.ts` checks this.
+
+## Shared cover photos for one theme
+
+Date: 23 December 2026. Decision: Posts about one theme deliberately share one cover photo, for example the GitHub mascot on posts about Git and GitHub, and one photo for each series (issue #2313). Reason: The photo works as a sign for the theme. Change rule: Do not report a repeated cover as a defect, and do not replace a shared cover to make neighbouring cards look different, unless the site owner asks for it.
 
 ## Years above the blog listing
 
-Date: 23 December 2026. Decision: Every page of the blog listing starts with a row of links to all years, the tags, and the search. The first page of `/blog/` also says in one sentence what the blog is about (issue #2312). Reason: Without the row, the oldest posts were 15 taps away on a phone. Change rule: Keep the row above the cards, and keep the page number visible on phones.
+Date: 23 December 2026. Decision: Every page of the blog listing starts with a row of links to all years, the tags, and the search. The first page of `/blog/` also says briefly what the blog is about (issue #2312). Reason: Without the row, the oldest posts were 15 taps away on a phone. Change rule: Keep the row above the cards, and keep the page number visible on phones.

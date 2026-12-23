@@ -16,23 +16,45 @@ const { backgroundSrc } = Astro.props;
     <p class="font-changa text-9xl leading-8 h404">404</p>
     <h1 class="m-0">Page not found</h1>
     <p class="">Sorry, we couldn't find the page you're looking for.</p>
-    <nav class="mt-4 flex flex-row justify-center-safe gap-4">
+    {/* On its own surface at the bottom, away from the raised hand */}
+    <nav
+      class="absolute inset-x-3 bottom-6 mx-auto flex w-fit flex-row flex-wrap justify-center gap-x-5 rounded-lg bg-card px-5 py-1 text-base shadow-sm sm:bottom-10"
+      aria-label="Ways to go on"
+    >
       <IconLink
+        as="button"
         icon="lucide:arrow-left"
-        href="#"
-        onclick="history.back();"
+        linkClass="min-h-11 cursor-pointer text-primary-700 dark:text-primary-500"
+        data-go-back
+        hidden
       >
         Go Back
       </IconLink>
       <IconLink
         icon="lucide:house"
         href="/"
+        linkClass="min-h-11"
       >
         Home
       </IconLink>
       <IconLink
+        icon="lucide:book-text"
+        href="/blog/"
+        linkClass="min-h-11"
+      >
+        All posts
+      </IconLink>
+      <IconLink
+        icon="lucide:search"
+        href="/find/"
+        linkClass="min-h-11"
+      >
+        Search
+      </IconLink>
+      <IconLink
         icon="lucide:mail"
         href="/connect/"
+        linkClass="min-h-11"
       >
         Contact Us
       </IconLink>
@@ -42,6 +64,7 @@ const { backgroundSrc } = Astro.props;
 <style>
   main {
     height: 100vh;
+    height: 100svh;
   }
 
   /*
@@ -62,8 +85,9 @@ const { backgroundSrc } = Astro.props;
 
   .h404 {
     color: var(--color-red-200);
-    font-size: 33vw;
-    margin-top: -9vw;
+    /* Limited by the height too, so that the text ends above the hand */
+    font-size: min(33vw, 36svh);
+    margin-top: max(-9vw, -10svh);
     line-height: 1;
     background-position: bottom;
     background-attachment: fixed;
@@ -75,6 +99,18 @@ const { backgroundSrc } = Astro.props;
     color: var(--color-primary-200);
   }
 </style>
+<script
+  is:inline
+  data-astro-rerun
+>
+  (() => {
+    // Without a page to go back to, the button would do nothing.
+    const back = document.querySelector('[data-go-back]');
+    if (!back || history.length < 2) return;
+    back.hidden = false;
+    back.addEventListener('click', () => history.back());
+  })();
+</script>
 <script is:inline>
   (function () {
     if (typeof window === 'undefined') return;

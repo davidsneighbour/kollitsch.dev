@@ -33,6 +33,8 @@ postimage-for-pizening-series.jpg
 
 All posts in the series reference the same file.
 
+Posts about one theme may share a cover in the same way, for example the GitHub mascot on posts about Git and GitHub. This is a decision of the site owner (`documentation/established-features.md`, "Shared cover photos for one theme"): do not report or replace a shared cover because it repeats.
+
 ## Frontmatter reference
 
 ```yaml

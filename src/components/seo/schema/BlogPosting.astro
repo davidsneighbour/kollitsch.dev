@@ -4,6 +4,7 @@
 import type { CollectionEntry } from 'astro:content';
 
 import setup from '@data/setup.json' with { type: 'json' };
+import { stripHtmlTags } from '@utils/content.pure.ts';
 import { formatISO8601Local } from '@utils/datetime.ts';
 
 export interface Props {
@@ -20,11 +21,8 @@ const schema = {
     url: setup.author.url,
   },
   description: post.data.description,
-  headline: post.data.title,
+  headline: stripHtmlTags(post.data.title),
   keywords: post.data.tags,
-  /**
-   * @todo fix the date formatting
-   */
   ...(post.data.date && {
     datePublished: formatISO8601Local(post.data.date),
   }),

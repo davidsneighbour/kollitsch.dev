@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   formatDateLong,
   formatDateRange,
@@ -9,21 +9,24 @@ import {
 } from './datetime.ts';
 
 describe('formatISO8601Local', () => {
-  // formatISO8601Local derives the numeric offset by round-tripping the date
-  // through the *process* local timezone, so the assertions below only hold
-  // when the process timezone is one where that round-trip is exact (e.g.
-  // UTC). Pin it here so results don't depend on the host machine's TZ.
-  let originalTz: string | undefined;
-
-  beforeEach(() => {
-    originalTz = process.env['TZ'];
-    process.env['TZ'] = 'UTC';
-  });
+  const originalTz = process.env['TZ'];
 
   afterEach(() => {
     if (originalTz === undefined) delete process.env['TZ'];
     else process.env['TZ'] = originalTz;
   });
+
+  it.each(['UTC', 'Asia/Bangkok', 'America/New_York'])(
+    'gives the same result on a computer in %s',
+    (tz) => {
+      process.env['TZ'] = tz;
+      const date = new Date('2026-10-01T05:53:04.799+07:00');
+      expect(formatISO8601Local(date)).toBe('2026-10-01T05:53:04+07:00');
+      expect(formatISO8601Local(date, 'America/New_York')).toBe(
+        '2026-09-30T18:53:04-04:00',
+      );
+    },
+  );
 
   it('formats with a Z suffix when tz is UTC', () => {
     const date = new Date('2025-06-22T07:50:00Z');

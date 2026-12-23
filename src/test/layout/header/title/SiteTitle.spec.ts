@@ -20,6 +20,31 @@ test.describe('SiteTitle brand logo', () => {
   });
 });
 
+test.describe('SiteTitle scroll exit', () => {
+  // The page has a scroll-padding-top, which `view()` counts as scrolled
+  // distance unless its inset is 0px (issue #2313).
+  for (const width of [390, 1440]) {
+    for (const path of ['/', '/blog/']) {
+      test(`shows the full logo at the top of ${path} at ${width}px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ height: 900, width });
+        await page.goto(path);
+
+        const hero = page.locator('.site-title-hero');
+        const opacity = () =>
+          hero.evaluate((element) => Number(getComputedStyle(element).opacity));
+        await expect.poll(opacity).toBe(1);
+
+        await page.evaluate(() =>
+          window.scrollTo({ behavior: 'instant', top: 600 }),
+        );
+        await expect.poll(opacity).toBeLessThan(0.1);
+      });
+    }
+  }
+});
+
 test.describe('SiteTitle pointer hover', () => {
   test('keeps the logo layer above the header photo', async ({ page }) => {
     await page.goto('/');

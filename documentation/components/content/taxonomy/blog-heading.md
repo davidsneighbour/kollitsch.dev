@@ -23,7 +23,7 @@ Renders the top of a blog listing page: heading, introduction, links to the year
 | `posts` | `CollectionEntry<"blog">[]` | required | Posts shown on the page; used for the date range |
 | `currentPage` | `number` | required | Number of this page, starting at one |
 | `totalPages` | `number` | required | Total number of pages |
-| `intro` | `string` | `undefined` | One sentence about the listing, shown only on its first page |
+| `intro` | `string` | `undefined` | Short introduction to the listing, shown only on its first page |
 | `year` | `string` | `undefined` | The year of a year page; without it, "All" is marked as the current listing |
 
 ## Usage

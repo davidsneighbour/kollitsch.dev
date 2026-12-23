@@ -13,7 +13,10 @@ describe('describeBlogListing', () => {
     const text = describeBlogListing({ currentPage: 1, dates, totalPages: 16 });
     expect(text.title).toBe('Blog');
     expect(text.basePath).toBe('/blog');
-    expect(text.description).toBe(text.intro);
+    expect(text.intro).toContain(text.description);
+    expect(text.intro).toContain('Mostly Git');
+    // Longer descriptions are cut in the head of the page.
+    expect(text.description.length).toBeLessThan(150);
   });
 
   it('gives every other page its own title and description', () => {

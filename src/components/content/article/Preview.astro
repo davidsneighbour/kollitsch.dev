@@ -2,9 +2,9 @@
 import type { CollectionEntry } from 'astro:content';
 import PostImage from '@components/content/media/PostImage.astro';
 import SchemaBlogPost from '@components/seo/schema/BlogPosting.astro';
-import { getTagGroup } from '@data/tag-groups.ts';
+import { pickCardTag } from '@data/tag-groups.ts';
 import { getDateline } from '@utils/datetime.ts';
-import { normaliseTags } from '@utils/tags.ts';
+import { getTagCounts, normaliseTags } from '@utils/tags.ts';
 import {
   getPostPreviewMediaTransitionName,
   getPostPreviewTransitionName,
@@ -20,9 +20,9 @@ const { post, priority = false } = Astro.props;
 const transitionName = getPostPreviewTransitionName(post.id);
 const mediaTransitionName = getPostPreviewMediaTransitionName(post.id);
 const dateline = getDateline(post.data.date, post.data.lastModified);
-// The first tag that says what the post is about. Formats and series do not.
-const topic = (await normaliseTags(post.data.tags ?? [])).find(
-  ({ id }) => getTagGroup(id) === 'topic',
+const cardTag = pickCardTag(
+  await normaliseTags(post.data.tags ?? []),
+  await getTagCounts(),
 );
 ---
 
@@ -77,7 +77,7 @@ const topic = (await normaliseTags(post.data.tags ?? [])).find(
           </>
         )}
       </span>
-      {topic && <span>#{topic.label}</span>}
+      {cardTag && <span>#{cardTag.label}</span>}
     </p>
   </div>
   {/* Inside the card: as a sibling it would count as a grid item and slow

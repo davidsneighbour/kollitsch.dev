@@ -38,7 +38,7 @@ This component has no client-side behaviour.
 
 - **One link:** the title link covers the whole card, as in [`Tag`](tag.md). Nothing else in the card takes clicks or taps, and the card shows an outline when the link has keyboard focus. See "Post cards with one link" in `documentation/established-features.md` before you add a control.
 - **Cover:** [`PostImage`](../media/post-image.md) in its `preview` mode, without caption and without a video player.
-- **Date and topic:** the last line shows the date from `getDateline()`, with "updated" when the post changed on a later day, and the first tag that is a topic. Formats and series (`src/data/tag-groups.ts`) do not count as topics. The topic is plain text, because the card has only one link.
+- **Date and label:** the last line shows the date from `getDateline()`, with "updated" when the post changed on a later day, and one tag. `pickCardTag()` (`src/data/tag-groups.ts`) takes the series of the post, otherwise its topic with the most posts, otherwise its format. It never takes a project or a challenge, such as `100-days-to-offload`. The label is plain text, because the card has only one link.
 - **Text:** `post.data.title` and `post.data.summary` can contain inline HTML. Titles are cut after three lines, summaries too. Container queries (`@container`) scale the text with the width of the card, not of the viewport.
 - **Transitions:** the article and its cover have the transition names from `src/utils/view-transitions.ts`, so both morph into the full [`Post`](post.md) page.
 - **Structured data:** the `BlogPosting` schema is inside the article. Outside it, the script would count as a grid item and slow down the staggered entrance.

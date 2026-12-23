@@ -10,6 +10,7 @@ import BlogHeading from '@components/content/taxonomy/BlogHeading.astro';
 import BlogSchema from '@components/seo/schema/Blog.astro';
 import Layout from '@layouts/DefaultPage.astro';
 import { describeBlogListing } from '@utils/blog-listing.pure.ts';
+import { getBlogYears } from '@utils/content.ts';
 
 export interface Props {
   posts: CollectionEntry<'blog'>[];
@@ -26,6 +27,14 @@ const { basePath, description, heading, intro, title } = describeBlogListing({
   totalPages,
   ...(year && { year }),
 });
+
+// The end of a year leads to the year before it; the end of the blog says so.
+const isEnd = currentPage === totalPages;
+const olderYear = year
+  ? (await getBlogYears()).find(({ id }) => Number(id) < Number(year))?.id
+  : undefined;
+const linkClass =
+  'inline-flex min-h-6 items-center underline underline-offset-4 hover:text-primary-800 pointer-coarse:min-h-11 dark:hover:text-primary-400';
 ---
 
 <Layout
@@ -57,4 +66,28 @@ const { basePath, description, heading, intro, title } = describeBlogListing({
     currentPage={currentPage}
     totalPages={totalPages}
   />
+  {isEnd && (
+    <p
+      class="mx-auto mt-8 w-fit bg-background px-3 py-2 text-center text-base"
+      data-obscures-mesh
+    >
+      {olderYear ? (
+        <a class={linkClass} href={`/blog/${olderYear}/`}>
+          Older: posts from {olderYear}
+        </a>
+      ) : (
+        <>
+          This is where it all began. Browse the posts by{' '}
+          <a class={linkClass} href="/tags/">
+            topic
+          </a>{' '}
+          or{' '}
+          <a class={linkClass} href="/find/">
+            search
+          </a>{' '}
+          all of them.
+        </>
+      )}
+    </p>
+  )}
 </Layout>

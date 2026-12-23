@@ -47,8 +47,11 @@ export function formatISO8601Local(date: Date, tz?: string): string {
 
   if (tz === 'UTC') return `${formatted}Z`;
 
-  const tzDate = new Date(date.toLocaleString('en-US', { timeZone: timezone }));
-  const offsetMinutes = (tzDate.getTime() - date.getTime()) / 60000;
+  // Read the local time as if it were UTC: the difference to the real time is
+  // the offset. Independent of the time zone of the build computer.
+  const offsetMinutes = Math.round(
+    (Date.parse(`${formatted}Z`) - date.getTime()) / 60000,
+  );
   const sign = offsetMinutes >= 0 ? '+' : '-';
   const hh = String(Math.floor(Math.abs(offsetMinutes) / 60)).padStart(2, '0');
   const mm = String(Math.abs(offsetMinutes) % 60).padStart(2, '0');

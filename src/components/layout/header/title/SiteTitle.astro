@@ -51,7 +51,11 @@ const headlineImage = await getImage(wordmarkArtwork.image);
        stacking context (reduced motion). */
     isolation: isolate;
     animation: site-title-exit linear both;
-    animation-timeline: view();
+
+    /* 0px, not the default `auto`: `auto` takes the 5rem scroll-padding-top of
+       the page (theme.css) as already scrolled, so the logo would be partly
+       faded before anyone scrolls (issue #2313). */
+    animation-timeline: view(0px);
     animation-range: exit 0% exit 100%;
   }
 

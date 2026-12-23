@@ -38,4 +38,6 @@ import BlogListing from '@components/pages/BlogListing.astro';
 
 This component has no client-side behaviour. It includes the layout with the compact masthead, the `Blog` schema, [`BlogHeading`](../content/taxonomy/blog-heading.md), the cards ([`Preview`](../content/article/preview.md)), and [`Pagination`](../content/navigation/pagination.md).
 
+The last page of a listing leads on, below the pagination. A year links to the next older year with posts ("Older: posts from 2023"). The end of the blog, which is also the end of the oldest year, has a closing line with links to the tags and the search.
+
 `describeBlogListing()` gives every page its own title and description. The layout reads the title only from `post.data`; a `title` prop would be ignored without a warning. `/blog/1/` redirects to `/blog/` (`src/data/redirects.json`).

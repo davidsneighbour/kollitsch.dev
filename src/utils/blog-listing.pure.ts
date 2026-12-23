@@ -1,7 +1,9 @@
 import { formatDateRange } from './datetime.ts';
 
-const BLOG_INTRO =
+const BLOG_DESCRIPTION =
   'Part notebook, part technical blog, part reference library: what I learn while building websites, written down before I forget it.';
+// Too long for a meta description, so only the page shows the subjects.
+const BLOG_INTRO = `${BLOG_DESCRIPTION} Mostly Git, Linux, Bash, and Hugo, with some films and music in between.`;
 
 export interface BlogListingInput {
   currentPage: number;
@@ -44,7 +46,7 @@ export function describeBlogListing({
     basePath: year ? `/blog/${year}` : '/blog',
     description:
       isFirst && !year
-        ? BLOG_INTRO
+        ? BLOG_DESCRIPTION
         : `${subject}, page ${currentPage} of ${totalPages}, published ${formatDateRange(dates)}.`,
     heading,
     ...(!year && { intro: BLOG_INTRO }),

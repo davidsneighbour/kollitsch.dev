@@ -2,7 +2,7 @@
 title: SiteTitle
 tags: []
 created: 2026-07-26T00:00:00+07:00
-updated: 2026-12-11T00:00:00+07:00
+updated: 2026-12-23T00:00:00+07:00
 ---
 
 Renders the large header title as the brand combination mark. On pointer hover the logo turns primary green, then stays as a faint green imprint blended into the header photo that grows out behind it. The header fades and lifts as the user scrolls past it, and the logo hands over to the brand in the sticky navigation.
@@ -39,7 +39,7 @@ The link to the homepage (`getHomepageUrl()`) contains the inline SVG combinatio
 
 ### Scroll exit
 
-The outer `<header class="site-title-hero">` uses a scroll-driven `view()` timeline (`animation-range: exit 0% exit 100%`) to run the `site-title-exit` keyframes: opacity to zero, `12px` upward, and a slight scale-down. The header uses `overflow: clip`, not `overflow: hidden`, because `hidden` establishes a scroll container that breaks `animation-timeline: view()`. See [Site title animations](../../../../theme/site-title.md).
+The outer `<header class="site-title-hero">` uses a scroll-driven `view(0px)` timeline (`animation-range: exit 0% exit 100%`) to run the `site-title-exit` keyframes: opacity to zero, `12px` upward, and a slight scale-down. The header uses `overflow: clip`, not `overflow: hidden`, because `hidden` establishes a scroll container that breaks `animation-timeline: view()`. The inset MUST stay `0px`: the default `auto` includes the `scroll-padding-top` of the page (`src/styles/theme.css`), and the logo would then be partly faded before anyone scrolls. See [Site title animations](../../../../theme/site-title.md).
 
 ### Wordmark hand-over
 

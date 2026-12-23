@@ -52,6 +52,17 @@ describe('TagFilter component (props & source checks)', () => {
     expect(src).toContain('isSearching ? !positions : tag.hiddenByDefault');
   });
 
+  it('hides default-only content during a search', async () => {
+    const src = await fs.readFile(componentPath, 'utf8');
+    expect(src).toContain('data-tag-filter-default-only');
+    expect(src).toContain('element.hidden = isSearching');
+  });
+
+  it('renders the default count on the server', async () => {
+    const src = await fs.readFile(componentPath, 'utf8');
+    expect(src).toContain('describeTagCount(counts.visible, counts.total)');
+  });
+
   it('keeps the query in the URL when a parameter is set', async () => {
     const src = await fs.readFile(componentPath, 'utf8');
 
@@ -64,5 +75,6 @@ describe('TagFilter component (props & source checks)', () => {
 
     expect(src.match(/aria-live=/g)).toHaveLength(1);
     expect(src).toContain('href="/find/"');
+    expect(src).toContain('new URLSearchParams({ q: query })');
   });
 });

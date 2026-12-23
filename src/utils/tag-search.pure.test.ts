@@ -2,6 +2,8 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  describeTagCount,
+  isWithinOneEdit,
   normaliseTagLabel,
   normaliseTagQuery,
   searchTagLabels,
@@ -17,6 +19,7 @@ const labels = [
   'Lab Notes',
   'static-websites',
   'tailwind-css',
+  'typescript',
 ];
 
 function found(query: string): string[] {
@@ -47,6 +50,26 @@ describe('normaliseTagLabel', () => {
   });
 });
 
+describe('isWithinOneEdit', () => {
+  it('accepts one wrong, missing, extra, or swapped letter', () => {
+    for (const typo of ['githib', 'githb', 'gitthub', 'gihtub', 'github']) {
+      expect(isWithinOneEdit(typo, 'github')).toBe(true);
+    }
+  });
+
+  it('rejects two errors', () => {
+    expect(isWithinOneEdit('gthb', 'github')).toBe(false);
+    expect(isWithinOneEdit('gihtbu', 'github')).toBe(false);
+  });
+});
+
+describe('describeTagCount', () => {
+  it('names the total only when tags are hidden', () => {
+    expect(describeTagCount(88, 253)).toBe('Showing 88 of 253 tags');
+    expect(describeTagCount(3, 3)).toBe('3 tags');
+  });
+});
+
 describe('searchTagLabels', () => {
   it('finds tags typed with a hash mark or with spaces', () => {
     expect(found('#css')).toEqual(['css', 'tailwind-css']);
@@ -63,6 +86,17 @@ describe('searchTagLabels', () => {
     const result = searchTagLabels(labels, 'gthb');
     expect(result.kind).toBe('fuzzy');
     expect([...result.matches.values()]).toEqual([[0, 2, 3, 5]]);
+  });
+
+  it('forgives one typing error in a tag or in one of its words', () => {
+    expect(found('tyepscript')).toEqual(['typescript']);
+    expect(found('typscript')).toEqual(['typescript']);
+    expect(found('tailwnd')).toEqual(['tailwind-css']);
+    expect(searchTagLabels(labels, 'tyepscript').kind).toBe('fuzzy');
+  });
+
+  it('does not guess at short queries', () => {
+    expect(found('cxs')).toEqual([]);
   });
 
   it('reports the matched positions', () => {

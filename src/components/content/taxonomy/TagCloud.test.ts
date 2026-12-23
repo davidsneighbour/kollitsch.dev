@@ -45,9 +45,10 @@ describe('TagCloud component (props contract)', () => {
     expect(src).toContain('(tag) => !tag.hideInTagCloud');
     expect(src).toContain('tags={group.tags}');
     expect(src).toContain('searchTags={group.searchTags}');
-    expect(src.indexOf("title: 'Topics'")).toBeLessThan(
+    expect(src.indexOf("title: 'Topics from A to Z'")).toBeLessThan(
       src.indexOf("title: 'Formats'"),
     );
+    expect(src).toContain('tags={mostUsedTopics}');
     expect(src).toContain('<TagCloud');
   });
 });

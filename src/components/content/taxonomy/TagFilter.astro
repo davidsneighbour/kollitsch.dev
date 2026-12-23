@@ -1,14 +1,22 @@
 ---
 // @todo refactor and comment
+import { describeTagCount } from '@utils/tag-search.pure.ts';
+
 export interface Props {
   filterId?: string;
   note?: string;
   placeholder?: string;
   /** URL parameter that keeps the query, so that Back and shared links restore it */
   queryParam?: string;
+  /**
+   * Number of tags shown before a search, and of all tags. Rendered on the
+   * server, so that the page does not move when the script starts.
+   */
+  counts?: { visible: number; total: number };
 }
 
 const {
+  counts,
   filterId = 'default',
   note,
   placeholder = 'Search tags...',
@@ -54,14 +62,20 @@ const inputId = `tag-filter-input-${safeFilterId}`;
     class="mt-2 text-sm text-gray-600 dark:text-gray-400"
     data-tag-filter-status
     aria-live="polite"
-  ></p>
+  >
+    {counts ? describeTagCount(counts.visible, counts.total) : null}
+  </p>
 
   <p
-    class="tag-filter-empty mt-2"
+    class="tag-filter-empty mt-2 text-base"
     data-tag-filter-empty
     hidden
   >
-    <a href="/find/">Search all posts instead</a>
+    <a
+      class="inline-flex min-h-6 items-center underline underline-offset-2 pointer-coarse:min-h-11"
+      href="/find/"
+      >Search all posts</a
+    >
   </p>
 </div>
 
@@ -97,6 +111,7 @@ const inputId = `tag-filter-input-${safeFilterId}`;
 
 <script>
   import {
+    describeTagCount,
     normaliseTagQuery,
     searchTagLabels,
   } from '@utils/tag-search.pure.ts';
@@ -106,6 +121,7 @@ const inputId = `tag-filter-input-${safeFilterId}`;
     const note = root.querySelector<HTMLElement>('[data-tag-filter-note]');
     const status = root.querySelector<HTMLElement>('[data-tag-filter-status]');
     const empty = root.querySelector<HTMLElement>('[data-tag-filter-empty]');
+    const emptyLink = empty?.querySelector('a');
     const filterId = root.getAttribute('data-tag-filter-id') ?? 'default';
     const queryParam = root.getAttribute('data-tag-filter-param');
 
@@ -139,6 +155,10 @@ const inputId = `tag-filter-input-${safeFilterId}`;
         },
       ),
     );
+    // Content that belongs to the default view, not to the search results.
+    const defaultOnly = document.querySelectorAll<HTMLElement>(
+      `[data-tag-filter-default-only="${CSS.escape(filterId)}"]`,
+    );
     const labels = tags.map((tag) => tag.label);
     const defaultCount = tags.filter((tag) => !tag.hiddenByDefault).length;
 
@@ -152,15 +172,19 @@ const inputId = `tag-filter-input-${safeFilterId}`;
 
       const frag = document.createDocumentFragment();
       let cursor = 0;
-      for (const position of positions) {
-        const index = offset + position;
-        frag.append(tag.text.slice(cursor, index));
+      for (let i = 0; i < positions.length; i += 1) {
+        const start = offset + (positions[i] ?? 0);
+        // Neighbouring characters share one mark.
+        while (positions[i + 1] === (positions[i] ?? 0) + 1) i += 1;
+        const end = offset + (positions[i] ?? 0) + 1;
+
+        frag.append(tag.text.slice(cursor, start));
         const mark = document.createElement('mark');
         mark.className =
-          'rounded-sm bg-primary-300/70 text-inherit dark:bg-primary-400/40';
-        mark.textContent = tag.text[index] ?? '';
+          'rounded-sm bg-primary-200 text-primary-900 dark:bg-primary-800 dark:text-primary-50';
+        mark.textContent = tag.text.slice(start, end);
         frag.append(mark);
-        cursor = index + 1;
+        cursor = end;
       }
       frag.append(tag.text.slice(cursor));
       tag.span.replaceChildren(frag);
@@ -172,11 +196,7 @@ const inputId = `tag-filter-input-${safeFilterId}`;
       isSearching: boolean,
     ): string => {
       if (tags.length === 0) return '';
-      if (!isSearching) {
-        return count === tags.length
-          ? `${count} tags`
-          : `Showing ${count} of ${tags.length} tags`;
-      }
+      if (!isSearching) return describeTagCount(count, tags.length);
       if (kind === 'none') return `No tags match "${input.value.trim()}".`;
       const noun = count === 1 ? 'tag' : 'tags';
       return kind === 'fuzzy'
@@ -204,14 +224,22 @@ const inputId = `tag-filter-input-${safeFilterId}`;
         }
       }
 
-      // The note describes the default view only.
       if (note) note.hidden = isSearching;
+      for (const element of defaultOnly) element.hidden = isSearching;
       if (status) {
-        status.textContent = describe(
+        const text = describe(
           kind,
           isSearching ? matches.size : defaultCount,
           isSearching,
         );
+        // The server already rendered the default text. Setting it again
+        // would make the live region announce it.
+        if (status.textContent?.trim() !== text) status.textContent = text;
+      }
+      if (emptyLink && kind === 'none' && isSearching) {
+        const query = input.value.trim();
+        emptyLink.href = `/find/?${new URLSearchParams({ q: query })}`;
+        emptyLink.textContent = `Search all posts for "${query}"`;
       }
       if (empty) empty.hidden = !(isSearching && kind === 'none');
     };

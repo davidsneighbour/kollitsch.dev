@@ -1,7 +1,7 @@
 ---
 /**
  * Tags index page
- * Tag search, then topics, formats, and series and projects. The group of a
+ * Tag search, then the most used topics, all topics, formats, and series and projects. The group of a
  * tag comes from src/data/tag-groups.ts.
  */
 import { type CollectionEntry } from 'astro:content';
@@ -15,6 +15,7 @@ import { createLogger } from '@utils/logger.ts';
 import {
   getFeaturedTagEntries,
   getTags,
+  sortTagList,
   type TagListItem,
 } from '@utils/tags.ts';
 
@@ -56,7 +57,7 @@ try {
 
 const groups = (
   [
-    { id: 'topic', title: 'Topics' },
+    { id: 'topic', title: 'Topics from A to Z' },
     { id: 'format', title: 'Formats' },
     { id: 'series', title: 'Series and projects' },
   ] satisfies { id: TagGroup; title: string }[]
@@ -67,6 +68,12 @@ const groups = (
   ),
   tags: visibleTagsWithCounts.filter((tag) => getTagGroup(tag.id) === group.id),
 }));
+
+// One short row that answers "what is this site mainly about".
+const mostUsedTopics = sortTagList(
+  visibleTagsWithCounts.filter((tag) => getTagGroup(tag.id) === 'topic'),
+  'count-desc',
+).slice(0, 6);
 ---
 
 <Layout post={post}>
@@ -75,7 +82,25 @@ const groups = (
     filterId="tag-cloud"
     note="Tags with a single post are hidden. Search includes all tags."
     queryParam="q"
+    counts={{
+      total: searchableTagsWithCounts.length,
+      visible: visibleTagsWithCounts.length,
+    }}
   />
+
+  <section
+    class="mt-8"
+    aria-labelledby="tags-most-used"
+    data-tag-filter-default-only="tag-cloud"
+  >
+    <h2 id="tags-most-used">Most used topics</h2>
+    <TagCloud
+      tags={mostUsedTopics}
+      filterId="most-used"
+      minSize={1.25}
+      maxSize={1.25}
+    />
+  </section>
 
   {groups.map((group) => (
     <section
@@ -85,7 +110,7 @@ const groups = (
     >
       <h2 id={`tags-${group.id}`}>{group.title}</h2>
       {group.id === 'series' && (
-        <p class="mt-4">
+        <p class="mt-4 text-lg">
           Posts that belong together: recurring series, and my own projects.
         </p>
       )}
@@ -95,7 +120,10 @@ const groups = (
         filterId="tag-cloud"
       />
       {group.id === 'series' && (
-        <div class="grid-entrance mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div
+          class="grid-entrance mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2"
+          data-tag-filter-default-only="tag-cloud"
+        >
           {featuredEntries.map((entry) => (
             <TagCard post={entry} />
           ))}

@@ -150,4 +150,4 @@ Date: 14 November 2026. Decision: On hover, the footer colophon watermark floods
 
 ## Tag overview groups
 
-Date: 23 December 2026. Decision: The tag overview at `/tags/` shows topics first, then formats, then series and projects, instead of one cloud (issue #2302). Tag sizes stay in a narrow range within each group. Reason: Sorted by post count alone, formats such as `how-to` and `notes` were the largest words on the page, while visitors look for topics. Change rule: Keep topics first, keep the size range narrow, and assign new formats and series in `src/data/tag-groups.ts`.
+Date: 23 December 2026. Decision: The tag overview at `/tags/` shows one row with the most used topics, then all topics, formats, and series and projects, instead of one cloud (issues #2302 and #2305). Tag sizes stay in a narrow range within each group. Reason: Sorted by post count alone, formats such as `how-to` and `notes` were the largest words on the page, while visitors look for topics. Change rule: Keep topics first, keep the size range narrow, calculate the most used topics from the post counts, and assign new formats and series in `src/data/tag-groups.ts`.

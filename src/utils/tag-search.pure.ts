@@ -6,7 +6,8 @@
 export interface TagSearchResult {
   /** `literal` when labels contain the query, `fuzzy` when they only resemble it. */
   kind: 'literal' | 'fuzzy' | 'none';
-  /** Index of each matching label, with the character positions that matched. */
+  /** Index of each matching label, with the character positions that
+   * matched. The list is empty for a typing error that no position explains. */
   matches: Map<number, number[]>;
 }
 
@@ -52,8 +53,43 @@ export function fuzzyPositions(
 }
 
 /**
- * Searches labels for a query. Fuzzy matches are a fallback: they are returned
- * only when no label contains the query, so they never dilute real matches.
+ * Whether two words are equal, or differ by one wrong, missing, extra, or
+ * swapped letter.
+ */
+export function isWithinOneEdit(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+
+  let i = 0;
+  while (a[i] === b[i]) i += 1;
+
+  return (
+    a.slice(i + 1) === b.slice(i + 1) ||
+    a.slice(i + 1) === b.slice(i) ||
+    a.slice(i) === b.slice(i + 1) ||
+    (a[i] === b[i + 1] &&
+      a[i + 1] === b[i] &&
+      a.slice(i + 2) === b.slice(i + 2))
+  );
+}
+
+/** Shorter words are too often one letter away from an unrelated tag. */
+const MIN_TYPO_LENGTH = 4;
+
+/** Status text for the view without a search. */
+export function describeTagCount(visible: number, total: number): string {
+  return visible === total
+    ? `${total} tags`
+    : `Showing ${visible} of ${total} tags`;
+}
+
+/**
+ * Searches labels for a query in three steps, and stops at the first step that
+ * finds something, so that weaker matches never dilute better ones:
+ *
+ * 1. labels that contain the query,
+ * 2. labels, or single words in them, that are one typing error away,
+ * 3. labels that contain the characters of the query in order.
  */
 export function searchTagLabels(
   labels: readonly string[],
@@ -74,6 +110,16 @@ export function searchTagLabels(
     );
   });
   if (matches.size > 0) return { kind: 'literal', matches };
+
+  if (needle.length >= MIN_TYPO_LENGTH) {
+    haystacks.forEach((haystack, index) => {
+      const words = [haystack, ...haystack.split('-')];
+      if (words.some((word) => isWithinOneEdit(word, needle))) {
+        matches.set(index, fuzzyPositions(haystack, needle) ?? []);
+      }
+    });
+    if (matches.size > 0) return { kind: 'fuzzy', matches };
+  }
 
   haystacks.forEach((haystack, index) => {
     const positions = fuzzyPositions(haystack, needle);

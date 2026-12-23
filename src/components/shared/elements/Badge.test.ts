@@ -29,6 +29,13 @@ describe('Badge component (props contract)', () => {
     expect(src).toContain('${extraClass}');
   });
 
+  it('uses solid focus rings, because tints fall below 3:1', async () => {
+    const testDir = path.dirname(fileURLToPath(import.meta.url));
+    const src = await fs.readFile(path.join(testDir, 'Badge.astro'), 'utf8');
+
+    expect(src).not.toMatch(/focus-visible:ring-[a-z]+-\d+\/\d+/);
+  });
+
   it('never replaces the visible text as the accessible name', async () => {
     const testDir = path.dirname(fileURLToPath(import.meta.url));
     const src = await fs.readFile(path.join(testDir, 'Badge.astro'), 'utf8');

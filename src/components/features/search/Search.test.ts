@@ -17,4 +17,13 @@ describe('Search component (props contract)', () => {
     const regex = /export\s+(?:interface|type)\s+[A-Za-z0-9_]*Props\b/;
     expect(regex.test(src)).toBe(true);
   });
+
+  it('can take the query from the URL in the browser', async () => {
+    const src = await fs.readFile(
+      path.join(process.cwd(), 'src/components/features/search/Search.astro'),
+      'utf8',
+    );
+    expect(src).toContain('readonly queryParam?: string');
+    expect(src).toContain('data-query-param={queryParam}');
+  });
 });

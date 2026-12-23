@@ -407,8 +407,7 @@ The payoff: if `--background` changes again later, these surfaces update automat
 
 `primary-700` is the light-mode `link` token's underlying colour and is reused deliberately across components (link text, `Badge.astro`, `Button.astro`, scrollbar thumb, and `text-primary-700` on the header's menu, search, and close icons in `Header.astro`) - it is not a leftover debugging class wherever it appears. In dark mode, equivalent interactive text uses `primary-600` with `primary-400` hover so links retain AA contrast on `surface-dark` and dark overlay cards. See the debug-class naming rule further down.
 
-Tag chips use the same link text pairs (`primary-700`/`primary-600` in light mode,
-`primary-600`/`primary-400` in dark mode) over low-opacity backgrounds. The
+Tag chips use `primary-800` text on `primary-100` in light mode and `primary-400` text on a `primary-400/10` tint in dark mode. `primary-700` misses 4.5:1 on `primary-100` by a small margin (4.497:1), so do not go back to it. The
 background is decorative only; the readable text colour is the token contract.
 Named colour variants (`Badge.astro`'s `red`/`green`/`gray`, `destructive`)
 keep their own literal hue in both themes - only the generic, unnamed variants
@@ -490,7 +489,7 @@ Cards are the primary content container for blog post previews, link lists, and 
 * Light: `bg-card`, `text-card-foreground`, `rounded-lg`, subtle `shadow-sm`, `hover:bg-white`
 * Dark: `bg-black/20` (an opacity overlay of the page background, not a fixed colour), `text-gray-200`, no shadow, `ring-gray-100/10`, `hover:bg-black/30`. `Preview.astro` and `Tag.astro` are the exceptions: an opaque `bg-card` (`gray-950`) with `hover:bg-gray-900`, one small step lighter. The hover background stays clearly darker than the `gray-700` heading rule, so the rule under the card title stays visible on hover.
 * `Preview.astro` and `Tag.astro` render cover media edge-to-edge inside the card surface; text and button regions carry their own padding
-* `Tag.astro` has one link per card and no button: the title link covers the whole card, and the card shows a `primary-500` outline when that link has keyboard focus. The line clamp sits on the title text, never on the heading, because the heading rule would count as a cut-off line
+* `Tag.astro` has one link per card and no button: the title link covers the whole card, and the card shows a 2px outline (`primary-700`, `primary-400` in dark mode) when that link has keyboard focus. The line clamp sits on the title text, never on the heading, because the heading rule would count as a cut-off line
 * Full post covers in `Post.astro` break out to the article surface edge while the article body keeps its normal internal padding
 * Blog previews and their destination posts share the `post-preview-transition` motion token only inside `prefers-reduced-motion: no-preference`: a `420ms` strong ease-out shared-element morph with the standard `rounded-lg` card radius and clipped overflow. Cover media uses a separate `post-preview-media` transition class with `object-fit: cover` so image snapshots crop rather than stretch while the card shell changes size.
 * See "Elevation & Depth" above for why dark-mode cards stay on a background-relative overlay rather than a picked gray/olive shade
@@ -594,7 +593,13 @@ The Aqua Splash article's isolated educational preview uses `#85ced1`, `rgb(133 
 
 ### Tag Overview
 
-The overview at `/tags/` shows three groups in a fixed order: topics, formats, and series and projects (site owner decision, 23 December 2026, issue #2302). Tag chips there scale only from `0.875rem` to `1.25rem` within their group, so the post count is a hint and does not decide what a visitor sees first. The count follows the label in the light weight at `0.85em`, without brackets. Chips are at least 24px high, and 36px on touch screens with 8px between them.
+The overview at `/tags/` has a fixed order (site owner decisions, 23 December 2026, issues #2302 and #2305): the search, one row with the six most used topics, topics from A to Z, formats, and series and projects with their cards. The row of most used topics has one size, `1.25rem`. Chips in the other groups scale only from `0.875rem` to `1.25rem` within their group, so the post count is a hint and does not decide what a visitor sees first. The count follows the label in the light weight at `0.85em`, without brackets. Chips are at least 24px high, and 36px on touch screens with 8px between them.
+
+During a search, the row of most used topics and the cards are hidden, and matching characters are marked with `primary-900` on `primary-200` (`primary-50` on `primary-800` in dark mode). Text around the chips has a fixed size and does not follow the responsive body size: `text-sm` for the note and status, `text-base` for the link to the site search, and `text-lg` for the introduction of a group.
+
+### Badge Focus Ring
+
+Linked badges and tag chips show a solid 2px ring with a 2px gap: `primary-700` in light mode and `primary-400` in dark mode, or the matching solid step of a named colour variant. Do not use a transparent tint here, because the ring is the only focus indicator and needs 3:1 against the page (issue #2305).
 
 ### Links (prose)
 

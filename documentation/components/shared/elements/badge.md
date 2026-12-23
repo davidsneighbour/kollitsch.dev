@@ -54,6 +54,6 @@ This component has no client-side behaviour. Variant, hover, and focus classes
 are looked up from fixed class maps rather than built dynamically, so Tailwind's
 static class scanner can see every possible class. Hover and focus-visible
 classes are only applied when `href` is set, since they only make sense on an
-interactive element. Icons may be placed in the slot by callers; icon elements
+interactive element. Focus rings are solid, because the ring is the only focus indicator and needs a contrast of 3:1. Icons may be placed in the slot by callers; icon elements
 with `data-icon="inline-start"` or `data-icon="inline-end"` receive the badge
 icon sizing rules.

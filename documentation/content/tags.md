@@ -144,6 +144,8 @@ The tag overview at `/tags/` has two different tag sets:
 
 The search field displays the note "Tags with a single post are hidden. Search includes all tags." The visible cloud is intentionally smaller, while search can surface single-use tags and tags hidden from the default cloud.
 
+Above the groups, one row shows the six most used topics. It is calculated from the post counts and needs no maintenance.
+
 The page shows the tags in three groups, each with its own heading and cloud: topics, formats (what kind of post it is), and series and projects. `src/data/tag-groups.ts` lists the tag ids of the last two groups. A tag that is not listed there is a topic, so add an id only when a new tag describes a format, a series, or a project. A group without matches is hidden during a search.
 
 The weighted font-size range is calculated for each group, and only from tags visible in the default cloud. Search-only matches use the smallest size instead of affecting the scale.

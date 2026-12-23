@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Pre-generate social/OG images for blog posts.
+ * Pre-generate social/OG images for blog posts, for the pages in
+ * src/utils/social-image/pages.ts, and for the site default.
  *
  * Runs outside Astro/Vite (plain Node), so it reads blog frontmatter
  * directly via gray-matter + the Node-safe `blogSchema` (see
@@ -37,6 +38,7 @@ import { computeFingerprint } from '../../utils/social-image/fingerprint.ts';
 import {
   renderSocialImage,
   toBackgroundImageSrc,
+  toPortraitSrc,
 } from '../../utils/social-image/generate.ts';
 import {
   type Manifest,
@@ -44,8 +46,13 @@ import {
   writeManifest,
 } from '../../utils/social-image/manifest.ts';
 import {
+  type SocialImagePage,
+  socialImagePages,
+} from '../../utils/social-image/pages.ts';
+import {
   getBlogSocialImageFsPath,
   getDefaultSocialImageFsPath,
+  getPageSocialImageFsPath,
   SOCIAL_IMAGE_HEIGHT,
   SOCIAL_IMAGE_WIDTH,
 } from '../../utils/social-image/paths.ts';
@@ -392,6 +399,59 @@ async function processDefaultImage(
   return { fsPath, status: 'generated' };
 }
 
+/** Like the default image: `--file` runs only create it when it is missing. */
+async function processPageImage(
+  { byline, file, page, portrait }: SocialImagePage,
+  manifest: Manifest,
+  opts: CliOptions,
+): Promise<ProcessResult> {
+  const fsPath = getPageSocialImageFsPath(page);
+  if (!fsPath) throw new Error(`Invalid page for a social image: ${page}`);
+  const absPath = path.resolve(process.cwd(), fsPath);
+  const fileExists = fs.existsSync(absPath);
+  const { data } = matter(fs.readFileSync(path.resolve(process.cwd(), file), 'utf8'));
+  const title = resolveImageTitle(data, siteTitle);
+
+  const fingerprint = computeFingerprint({
+    author: siteAuthorName,
+    backgroundImage: 'none',
+    byline,
+    format: OG_FORMAT,
+    height: SOCIAL_IMAGE_HEIGHT,
+    portrait,
+    siteTitle,
+    title,
+    width: SOCIAL_IMAGE_WIDTH,
+  });
+  const stale = isImageStale(
+    opts.force,
+    fileExists,
+    manifest[fsPath]?.fingerprint,
+    fingerprint,
+  );
+
+  if (opts.check) {
+    if (!fileExists) return { fsPath, status: 'missing' };
+    return { fsPath, status: stale ? 'stale' : 'ok' };
+  }
+  if (!shouldGenerateDefault(opts, fileExists, stale)) {
+    return { fsPath, status: 'ok' };
+  }
+
+  const rendered = await renderSocialImage({
+    backgroundSrc: '',
+    format: OG_FORMAT,
+    height: SOCIAL_IMAGE_HEIGHT,
+    portrait: { byline, src: await toPortraitSrc(portrait) },
+    postDateDisplay: '',
+    title,
+    width: SOCIAL_IMAGE_WIDTH,
+  });
+  writeImageAtomic(absPath, rendered.buffer);
+  manifest[fsPath] = { fingerprint, generatedAt: new Date().toISOString() };
+  return { fsPath, status: 'generated' };
+}
+
 // ---------- Orphan pruning ----------
 
 function pruneOrphans(
@@ -455,6 +515,9 @@ async function main(): Promise<void> {
 
   const defaultResult = await processDefaultImage(manifest, opts);
   results.push(defaultResult);
+  for (const page of socialImagePages) {
+    results.push(await processPageImage(page, manifest, opts));
+  }
 
   const orphans = pruneOrphans(allPosts, manifest, opts);
 

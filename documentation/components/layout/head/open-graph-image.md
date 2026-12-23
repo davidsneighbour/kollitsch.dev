@@ -12,7 +12,7 @@ Resolves the pre-generated social/OG image for a page and emits the matching `<m
 | Field | Value |
 | --- | --- |
 | Component | `src/components/layout/head/OpenGraphImage.astro` |
-| Path resolver | `src/utils/social-image/paths.ts` (`getBlogSocialImagePath`, `getDefaultSocialImagePath`) |
+| Path resolver | `src/utils/social-image/paths.ts` (`getBlogSocialImagePath`, `getPageSocialImagePath`, `getDefaultSocialImagePath`) |
 | Generator (offline) | `src/scripts/build/build-og-images.ts` and `src/utils/social-image/*` |
 | Data | none (receives its data via the `openGraph` prop) |
 | Tests | [`src/components/layout/head/OpenGraphImage.test.ts`](../../../../src/components/layout/head/OpenGraphImage.test.ts) |
@@ -49,9 +49,9 @@ import OpenGraphImage from '@components/layout/head/OpenGraphImage.astro';
 
 ### Path resolution (no runtime rendering)
 
-1. If `openGraph.image.id` is present, computes the expected path via `getBlogSocialImagePath(id)` → `/images/social/blog/<year>/<slug>.jpg`.
+1. If `openGraph.image.id` is present, computes the expected path via `getBlogSocialImagePath(id)` → `/images/social/blog/<year>/<slug>.jpg`. For other top-level pages, computes `getPageSocialImagePath(pathname)` → `/images/social/pages/<page>.jpg`.
 2. Checks whether that file exists under `public/`.
-3. If it exists, uses it. Otherwise falls back to `/images/social/default.jpg` (`getDefaultSocialImagePath()`), and in `astro dev` logs a warning naming the missing post and pointing at `npm run build:ogimages`.
+3. If it exists, uses it. Otherwise falls back to `/images/social/default.jpg` (`getDefaultSocialImagePath()`), and for posts in `astro dev` logs a warning naming the missing post and pointing at `npm run build:ogimages`.
 4. Emits metadata pointing at the resolved path — `og`, `twitter`, `path`, `url`, or `tag` per the `return` prop.
 
 A missing generated image never breaks `astro dev`, preview, or production builds — it only means the page falls back to the site default image until the next `build:ogimages` run.

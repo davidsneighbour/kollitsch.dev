@@ -5,8 +5,27 @@ import {
   getBlogSocialImagePath,
   getDefaultSocialImageFsPath,
   getDefaultSocialImagePath,
+  getPageSocialImageFsPath,
+  getPageSocialImagePath,
   parseBlogPostId,
 } from './paths.ts';
+
+describe('page social images', () => {
+  it('maps a top-level page to its own image', () => {
+    expect(getPageSocialImagePath('/about/')).toBe(
+      '/images/social/pages/about.jpg',
+    );
+    expect(getPageSocialImageFsPath('about')).toBe(
+      'public/images/social/pages/about.jpg',
+    );
+  });
+
+  it('returns undefined for the home page, nested routes, and unsafe names', () => {
+    for (const pathname of ['/', '/blog/2026/post/', '/../secret/', '/a.b/']) {
+      expect(getPageSocialImagePath(pathname)).toBeUndefined();
+    }
+  });
+});
 
 describe('parseBlogPostId', () => {
   it('parses a plain year/slug id', () => {

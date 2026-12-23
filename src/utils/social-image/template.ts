@@ -130,3 +130,28 @@ export function markup(
     </div>
   ` as unknown as ReactNode;
 }
+
+/**
+ * Satori markup for a standalone page about a person: the title and a byline
+ * on the left, and a portrait in a circle on the right.
+ */
+export function portraitMarkup(
+  title: string,
+  byline: string,
+  width: number,
+  height: number,
+  portraitSrc: string,
+): ReactNode {
+  return html`
+    <div style="width:${width}px;height:${height}px;font-family:'Exo 2',sans-serif" tw="flex items-center justify-between bg-[#09090b] text-white p-10">
+      <div style="width:620px" tw="flex flex-col h-full justify-between">
+        <div tw="flex flex-col">
+          <h1 style="font-family:'Changa';font-weight:400;line-height:1;text-wrap:balance" tw="text-8xl p-0 m-0">${title}</h1>
+          <p style="line-height:1.4;margin:28px 0 0;white-space:pre-line" tw="text-3xl">${byline}</p>
+        </div>
+        <p style="font-family:'Changa';line-height:1;margin:20px 0" tw="text-4xl">${siteTitle}</p>
+      </div>
+      <img src="${portraitSrc}" width="440" height="440" style="border-radius:220px" tw="bg-[#016630]" />
+    </div>
+  ` as unknown as ReactNode;
+}

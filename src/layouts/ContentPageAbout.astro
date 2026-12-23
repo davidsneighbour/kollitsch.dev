@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import portrait from "@assets/images/patrick-kollitsch.png";
+import ProfilePageSchema from "@components/seo/schema/ProfilePage.astro";
 import Layout from "@layouts/ContentPage.astro";
 
 const { post } = Astro.props;
@@ -8,6 +9,7 @@ const frontmatter = post ? post.data : Astro.props["frontmatter"];
 ---
 
 <Layout post={post} frontmatter={frontmatter}>
+  <ProfilePageSchema title={frontmatter?.title} description={frontmatter?.description} />
   <Image
     src={portrait}
     alt="Caricature of Patrick Kollitsch: bald, with black glasses, a grey beard, and a red nose"

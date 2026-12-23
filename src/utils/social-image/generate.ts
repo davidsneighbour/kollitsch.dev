@@ -12,7 +12,7 @@ import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
 import { createLogger, type Logger } from '../logger.ts';
-import { buildOgOptions, markup } from './template.ts';
+import { buildOgOptions, markup, portraitMarkup } from './template.ts';
 
 const log: Logger = createLogger({ slug: 'social-image:generate' });
 
@@ -115,6 +115,14 @@ export async function toBackgroundImageSrc(
   }
 }
 
+/** Read a local image as a PNG data URL, so that its transparency survives. */
+export async function toPortraitSrc(key: string): Promise<string> {
+  const sharp = (await import('sharp')).default;
+  const filePath = path.join(process.cwd(), key.replace(/^\/+/, ''));
+  const out = await sharp(filePath).png().toBuffer();
+  return `data:image/png;base64,${out.toString('base64')}`;
+}
+
 function mimeFor(format: OgFormat): OgImageResult['mime'] {
   switch (format) {
     case 'jpeg':
@@ -166,6 +174,8 @@ export interface RenderSocialImageParams {
   height: number;
   format: OgFormat;
   backgroundSrc: string;
+  /** Uses the portrait layout instead of the background layout. */
+  portrait?: { byline: string; src: string };
 }
 
 /** Render a social image and return its bytes. Does not touch disk. */
@@ -176,6 +186,7 @@ export async function renderSocialImage({
   height,
   format,
   backgroundSrc,
+  portrait,
 }: RenderSocialImageParams): Promise<OgImageResult> {
   log.info({ format, height, title, width }, 'Rendering social image');
 
@@ -183,7 +194,9 @@ export async function renderSocialImage({
   let svg: string;
   try {
     svg = await satori(
-      markup(title, postDateDisplay, width, height, backgroundSrc),
+      portrait
+        ? portraitMarkup(title, portrait.byline, width, height, portrait.src)
+        : markup(title, postDateDisplay, width, height, backgroundSrc),
       buildOgOptions(width, height),
     );
     endGen('satori');

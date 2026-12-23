@@ -20,6 +20,7 @@ import { createLogger, type Logger } from '@utils/logger.ts';
 import {
   getBlogSocialImagePath,
   getDefaultSocialImagePath,
+  getPageSocialImagePath,
   SOCIAL_IMAGE_HEIGHT,
   SOCIAL_IMAGE_WIDTH,
 } from '@utils/social-image/paths.ts';
@@ -57,12 +58,12 @@ function existsInPublic(webPath: string): boolean {
 const defaultPath = getDefaultSocialImagePath();
 const candidatePath = hasContentIdentity
   ? getBlogSocialImagePath(image!.id!)
-  : undefined;
+  : getPageSocialImagePath(Astro.url.pathname);
 
 let resolvedPath = defaultPath;
 if (candidatePath && existsInPublic(candidatePath)) {
   resolvedPath = candidatePath;
-} else if (candidatePath && import.meta.env.DEV) {
+} else if (hasContentIdentity && candidatePath && import.meta.env.DEV) {
   log.warn(
     `Missing generated social image for blog:${image?.id}. Using ${defaultPath}. Run npm run build:ogimages.`,
   );

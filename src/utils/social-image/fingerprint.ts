@@ -17,6 +17,10 @@ export interface SocialImageFingerprintInput {
   /** ISO modified date, when displayed on the image (falls back to date). */
   modifiedDate?: string | undefined;
   backgroundImage: string;
+  /** Text below the title, only on images of standalone pages. */
+  byline?: string | undefined;
+  /** Portrait key, only on images of standalone pages. */
+  portrait?: string | undefined;
   width: number;
   height: number;
   format: OgFormat;
@@ -33,10 +37,13 @@ export function computeFingerprint(input: SocialImageFingerprintInput): string {
   const payload = JSON.stringify({
     author: input.author,
     backgroundImage: input.backgroundImage,
+    // JSON.stringify omits undefined, so posts keep their fingerprint.
+    byline: input.byline,
     date: input.date ?? null,
     format: input.format,
     height: input.height,
     modifiedDate: input.modifiedDate ?? null,
+    portrait: input.portrait,
     siteTitle: input.siteTitle,
     templateVersion: TEMPLATE_VERSION,
     title: input.title,

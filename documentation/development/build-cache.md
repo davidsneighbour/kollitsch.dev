@@ -22,6 +22,8 @@ This first deletes `.astro`, `node_modules/.astro`, `.cache/image-index`, and `.
 
 Blog post social/OG images live under `public/images/social/blog/<year>/<slug>.jpg`, plus a single `public/images/social/default.jpg` fallback — all tracked in Git, deterministic filenames, no content hashes. They are **pre-generated**, not built during `astro build` or rendered on demand in `astro dev`; see [OpenGraphImage.astro](../components/layout/head/open-graph-image.md) for how pages resolve them at request time.
 
+Single pages can have their own image under `public/images/social/pages/<page>.jpg`, with a portrait beside the title. `/about/` uses this. The list is in `src/utils/social-image/pages.ts`, and the title comes from the frontmatter of the page. Add an entry there and run `npm run build:ogimages` to give another top-level page its own image. lint-staged does not regenerate these images, but `--check` reports an outdated one.
+
 Generate/update them with:
 
 ```bash

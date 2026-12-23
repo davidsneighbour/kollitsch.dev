@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { siteTitle } from './site-info.ts';
-import { markup } from './template.ts';
+import { markup, portraitMarkup } from './template.ts';
 
 type VNode = {
   type?: string;
@@ -41,5 +41,17 @@ describe('markup', () => {
       (n) => n.type === 'p' && n.props?.children === siteTitle,
     );
     expect(footerTitle?.props?.style?.margin).toBe('20px 0');
+  });
+});
+
+describe('portraitMarkup', () => {
+  it('shows the title, the portrait, and the site title', () => {
+    const tree = portraitMarkup('Title', 'Byline', 1200, 630, 'data:x');
+
+    expect(findNodes(tree, (n) => n.type === 'h1')).toHaveLength(1);
+    expect(findNodes(tree, (n) => n.type === 'img')).toHaveLength(1);
+    expect(
+      findNodes(tree, (n) => n.type === 'p' && n.props?.children === siteTitle),
+    ).toHaveLength(1);
   });
 });

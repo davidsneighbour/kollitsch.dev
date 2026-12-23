@@ -575,6 +575,8 @@ The article area of every page with `src/layouts/ContentPage.astro` is opaque in
 
 `/about/` (`src/layouts/ContentPageAbout.astro`) shows the author portrait to the right of the first paragraphs, and the text flows around it. It is a full circle (`rounded-full`) with the structural border colours of the footer avatar, 7rem wide, and 12rem from `md`, but never more than 30% of the text column (`w-[min(7rem,30%)]`), so that large text sizes keep readable lines beside it. A `max-w-*` class has no effect here, because the image styles of Astro override it.
 
+The social image of the page (`portraitMarkup()` in `src/utils/social-image/template.ts`) uses the social image background colour, the title in Changa One, and the portrait in a `primary-800` circle.
+
 ### Gimmick Effects
 
 `TvHead.astro` may use the generated Canvas UI `Glitch` React island (`src/components/gimmicks/glitch.tsx`) for background-image treatment. The plain background image must remain the base layer at `z-index: 0`; the Glitch island is an enhancement with `mix-blend-mode: multiply` at `z-index: 1` that uses a duplicate hidden image source, so a blank or white canvas cannot replace the background image. The Glitch island must not wrap the YouTube player or foreground overlay image. Additional CSS overlays such as `tv-head-effect-static` and tint classes stay in the separate background-effect layer above the Glitch output.

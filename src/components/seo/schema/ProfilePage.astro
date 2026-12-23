@@ -1,0 +1,59 @@
+---
+// https://schema.org/ProfilePage
+import setup from '@data/setup.json' with { type: 'json' };
+import { socialNetworksFor } from '@data/social.ts';
+import { contact } from '@data/socialspec.ts';
+
+export interface Props {
+  readonly description?: string;
+  readonly jobTitle?: string;
+  readonly path?: string;
+  readonly title?: string;
+}
+
+const {
+  description = setup.description,
+  jobTitle = 'Web developer',
+  path = '/about/',
+  title = `About ${setup.author.name}`,
+}: Props = Astro.props;
+const pageUrl = new URL(path, Astro.site ?? setup.url);
+const personId = new URL(pageUrl);
+personId.hash = 'person';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  description,
+  mainEntity: {
+    '@id': personId.toString(),
+    '@type': 'Person',
+    alternateName: contact.nickname,
+    description,
+    familyName: contact.familyName,
+    givenName: contact.givenName,
+    homeLocation: {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        addressCountry: contact.country,
+        addressLocality: contact.locality,
+      },
+    },
+    image: contact.photo?.url,
+    jobTitle,
+    name: contact.fullName,
+    // The personal profiles from /connect/, without groups and chat invitations.
+    sameAs: socialNetworksFor('connect').map((network) => network.profile.url),
+    url: setup.author.url,
+  },
+  name: title,
+  url: pageUrl.toString(),
+};
+---
+
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={JSON.stringify(schema)}
+/>

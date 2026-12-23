@@ -47,6 +47,29 @@ export function getBlogSocialImagePath(id: string): string | undefined {
   return `${SOCIAL_IMAGE_URL_ROOT}/blog/${identity.year}/${identity.slug}.${SOCIAL_IMAGE_EXT}`;
 }
 
+const PAGE_RE = /^[a-z0-9-]+$/;
+
+function pageImageName(pathname: string): string | undefined {
+  const page = pathname.replace(/^\/+|\/+$/g, '');
+  return PAGE_RE.test(page) ? `pages/${page}.${SOCIAL_IMAGE_EXT}` : undefined;
+}
+
+/**
+ * Root-relative public URL for the own social image of a top-level page, e.g.
+ * '/about/' -> '/images/social/pages/about.jpg'. Returns undefined for the
+ * home page and nested routes.
+ */
+export function getPageSocialImagePath(pathname: string): string | undefined {
+  const name = pageImageName(pathname);
+  return name && `${SOCIAL_IMAGE_URL_ROOT}/${name}`;
+}
+
+/** Repo-relative filesystem path (POSIX) for the social image of a page. */
+export function getPageSocialImageFsPath(pathname: string): string | undefined {
+  const name = pageImageName(pathname);
+  return name && `${SOCIAL_IMAGE_OUTPUT_DIR}/${name}`;
+}
+
 /** Root-relative public URL for the fallback social image. */
 export function getDefaultSocialImagePath(): string {
   return `${SOCIAL_IMAGE_URL_ROOT}/default.${SOCIAL_IMAGE_EXT}`;

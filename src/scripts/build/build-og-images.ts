@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import fg from 'fast-glob';
 import matter from 'gray-matter';
 import { blogSchema, deriveContentFormat } from '../../content/blog-schema.ts';
+import { stripHtmlTags } from '../../utils/content.pure.ts';
 import {
   backgroundImageCandidates,
   type PostImageIdentity,
@@ -114,10 +115,6 @@ interface ParsedPost {
 export function idFromFile(file: string): string {
   const rel = path.relative(CONTENT_ROOT, file).replace(/\\/g, '/');
   return rel.replace(/\.(md|mdx)$/i, '').replace(/\/index$/, '');
-}
-
-function stripHtmlTags(value: string): string {
-  return value.replace(/<[^>]*>/g, '');
 }
 
 /**

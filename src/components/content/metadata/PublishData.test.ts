@@ -1,8 +1,8 @@
 // @vitest-environment node
 
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { load } from 'cheerio';
 import fs from 'fs/promises';
+import { JSDOM } from 'jsdom';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { describe, expect, it } from 'vitest';
@@ -32,10 +32,13 @@ it('gives the development edit link an accessible name and the source URL', asyn
       },
     },
   });
-  const link = load(html)('a[href^="vscode://file/"]');
-  expect(link).toHaveLength(1);
-  expect(link.attr('aria-label')).toBe('Edit post in VS Code');
-  expect(link.attr('href')).toMatch(
+  const links = new JSDOM(html).window.document.querySelectorAll(
+    'a[href^="vscode://file/"]',
+  );
+  expect(links).toHaveLength(1);
+  const link = links[0];
+  expect(link?.getAttribute('aria-label')).toBe('Edit post in VS Code');
+  expect(link?.getAttribute('href')).toMatch(
     /src\/content\/blog\/2026\/example\/index\.md$/,
   );
 });
@@ -50,7 +53,9 @@ it('gives the search index the date in the format of the site', async () => {
       },
     },
   });
-  expect(load(html)('[data-pagefind-meta]').attr('data-pagefind-meta')).toBe(
-    'published:14 November 2026',
-  );
+  expect(
+    new JSDOM(html).window.document
+      .querySelector('[data-pagefind-meta]')
+      ?.getAttribute('data-pagefind-meta'),
+  ).toBe('published:14 November 2026');
 });

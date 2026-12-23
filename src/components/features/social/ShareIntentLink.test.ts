@@ -1,13 +1,13 @@
 // @vitest-environment node
 
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { load } from 'cheerio';
+import { JSDOM } from 'jsdom';
 import { expect, it } from 'vitest';
 import ShareIntentLink from './ShareIntentLink.astro';
 
 it('renders a normal static share without instance-trigger attributes', async () => {
   const container = await AstroContainer.create();
-  const $ = load(
+  const { document } = new JSDOM(
     await container.renderToString(ShareIntentLink, {
       props: {
         share: { url: 'https://example.test/share?text={title}' },
@@ -15,17 +15,18 @@ it('renders a normal static share without instance-trigger attributes', async ()
       },
       slots: { default: 'Share' },
     }),
-  );
-  expect($('a').attr('href')).toBe(
+  ).window;
+  const link = document.querySelector('a');
+  expect(link?.getAttribute('href')).toBe(
     'https://example.test/share?text=A%20%26%20B',
   );
-  expect($('a').attr('data-share-intent')).toBeUndefined();
-  expect($('a').text().trim()).toBe('Share');
+  expect(link?.getAttribute('data-share-intent')).toBeNull();
+  expect(link?.textContent.trim()).toBe('Share');
 });
 
 it('normalises the configured default for the no-script destination', async () => {
   const container = await AstroContainer.create();
-  const $ = load(
+  const { document } = new JSDOM(
     await container.renderToString(ShareIntentLink, {
       props: {
         share: {
@@ -40,7 +41,8 @@ it('normalises the configured default for the no-script destination', async () =
       },
       slots: { default: 'Share' },
     }),
-  );
-  expect($('a').attr('href')).toBe('https://mas.to/share?text=Example');
-  expect($('a').attr('data-share-intent')).toBe('');
+  ).window;
+  const link = document.querySelector('a');
+  expect(link?.getAttribute('href')).toBe('https://mas.to/share?text=Example');
+  expect(link?.getAttribute('data-share-intent')).toBe('');
 });

@@ -131,6 +131,12 @@ describe('resolveImageTitle', () => {
     ).toBe('Using git well');
   });
 
+  it('keeps words apart when a tag separates them, like the page title', () => {
+    expect(resolveImageTitle({ title: 'First<br>second' }, 'Site')).toBe(
+      'First second',
+    );
+  });
+
   it('does not append the site head postfix', () => {
     const result = resolveImageTitle({ title: 'Post title' }, 'Site');
     expect(result).toBe('Post title');

@@ -1,8 +1,8 @@
 // @vitest-environment node
 
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { load } from 'cheerio';
 import fs from 'fs/promises';
+import { JSDOM } from 'jsdom';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { expect, test } from 'vitest';
@@ -96,14 +96,13 @@ test('Wraps title with <a> if link is provided', async () => {
     },
   });
 
-  const $ = load(html);
-  const h1 = $('h1');
-  const a = h1.find('a');
+  const { document } = new JSDOM(html).window;
+  const links = document.querySelectorAll('h1 a');
 
-  expect(h1).toHaveLength(1);
-  expect(a).toHaveLength(1);
-  expect(a.attr('href')).toBe('/somewhere');
-  expect(a.text().trim()).toBe('Linked Title');
+  expect(document.querySelectorAll('h1')).toHaveLength(1);
+  expect(links).toHaveLength(1);
+  expect(links[0]?.getAttribute('href')).toBe('/somewhere');
+  expect(links[0]?.textContent.trim()).toBe('Linked Title');
 });
 
 test('exports a Props interface/type', async () => {

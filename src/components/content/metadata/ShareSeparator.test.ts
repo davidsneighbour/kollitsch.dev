@@ -1,8 +1,8 @@
 // @vitest-environment node
 
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { load } from 'cheerio';
 import fs from 'fs/promises';
+import { JSDOM } from 'jsdom';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { describe, expect, it } from 'vitest';
@@ -28,16 +28,20 @@ it('renders the configured Mastodon fallback and lazy instance settings', async 
     props: { description: 'A description', title: 'A & B' },
     request: new Request('https://kollitsch.dev/example/'),
   });
-  const $ = load(html);
-  const mastodon = $('a[data-share-intent]');
-  expect(mastodon).toHaveLength(1);
-  expect(mastodon.find('.sr-only').text()).toBe('Mastodon');
-  expect(mastodon.attr('aria-label')).toBe('Mastodon');
-  expect(new URL(mastodon.attr('href') ?? '').searchParams.get('text')).toBe(
-    'A & B https://kollitsch.dev/example/',
-  );
+  const { document } = new JSDOM(html).window;
+  const mastodonLinks = document.querySelectorAll('a[data-share-intent]');
+  expect(mastodonLinks).toHaveLength(1);
+  const mastodon = mastodonLinks[0];
+  expect(mastodon?.querySelector('.sr-only')?.textContent).toBe('Mastodon');
+  expect(mastodon?.getAttribute('aria-label')).toBe('Mastodon');
   expect(
-    JSON.parse(mastodon.attr('data-share-instance') ?? '{}').storageKey,
+    new URL(mastodon?.getAttribute('href') ?? '').searchParams.get('text'),
+  ).toBe('A & B https://kollitsch.dev/example/');
+  expect(
+    JSON.parse(mastodon?.getAttribute('data-share-instance') ?? '{}')
+      .storageKey,
   ).toBe('mastodon_instance_url');
-  expect($('a[href*="bsky.app"]').attr('data-share-intent')).toBeUndefined();
+  const bluesky = document.querySelector('a[href*="bsky.app"]');
+  expect(bluesky).not.toBeNull();
+  expect(bluesky?.hasAttribute('data-share-intent')).toBe(false);
 });

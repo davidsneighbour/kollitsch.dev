@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { load } from 'cheerio';
+import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import ColorGrid from './ColorGrid.astro';
 
@@ -13,13 +13,13 @@ describe('ColorGrid', () => {
         colors: ['#ffbe98', 'rgb(255, 190, 152)', 'hsl(22deg, 100%, 80%)'],
       },
     });
-    const $ = load(html);
+    const { document } = new JSDOM(html).window;
 
-    expect($('figure')).toHaveLength(3);
+    expect(document.querySelectorAll('figure')).toHaveLength(3);
     expect(
-      $('figcaption')
-        .map((_, el) => $(el).text().trim())
-        .get(),
+      [...document.querySelectorAll('figcaption')].map((caption) =>
+        caption.textContent.trim(),
+      ),
     ).toEqual(['#ffbe98', 'rgb(255, 190, 152)', 'hsl(22deg, 100%, 80%)']);
   });
 });

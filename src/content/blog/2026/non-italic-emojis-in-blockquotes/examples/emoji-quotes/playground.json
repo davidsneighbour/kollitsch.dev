@@ -2,7 +2,7 @@
   "version": 1,
   "id": "emoji-quotes",
   "title": "Upright emojis, italic prose",
-  "description": "Compare untreated text, disabled synthesis and an emoji font alias. Results depend on your browser and installed fonts.",
+  "description": "The same italic quote three times. Change the text, or switch the italics off.",
   "runtime": "vanilla",
   "entry": "index.html",
   "activeFile": "styles.css",

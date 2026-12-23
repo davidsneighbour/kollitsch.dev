@@ -44,6 +44,14 @@ describe('emoji quotation playground', () => {
     expect(run({ italic: true, sample }).comparison.dataset.italic).toBe('true');
   });
 
+  it('disables synthesis only for the first method', () => {
+    const css = read('styles.css');
+    const rule = (name: string) => css.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))?.[1];
+    expect(rule('no-synthesis')).toContain('font-synthesis-style: none');
+    expect(rule('font-alias')).toContain('Quote Emoji');
+    expect(rule('font-alias')).not.toContain('font-synthesis');
+  });
+
   it('explains missing browser support', () => {
     expect(run({ italic: true, sample: 'A quote' }, false).status.textContent).toContain('does not support');
   });

@@ -10,25 +10,26 @@ body {
   margin: 0;
   padding: 1rem;
   font-family: system-ui, sans-serif;
-  line-height: 1.6;
+  line-height: 1.3;
 }
 
-h1, h2 {
-  font-size: 1.25rem;
+h2 {
+  margin: 0;
+  font-size: 0.875rem;
 }
 
 blockquote {
-  margin: 1rem 0;
+  margin: 0.25rem 0 1rem;
   padding-inline-start: 1rem;
   border-inline-start: 2px solid currentcolor;
   font-family: Georgia, serif;
-  font-size: 1.25rem;
+  font-size: clamp(1rem, 5vw, 2rem);
   font-weight: 400;
   font-style: italic;
   overflow-wrap: anywhere;
 }
 
-.no-synthesis, .font-alias {
+.no-synthesis {
   font-synthesis-style: none;
 }
 
@@ -38,4 +39,8 @@ blockquote {
 
 [data-italic="false"] blockquote {
   font-style: normal;
+}
+
+#status {
+  margin: 0;
 }

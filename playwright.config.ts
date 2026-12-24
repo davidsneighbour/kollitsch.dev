@@ -32,6 +32,8 @@ try {
 export default defineConfig({
   forbidOnly: !!process.env['CI'],
   fullyParallel: true,
+  // Takes the page reload that a fresh dev server sends to its first browser.
+  globalSetup: './src/test/support/global-setup.ts',
   outputDir: 'src/test/logs/playwright',
 
   projects: [

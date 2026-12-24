@@ -28,6 +28,8 @@ if (!siteUrl) {
 
 export default defineConfig({
   ...baseConfig,
+  // Only the dev server needs the setup.
+  globalSetup: undefined,
   outputDir: 'src/test/logs/playwright-live',
   testDir: 'src/test/live',
   // baseConfig.testIgnore excludes `**/live/**` so live tests don't run as

@@ -17,4 +17,8 @@ describe('Playwright server lifecycle', () => {
     expect(server.command).toContain(`--port ${port}`);
     expect(server.command).not.toContain('webserver.ts');
   });
+
+  it('takes the pending reload of a fresh dev server before the first test', () => {
+    expect(config.globalSetup).toBe('./src/test/support/global-setup.ts');
+  });
 });

@@ -10,3 +10,6 @@ use_global = false
 
 [paths]
 posted_log = ".posthaste/posted.jsonl"
+
+[browser]
+default = "DNB-Social" # Chrome profile folder of "2. Social Media DNB"

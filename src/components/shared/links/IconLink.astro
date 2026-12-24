@@ -48,14 +48,22 @@ const buttonAttrs = {
 
 {as === 'button' ? (
   <button class={`flex items-center gap-2 ${linkClass}`} {...buttonAttrs}>
-    {iconPosition === 'prefix' && <Icon name={icon} class={iconClass} {...iconAttrs} />}
+    {iconPosition === 'prefix' && (
+      <Icon name={icon} class={iconClass} {...iconAttrs} />
+    )}
     {hasSlot && <slot />}
-    {iconPosition === 'postfix' && <Icon name={icon} class={iconClass} {...iconAttrs} />}
+    {iconPosition === 'postfix' && (
+      <Icon name={icon} class={iconClass} {...iconAttrs} />
+    )}
   </button>
 ) : (
   <a class={`flex items-center gap-2 ${linkClass}`} {...anchorAttrs}>
-    {iconPosition === 'prefix' && <Icon name={icon} class={iconClass} {...iconAttrs} />}
+    {iconPosition === 'prefix' && (
+      <Icon name={icon} class={iconClass} {...iconAttrs} />
+    )}
     {hasSlot && <slot />}
-    {iconPosition === 'postfix' && <Icon name={icon} class={iconClass} {...iconAttrs} />}
+    {iconPosition === 'postfix' && (
+      <Icon name={icon} class={iconClass} {...iconAttrs} />
+    )}
   </a>
 )}

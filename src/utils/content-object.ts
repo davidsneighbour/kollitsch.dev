@@ -70,8 +70,7 @@ export interface ContentObject {
  * frontmatter objects or manual overrides.
  */
 export type ContentSource =
-  | CollectionEntry<keyof import('astro:content').DataEntryMap>
-  | PlainRecord;
+  CollectionEntry<keyof import('astro:content').DataEntryMap> | PlainRecord;
 
 const BASE_CONTENT_VALUES: Omit<ContentObject, 'meta' | 'tags'> = {
   author: null,

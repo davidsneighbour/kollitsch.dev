@@ -90,8 +90,7 @@ export interface PlaygroundDescriptor {
 }
 
 export type ValidationResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string };
+  { ok: true; value: T } | { ok: false; error: string };
 
 const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
 
@@ -436,8 +435,7 @@ export interface PreviewDocumentOptions {
 }
 
 export type PreviewMessage =
-  | { kind: 'ready'; missing: string[] }
-  | { kind: 'error'; message: string };
+  { kind: 'ready'; missing: string[] } | { kind: 'error'; message: string };
 
 /** Escapes text so it cannot close the surrounding raw-text element. */
 export function escapeRawText(code: string, tag: 'script' | 'style'): string {

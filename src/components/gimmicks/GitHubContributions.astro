@@ -46,8 +46,15 @@ const {
       data-calendar
       aria-hidden="true"
     ></div>
-    <p class="github-contributions__fallback" data-fallback hidden>
-      <a href={githubProfileUrl} class="inline-flex min-h-11 items-center underline">
+    <p
+      class="github-contributions__fallback"
+      data-fallback
+      hidden
+    >
+      <a
+        href={githubProfileUrl}
+        class="inline-flex min-h-11 items-center underline"
+      >
         View GitHub activity
       </a>
     </p>
@@ -200,7 +207,7 @@ const {
   }
 
   .github-contributions [data-calendar]::before {
-    content: '';
+    content: "";
     grid-area: 1 / 1;
     /* Month row, seven day rows, and the seven gaps between them. */
     block-size: calc(1.2rem + 7 * 0.75rem + 7 * 0.25rem);

@@ -86,73 +86,73 @@ const sourceFiles = descriptor.files
         desktopSource && 'h-full grid-rows-[minmax(0,1fr)]',
       ]}
     >
-      {
-        !desktopSource && (
-          <summary class="cursor-pointer text-sm">Source files</summary>
-        )
-      }
-      {
-        sourceFiles.length > 1 ? (
-          <fieldset
-            class:list={[
-              'mt-3 min-w-0',
-              desktopSource
-                ? 'grid min-h-0 grid-cols-[repeat(var(--source-file-count),minmax(0,max-content))_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)]'
-                : 'flex flex-wrap',
-            ]}
-            style={desktopSource ? { '--source-file-count': sourceFiles.length } : undefined}
-          >
-            <legend class="sr-only">Source files</legend>
-            {sourceFiles.map((file, index) => (
-              <>
-                <label
-                  class:list={[
-                    'cursor-pointer break-all border-b-2 border-transparent px-3 py-2 font-mono text-xs has-checked:border-primary-700 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-inset dark:has-checked:border-primary-500',
-                    desktopSource && 'row-start-1',
-                  ]}
-                >
-                  <input
-                    class="sr-only"
-                    type="radio"
-                    name={`${descriptor.anchorId}-source-file`}
-                    checked={
-                      desktopSource
-                        ? `/${file.name}` === descriptor.activeFile
-                        : index === 0
-                    }
-                  />
-                  {file.name}
-                </label>
-                <div
-                  data-source-panel
-                  class:list={[
-                    'w-full min-w-0',
+      {!desktopSource && (
+        <summary class="cursor-pointer text-sm">Source files</summary>
+      )}
+      {sourceFiles.length > 1 ? (
+        <fieldset
+          class:list={[
+            'mt-3 min-w-0',
+            desktopSource
+              ? 'grid min-h-0 grid-cols-[repeat(var(--source-file-count),minmax(0,max-content))_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)]'
+              : 'flex flex-wrap',
+          ]}
+          style={
+            desktopSource
+              ? { '--source-file-count': sourceFiles.length }
+              : undefined
+          }
+        >
+          <legend class="sr-only">Source files</legend>
+          {sourceFiles.map((file, index) => (
+            <>
+              <label
+                class:list={[
+                  'cursor-pointer break-all border-b-2 border-transparent px-3 py-2 font-mono text-xs has-checked:border-primary-700 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-inset dark:has-checked:border-primary-500',
+                  desktopSource && 'row-start-1',
+                ]}
+              >
+                <input
+                  class="sr-only"
+                  type="radio"
+                  name={`${descriptor.anchorId}-source-file`}
+                  checked={
                     desktopSource
-                      ? ['col-span-full row-start-2', sourceScrollClass]
-                      : 'order-last',
-                  ]}
-                  role={desktopSource ? 'region' : undefined}
-                  aria-label={desktopSource ? file.name : undefined}
-                  tabindex={desktopSource ? 0 : undefined}
-                >
-                  <Code code={file.code} lang={file.lang} />
-                </div>
-              </>
-            ))}
-          </fieldset>
-        ) : (
-          sourceFiles.map((file) => (
-            <div
-              class:list={['mt-3', desktopSource && sourceScrollClass]}
-              role={desktopSource ? 'region' : undefined}
-              aria-label={desktopSource ? file.name : undefined}
-              tabindex={desktopSource ? 0 : undefined}
-            >
-              <Code code={file.code} lang={file.lang} title={file.name} />
-            </div>
-          ))
-        )
-      }
+                      ? `/${file.name}` === descriptor.activeFile
+                      : index === 0
+                  }
+                />
+                {file.name}
+              </label>
+              <div
+                data-source-panel
+                class:list={[
+                  'w-full min-w-0',
+                  desktopSource
+                    ? ['col-span-full row-start-2', sourceScrollClass]
+                    : 'order-last',
+                ]}
+                role={desktopSource ? 'region' : undefined}
+                aria-label={desktopSource ? file.name : undefined}
+                tabindex={desktopSource ? 0 : undefined}
+              >
+                <Code code={file.code} lang={file.lang} />
+              </div>
+            </>
+          ))}
+        </fieldset>
+      ) : (
+        sourceFiles.map((file) => (
+          <div
+            class:list={['mt-3', desktopSource && sourceScrollClass]}
+            role={desktopSource ? 'region' : undefined}
+            aria-label={desktopSource ? file.name : undefined}
+            tabindex={desktopSource ? 0 : undefined}
+          >
+            <Code code={file.code} lang={file.lang} title={file.name} />
+          </div>
+        ))
+      )}
     </SourceContainer>
   </CodePlaygroundIsland>
 </section>

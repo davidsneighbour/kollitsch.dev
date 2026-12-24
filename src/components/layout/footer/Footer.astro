@@ -142,14 +142,17 @@ const networkColourStyle = (fill: string): string | undefined => {
           .map((word, index, words) => (
             <Fragment>
               <span class="footer-mark-word" style={`--word-index: ${index}`}>
-                {index === words.length - 1 ? (
+                {
+                  // biome-ignore format: a line break between these parts shows as a gap inside the word
+                  index === words.length - 1 ? (
                   <>
                     {word.slice(0, -1)}<span class="footer-mark-tail">{word.slice(-1)}<Icon
                       name="lucide:corner-right-down"
                       class="footer-mark-arrow"
                     /></span>
                   </>
-                ) : word}
+                ) : word
+                }
               </span>{' '}
             </Fragment>
           ))}
@@ -268,7 +271,10 @@ const networkColourStyle = (fill: string): string | undefined => {
                           <Fragment>
                             <span class="footer-uptime-unit" data-unit={unit}>
                               <span data-uptime-value></span>{' '}
-                              <span data-uptime-label>{unit}</span>{index < UPTIME_UNITS.length - 1 && ','}
+                              {[
+                                <span data-uptime-label>{unit}</span>,
+                                index < UPTIME_UNITS.length - 1 && ',',
+                              ]}
                             </span>
                             {index < UPTIME_UNITS.length - 1 && ' '}
                           </Fragment>
@@ -284,9 +290,10 @@ const networkColourStyle = (fill: string): string | undefined => {
                   </dd>
                   <dt>garden</dt>
                   <dd>
-                    <a href="/blog/">{postCount} posts</a>{tagCount > 0 && (
-                      <Fragment>{', '}<a href="/tags/">{tagCount} tags</a></Fragment>
-                    )}
+                    <a href="/blog/">{postCount} posts</a>{tagCount > 0 && [
+                      ', ',
+                      <a href="/tags/">{tagCount} tags</a>,
+                    ]}
                   </dd>
                 </dl>
               </div>
@@ -587,8 +594,12 @@ const networkColourStyle = (fill: string): string | undefined => {
         </span>
       </div>
 
-      <ul class="footer-strip-links flex md:order-first flex-wrap items-center gap-x-5 gap-y-2">
-        <li class="footer-feeds flex basis-full flex-wrap items-center gap-2 md:order-last md:basis-auto">
+      <ul
+        class="footer-strip-links flex md:order-first flex-wrap items-center gap-x-5 gap-y-2"
+      >
+        <li
+          class="footer-feeds flex basis-full flex-wrap items-center gap-2 md:order-last md:basis-auto"
+        >
           <Icon
             name="lucide:rss"
             class="size-[1.2em]"
@@ -688,6 +699,7 @@ const networkColourStyle = (fill: string): string | undefined => {
   </script>
 
   <script>
+    import { startFooterTicker } from '@components/layout/footer/footer-ticker';
     import {
       footerMarkInitialState,
       footerMarkRootMargin,
@@ -710,8 +722,6 @@ const networkColourStyle = (fill: string): string | undefined => {
       uptimeParts,
       uptimeUnitLabel,
     } from '@utils/uptime.pure.ts';
-
-    import { startFooterTicker } from '@components/layout/footer/footer-ticker';
 
     // footer-uptime-digit-transition token (DESIGN.md).
     const DIGIT_DURATION = 400;

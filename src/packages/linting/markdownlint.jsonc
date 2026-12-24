@@ -1,6 +1,6 @@
 {
   "devDependencies": {
-    "@github/markdownlint-github": "0.8.6",
+    "@github/markdownlint-github": "0.8.7",
     "@dnbhq/markdownlint-config": "2.0.1",
     "markdownlint": "0.42.2",
     "markdownlint-cli2": "0.25.0",

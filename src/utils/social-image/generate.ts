@@ -176,6 +176,8 @@ export interface RenderSocialImageParams {
   backgroundSrc: string;
   /** Uses the portrait layout instead of the background layout. */
   portrait?: { byline: string; src: string };
+  /** Enlarges the layout; `width` and `height` stay the output size. */
+  scale?: number | undefined;
 }
 
 /** Render a social image and return its bytes. Does not touch disk. */
@@ -187,17 +189,33 @@ export async function renderSocialImage({
   format,
   backgroundSrc,
   portrait,
+  scale = 1,
 }: RenderSocialImageParams): Promise<OgImageResult> {
   log.info({ format, height, title, width }, 'Rendering social image');
+
+  const layoutWidth = width / scale;
+  const layoutHeight = height / scale;
 
   const endGen = log.timer('render');
   let svg: string;
   try {
     svg = await satori(
       portrait
-        ? portraitMarkup(title, portrait.byline, width, height, portrait.src)
-        : markup(title, postDateDisplay, width, height, backgroundSrc),
-      buildOgOptions(width, height),
+        ? portraitMarkup(
+            title,
+            portrait.byline,
+            layoutWidth,
+            layoutHeight,
+            portrait.src,
+          )
+        : markup(
+            title,
+            postDateDisplay,
+            layoutWidth,
+            layoutHeight,
+            backgroundSrc,
+          ),
+      buildOgOptions(layoutWidth, layoutHeight),
     );
     endGen('satori');
   } catch (e) {
@@ -207,7 +225,10 @@ export async function renderSocialImage({
 
   const endPix = log.timer('pixels');
   try {
-    const renderedPng = new Resvg(svg, { fitTo: { mode: 'original' } })
+    const renderedPng = new Resvg(svg, {
+      fitTo:
+        scale === 1 ? { mode: 'original' } : { mode: 'width', value: width },
+    })
       .render()
       .asPng();
     const optimized = await optimizeWithSharp(renderedPng, format);

@@ -9,6 +9,7 @@ import {
   idFromFile,
   isImageStale,
   parseArgs,
+  postImagePaths,
   resolveImageTitle,
   shouldGenerateDefault,
   stripSurroundingQuotes,
@@ -202,6 +203,19 @@ describe('shouldGenerateDefault', () => {
     expect(shouldGenerateDefault(opts, false, false)).toBe(true);
     expect(shouldGenerateDefault(opts, true, true)).toBe(true);
     expect(shouldGenerateDefault(opts, true, false)).toBe(false);
+  });
+});
+
+describe('postImagePaths', () => {
+  it('returns the Open Graph and the Instagram image of a post', () => {
+    expect(postImagePaths('2026/foo')).toEqual([
+      'public/images/social/blog/2026/foo.jpg',
+      'public/images/social/blog/2026/foo_insta.jpg',
+    ]);
+  });
+
+  it('returns no paths for an id with no year/slug shape', () => {
+    expect(postImagePaths('foo')).toEqual([]);
   });
 });
 

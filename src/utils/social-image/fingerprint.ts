@@ -24,6 +24,8 @@ export interface SocialImageFingerprintInput {
   width: number;
   height: number;
   format: OgFormat;
+  /** Layout enlargement, only on Instagram images. */
+  scale?: number | undefined;
   author: string;
   siteTitle: string;
 }
@@ -44,6 +46,7 @@ export function computeFingerprint(input: SocialImageFingerprintInput): string {
     height: input.height,
     modifiedDate: input.modifiedDate ?? null,
     portrait: input.portrait,
+    scale: input.scale,
     siteTitle: input.siteTitle,
     templateVersion: TEMPLATE_VERSION,
     title: input.title,

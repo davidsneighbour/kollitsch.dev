@@ -24,6 +24,14 @@ Blog post social/OG images live under `public/images/social/blog/<year>/<slug>.j
 
 Single pages can have their own image under `public/images/social/pages/<page>.jpg`, with a portrait beside the title. `/about/` uses this. The list is in `src/utils/social-image/pages.ts`, and the title comes from the frontmatter of the page. Add an entry there and run `npm run build:ogimages` to give another top-level page its own image. lint-staged does not regenerate these images, but `--check` reports an outdated one.
 
+### Instagram images
+
+Every blog post also has a 1080 × 1350 (4:5) JPEG for Instagram at `public/images/social/blog/<year>/<slug>_insta.jpg`. Its public address is the Open Graph image address with `_insta` before the extension, for example `https://kollitsch.dev/images/social/blog/2026/css-corner-icons_insta.jpg`. It uses the same template as the Open Graph image, enlarged 1.5 times so that the small text is readable on a phone, and the background is cropped at the centre.
+
+No page links to these images and they are not in the meta tags, because a second `og:image` could make other networks show the portrait image. Astro copies everything in `public/` to `dist/`, so they are published without a link. The commands below, `--check`, orphan pruning, and lint-staged handle them together with the Open Graph images.
+
+### Commands
+
 Generate/update them with:
 
 ```bash

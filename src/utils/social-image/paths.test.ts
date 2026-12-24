@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
+  getBlogInstagramImageFsPath,
   getBlogSocialImageFsPath,
   getBlogSocialImagePath,
   getDefaultSocialImageFsPath,
@@ -91,6 +92,18 @@ describe('getBlogSocialImageFsPath', () => {
 
   it('returns undefined for an id with no year/slug shape', () => {
     expect(getBlogSocialImageFsPath('not-a-valid-id')).toBeUndefined();
+  });
+});
+
+describe('getBlogInstagramImageFsPath', () => {
+  it('adds the _insta suffix to the Open Graph image path', () => {
+    expect(getBlogInstagramImageFsPath('2026/example-post')).toBe(
+      'public/images/social/blog/2026/example-post_insta.jpg',
+    );
+  });
+
+  it('returns undefined for an id with no year/slug shape', () => {
+    expect(getBlogInstagramImageFsPath('not-a-valid-id')).toBeUndefined();
   });
 });
 

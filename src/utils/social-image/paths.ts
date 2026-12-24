@@ -9,9 +9,15 @@
 const SOCIAL_IMAGE_URL_ROOT = '/images/social';
 export const SOCIAL_IMAGE_OUTPUT_DIR = 'public/images/social';
 export const SOCIAL_IMAGE_EXT = 'jpg';
-/** Every generated social image shares these dimensions (see PLAN.md). */
+/** Dimensions of every Open Graph image. */
 export const SOCIAL_IMAGE_WIDTH = 1200;
 export const SOCIAL_IMAGE_HEIGHT = 630;
+/** Instagram feed image: 4:5, the tallest ratio that its publishing API accepts. */
+export const INSTAGRAM_IMAGE_WIDTH = 1080;
+export const INSTAGRAM_IMAGE_HEIGHT = 1350;
+/** Enlarges the shared layout so that its small text is readable on a phone. */
+export const INSTAGRAM_IMAGE_SCALE = 1.5;
+const INSTAGRAM_IMAGE_SUFFIX = '_insta';
 
 export interface BlogPostIdentity {
   readonly year: string;
@@ -80,6 +86,16 @@ export function getBlogSocialImageFsPath(id: string): string | undefined {
   const identity = parseBlogPostId(id);
   if (!identity) return undefined;
   return `${SOCIAL_IMAGE_OUTPUT_DIR}/blog/${identity.year}/${identity.slug}.${SOCIAL_IMAGE_EXT}`;
+}
+
+/**
+ * Repo-relative filesystem path (POSIX) for a blog post's Instagram image:
+ * the Open Graph image path with '_insta' before the extension.
+ */
+export function getBlogInstagramImageFsPath(id: string): string | undefined {
+  const identity = parseBlogPostId(id);
+  if (!identity) return undefined;
+  return `${SOCIAL_IMAGE_OUTPUT_DIR}/blog/${identity.year}/${identity.slug}${INSTAGRAM_IMAGE_SUFFIX}.${SOCIAL_IMAGE_EXT}`;
 }
 
 /** Repo-relative filesystem path (POSIX) for the fallback social image. */

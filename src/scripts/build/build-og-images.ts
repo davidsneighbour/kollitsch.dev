@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Pre-generate social/OG images for blog posts, for the pages in
+ * Pre-generate social/OG images and Instagram images for blog posts, for the pages in
  * src/utils/social-image/pages.ts, and for the site default.
  *
  * Runs outside Astro/Vite (plain Node), so it reads blog frontmatter
@@ -50,9 +50,13 @@ import {
   socialImagePages,
 } from '../../utils/social-image/pages.ts';
 import {
+  getBlogInstagramImageFsPath,
   getBlogSocialImageFsPath,
   getDefaultSocialImageFsPath,
   getPageSocialImageFsPath,
+  INSTAGRAM_IMAGE_HEIGHT,
+  INSTAGRAM_IMAGE_SCALE,
+  INSTAGRAM_IMAGE_WIDTH,
   SOCIAL_IMAGE_HEIGHT,
   SOCIAL_IMAGE_WIDTH,
 } from '../../utils/social-image/paths.ts';
@@ -241,6 +245,38 @@ export function computeOrphans(
 
 // ---------- Generation ----------
 
+interface PostImageVariant {
+  getFsPath: (id: string) => string | undefined;
+  width: number;
+  height: number;
+  scale?: number;
+}
+
+/**
+ * Images generated for every post. The Instagram image is published but not
+ * linked in the page metadata; posting tools derive its URL.
+ */
+const POST_IMAGE_VARIANTS: readonly PostImageVariant[] = [
+  {
+    getFsPath: getBlogSocialImageFsPath,
+    height: SOCIAL_IMAGE_HEIGHT,
+    width: SOCIAL_IMAGE_WIDTH,
+  },
+  {
+    getFsPath: getBlogInstagramImageFsPath,
+    height: INSTAGRAM_IMAGE_HEIGHT,
+    scale: INSTAGRAM_IMAGE_SCALE,
+    width: INSTAGRAM_IMAGE_WIDTH,
+  },
+];
+
+/** Repo-relative paths of all images that belong to a post. */
+export function postImagePaths(id: string): string[] {
+  return POST_IMAGE_VARIANTS.map((variant) => variant.getFsPath(id)).filter(
+    (fsPath): fsPath is string => Boolean(fsPath),
+  );
+}
+
 type PostStatus = 'generated' | 'ok' | 'missing' | 'stale';
 
 interface ProcessResult {
@@ -274,13 +310,13 @@ function resolveBackgroundKey(
 }
 
 /** Decode/resize the already-chosen background key. Only call when rendering. */
-async function resolveBackgroundPixels(backgroundImageKey: string): Promise<string> {
+async function resolveBackgroundPixels(
+  backgroundImageKey: string,
+  width: number,
+  height: number,
+): Promise<string> {
   if (backgroundImageKey === 'none') return '';
-  const src = await toBackgroundImageSrc(
-    backgroundImageKey,
-    SOCIAL_IMAGE_WIDTH,
-    SOCIAL_IMAGE_HEIGHT,
-  );
+  const src = await toBackgroundImageSrc(backgroundImageKey, width, height);
   return src ?? '';
 }
 
@@ -291,12 +327,14 @@ function writeImageAtomic(absPath: string, buffer: Buffer): void {
   fs.renameSync(tmp, absPath);
 }
 
-async function processPost(
+async function processPostImage(
   post: ParsedPost,
+  variant: PostImageVariant,
   manifest: Manifest,
   opts: CliOptions,
 ): Promise<ProcessResult | undefined> {
-  const fsPath = getBlogSocialImageFsPath(post.id);
+  const { height, scale, width } = variant;
+  const fsPath = variant.getFsPath(post.id);
   if (!fsPath) return undefined; // id doesn't match '<year>/<slug>'; shouldn't happen for blog
 
   const absPath = path.resolve(process.cwd(), fsPath);
@@ -308,11 +346,12 @@ async function processPost(
     backgroundImage: backgroundImageKey,
     date: post.date?.toISOString(),
     format: OG_FORMAT,
-    height: SOCIAL_IMAGE_HEIGHT,
+    height,
     modifiedDate: post.lastModified?.toISOString(),
+    scale,
     siteTitle,
     title: post.title,
-    width: SOCIAL_IMAGE_WIDTH,
+    width,
   });
 
   const fileExists = fs.existsSync(absPath);
@@ -332,14 +371,19 @@ async function processPost(
 
   if (!stale) return { fsPath, status: 'ok' };
 
-  const backgroundSrc = await resolveBackgroundPixels(backgroundImageKey);
+  const backgroundSrc = await resolveBackgroundPixels(
+    backgroundImageKey,
+    width,
+    height,
+  );
   const rendered = await renderSocialImage({
     backgroundSrc,
     format: OG_FORMAT,
-    height: SOCIAL_IMAGE_HEIGHT,
+    height,
     postDateDisplay,
+    scale,
     title: post.title,
-    width: SOCIAL_IMAGE_WIDTH,
+    width,
   });
   writeImageAtomic(absPath, rendered.buffer);
   manifest[fsPath] = { fingerprint, generatedAt: new Date().toISOString() };
@@ -459,11 +503,7 @@ function pruneOrphans(
   manifest: Manifest,
   opts: CliOptions,
 ): string[] {
-  const validPaths = new Set(
-    allPosts
-      .map((p) => getBlogSocialImageFsPath(p.id))
-      .filter((p): p is string => Boolean(p)),
-  );
+  const validPaths = new Set(allPosts.flatMap((p) => postImagePaths(p.id)));
 
   const existingFiles = fg.sync('public/images/social/blog/**/*.jpg', {
     cwd: process.cwd(),
@@ -509,8 +549,10 @@ async function main(): Promise<void> {
 
   const results: ProcessResult[] = [];
   for (const post of targetPosts) {
-    const result = await processPost(post, manifest, opts);
-    if (result) results.push(result);
+    for (const variant of POST_IMAGE_VARIANTS) {
+      const result = await processPostImage(post, variant, manifest, opts);
+      if (result) results.push(result);
+    }
   }
 
   const defaultResult = await processDefaultImage(manifest, opts);

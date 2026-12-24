@@ -5,12 +5,34 @@
 // @see https://expressive-code.com/key-features/code-component/#using-an-ecconfigmjs-file
 import fs from 'node:fs';
 import { createInlineSvgUrl, defineEcConfig } from 'astro-expressive-code';
+import { select, setProperty } from 'astro-expressive-code/hast';
 
 const crontabTmLanguage = JSON.parse(
   fs.readFileSync('./src/config/tmLanguages/crontab.tmLanguage.json', 'utf-8'),
 );
 
+/**
+ * Makes every code block focusable in the static HTML.
+ *
+ * Expressive Code adds `tabindex` to scrollable blocks with a script that waits
+ * at least 250 ms, so wide code cannot be scrolled by keyboard before that, or
+ * without JavaScript. The same script removes both attributes again from blocks
+ * that do not scroll.
+ */
+const focusableCodeBlocks = {
+  hooks: {
+    postprocessRenderedBlock: ({ renderData }) => {
+      const pre = select('pre', renderData.blockAst);
+      if (!pre) return;
+      setProperty(pre, 'tabindex', '0');
+      setProperty(pre, 'role', 'region');
+    },
+  },
+  name: 'Focusable code blocks',
+};
+
 export default defineEcConfig({
+  plugins: [focusableCodeBlocks],
   shiki: {
     langs: [crontabTmLanguage],
   },

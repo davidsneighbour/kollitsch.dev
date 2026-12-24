@@ -27,7 +27,7 @@
   // file nesting setup
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
-    "astro.config.ts": "ec.config.mjs, components.json, config.toml, frontmatter.json, .posthaste.toml, .ncurc.json, *.config.ts",
+    "astro.config.ts": "ec.config.mjs, components.json, .gazetteer.toml, frontmatter.json, .posthaste.toml, .ncurc.json, *.config.ts",
     "*.json": "${capture}.schema.json",
     "*.toml": "${capture}.schema.json"
   },

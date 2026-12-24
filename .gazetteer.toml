@@ -1,4 +1,6 @@
-[dnb.publishing]
+#:schema https://raw.githubusercontent.com/davidsneighbour/skillwerk/main/config/schemas/gazetteer.schema.json
+
+[publishing]
 content_root = "src/content/blog"
 path_pattern = "{year}/{slug}/index.md"
 url_pattern = "/blog/{year}/{slug}/"

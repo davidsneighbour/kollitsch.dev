@@ -676,7 +676,7 @@
     "secp256k1@5.0.2": true,
     "sharp@0.34.5": true,
     "simple-git-hooks@2.13.1": true,
-    "workerd@1.20261208.1": true
+    "workerd@1.20261217.1": true
   },
   "simple-git-hooks": {
     "pre-commit": "npx lint-staged"

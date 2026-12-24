@@ -1,5 +1,84 @@
 # Changelog
 
+## [3.12.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.11.0...v3.12.0) (2026-12-24)
+
+### Feat
+
+* **components:** answer questions and typing errors in both searches ([45e97cb](https://github.com/davidsneighbour/kollitsch.dev/commit/45e97cb8a54dd3a51d773893c7942808b4e1943a)), closes [#2311](https://github.com/davidsneighbour/kollitsch.dev/issues/2311)
+* **components:** make blog cards reliable and older posts easy to reach ([7138181](https://github.com/davidsneighbour/kollitsch.dev/commit/7138181aa09944a9975e497d8f608a7da4ddcd79)), closes [#2312](https://github.com/davidsneighbour/kollitsch.dev/issues/2312)
+* **components:** show the full logo at the top and lead on from the last page ([91c54ba](https://github.com/davidsneighbour/kollitsch.dev/commit/91c54ba7e0a666d86b4110aa2abc0bb2c990971f)), closes [#2313](https://github.com/davidsneighbour/kollitsch.dev/issues/2313)
+* **components:** show topics first on the tags overview ([6340fba](https://github.com/davidsneighbour/kollitsch.dev/commit/6340fba4e5f52e6367aff851be5cb408152d4d31)), closes [#2302](https://github.com/davidsneighbour/kollitsch.dev/issues/2302)
+* **components:** widen the blog cards, link the subjects, and rework the 404 page ([8fc037e](https://github.com/davidsneighbour/kollitsch.dev/commit/8fc037e3293dee5c5fc114d2ba1c4687b353e4a3)), closes [#2314](https://github.com/davidsneighbour/kollitsch.dev/issues/2314)
+* **layout:** give the contact form a clear way out after problems ([73b7c9a](https://github.com/davidsneighbour/kollitsch.dev/commit/73b7c9a85b942dc12d21c1343bedad2c61ee2d8d)), closes [#2300](https://github.com/davidsneighbour/kollitsch.dev/issues/2300)
+* **layout:** limit contact form waiting time and check addresses ([2eaa3ea](https://github.com/davidsneighbour/kollitsch.dev/commit/2eaa3ea8d053185bade479c20b78cf290e83b927)), closes [#2301](https://github.com/davidsneighbour/kollitsch.dev/issues/2301)
+* **layout:** protect contact form text and strengthen field borders ([881acf3](https://github.com/davidsneighbour/kollitsch.dev/commit/881acf3dec3713649a2d8c62e942a2a132e7b4ef)), closes [#2299](https://github.com/davidsneighbour/kollitsch.dev/issues/2299)
+* **layout:** put the contact form first and fix its feedback ([135956e](https://github.com/davidsneighbour/kollitsch.dev/commit/135956e68ca542b68647d696b95e7d1ac95e508a)), closes [#2298](https://github.com/davidsneighbour/kollitsch.dev/issues/2298)
+* **seo:** add a social image and profile data to the about page ([a36fc0f](https://github.com/davidsneighbour/kollitsch.dev/commit/a36fc0f380cc9cae5da17402db672359762c158d)), closes [#2321](https://github.com/davidsneighbour/kollitsch.dev/issues/2321)
+
+### Content
+
+* **about:** end the page with a contact link ([78690f1](https://github.com/davidsneighbour/kollitsch.dev/commit/78690f1b57ad968627db611fb3eb84e038a4875e)), references [#1951](https://github.com/davidsneighbour/kollitsch.dev/issues/1951)
+* **about:** rewrite and publish the about page ([bde370e](https://github.com/davidsneighbour/kollitsch.dev/commit/bde370e5648fe80021ad426315a3e87736715186)), closes [#1951](https://github.com/davidsneighbour/kollitsch.dev/issues/1951)
+* **blog:** add draft on first npm release with staging ([f803fc3](https://github.com/davidsneighbour/kollitsch.dev/commit/f803fc3ecc12a3704248d8d02f0f7fc357c93ed7)), references [#2296](https://github.com/davidsneighbour/kollitsch.dev/issues/2296)
+* **blog:** add the moving bottom navigation draft ([98e7e76](https://github.com/davidsneighbour/kollitsch.dev/commit/98e7e76544931485dddf3f8794a564f0b6cf67b0)), references [#2270](https://github.com/davidsneighbour/kollitsch.dev/issues/2270)
+* **blog:** add the shared npm cover to the staged publishing draft ([3eb131f](https://github.com/davidsneighbour/kollitsch.dev/commit/3eb131f8e54414a9aec2e1730c62eb71a8b79aa8)), references [#2296](https://github.com/davidsneighbour/kollitsch.dev/issues/2296)
+* **blog:** draft upright emoji blockquote article ([0b8d68e](https://github.com/davidsneighbour/kollitsch.dev/commit/0b8d68e57ddbe9ed975fbd0bdfa6d03a1625a8ea)), closes [#2271](https://github.com/davidsneighbour/kollitsch.dev/issues/2271)
+* **blog:** illustrate the Myna shortcut warning ([bdd8992](https://github.com/davidsneighbour/kollitsch.dev/commit/bdd899232ebd251f215d03e59c883ebdf3a21609)), references [#2254](https://github.com/davidsneighbour/kollitsch.dev/issues/2254)
+* **blog:** merge the trusted publishing draft into the staged post ([1d5a795](https://github.com/davidsneighbour/kollitsch.dev/commit/1d5a795e948070cf7e77528f05c0e26a21e24723)), references [#2296](https://github.com/davidsneighbour/kollitsch.dev/issues/2296)
+* **blog:** move unpublished posts into 2027 ([990a3bf](https://github.com/davidsneighbour/kollitsch.dev/commit/990a3bf27854dea143d032f42dffeff3083ba7b8)), closes [#2325](https://github.com/davidsneighbour/kollitsch.dev/issues/2325)
+* **blog:** publish Pantone is not a HEX code ([bbfd9cd](https://github.com/davidsneighbour/kollitsch.dev/commit/bbfd9cd5ec9bcc63424823c0301532f0f473d3a5)), references [#2297](https://github.com/davidsneighbour/kollitsch.dev/issues/2297)
+* **blog:** publish the post on the first npm release with staging ([fbf0f7e](https://github.com/davidsneighbour/kollitsch.dev/commit/fbf0f7ecde6cd9034db3c74d1a4f690b031648b5)), closes [#2296](https://github.com/davidsneighbour/kollitsch.dev/issues/2296)
+* **blog:** publish the sliding tab navigation post ([3fd4a52](https://github.com/davidsneighbour/kollitsch.dev/commit/3fd4a524ddb38a22938b1f4a3a32ac814c091ada)), closes [#2270](https://github.com/davidsneighbour/kollitsch.dev/issues/2270)
+* **blog:** publish the upright emoji blockquote post ([ba4c4ea](https://github.com/davidsneighbour/kollitsch.dev/commit/ba4c4ea12f29c185b9eabb367a6022e316bb15f0)), closes [#2271](https://github.com/davidsneighbour/kollitsch.dev/issues/2271)
+* **blog:** rename the draft to tab navigation ([5f5111a](https://github.com/davidsneighbour/kollitsch.dev/commit/5f5111a7b5508d67bf1833983085d3008f0650d6)), references [#2270](https://github.com/davidsneighbour/kollitsch.dev/issues/2270)
+* **blog:** rework the moving bottom navigation draft ([5d25c3c](https://github.com/davidsneighbour/kollitsch.dev/commit/5d25c3c681e1be2706eb3033380c1335c4f444b6)), references [#2270](https://github.com/davidsneighbour/kollitsch.dev/issues/2270)
+* **blog:** rewrite the upright emoji blockquote draft ([11be997](https://github.com/davidsneighbour/kollitsch.dev/commit/11be99789c2c8478576350d3b097fbe0f444b2f2)), references [#2271](https://github.com/davidsneighbour/kollitsch.dev/issues/2271)
+* **blog:** state the GitHub to npm route in the post opening ([a96e2a6](https://github.com/davidsneighbour/kollitsch.dev/commit/a96e2a6d58ea4036370a50c2bf1b5dfdde876624)), references [#2296](https://github.com/davidsneighbour/kollitsch.dev/issues/2296)
+* **css:** publish the corner badge article ([f631e06](https://github.com/davidsneighbour/kollitsch.dev/commit/f631e0694513a3fe5626316d5175e0295f0ecfc7)), closes [#2292](https://github.com/davidsneighbour/kollitsch.dev/issues/2292)
+* **css:** restore the corner badge draft ([773a80c](https://github.com/davidsneighbour/kollitsch.dev/commit/773a80c1127e545fa5fa290683ebfcdaffd4764d)), references [#2292](https://github.com/davidsneighbour/kollitsch.dev/issues/2292)
+* **css:** show corner badge source beside the preview ([1385cc5](https://github.com/davidsneighbour/kollitsch.dev/commit/1385cc588c662ebe395670d501ddc2f286a7b0c3)), references [#2292](https://github.com/davidsneighbour/kollitsch.dev/issues/2292)
+* **privacy:** say that contact messages are kept for reference ([ca4b53d](https://github.com/davidsneighbour/kollitsch.dev/commit/ca4b53d60a1ab850af23c474e8bff6b386de2de5)), references [#2300](https://github.com/davidsneighbour/kollitsch.dev/issues/2300)
+* **tags:** merge 11 near-duplicate tags and redirect the old pages ([ed82542](https://github.com/davidsneighbour/kollitsch.dev/commit/ed82542025e44fc4afe2002dc157bb9110f776e9)), closes [#2303](https://github.com/davidsneighbour/kollitsch.dev/issues/2303), references [#2307](https://github.com/davidsneighbour/kollitsch.dev/issues/2307)
+* **tags:** publish tags with legacy draft flags ([2f454eb](https://github.com/davidsneighbour/kollitsch.dev/commit/2f454ebceb5cbdc95794f296796a1c7e2093c854)), closes [#2326](https://github.com/davidsneighbour/kollitsch.dev/issues/2326)
+
+### Fix
+
+* **a11y:** name section anchors and describe the about portrait ([36d0ab9](https://github.com/davidsneighbour/kollitsch.dev/commit/36d0ab9a8c869e0617afdc7763f77a0975fa1f6f)), closes [#2320](https://github.com/davidsneighbour/kollitsch.dev/issues/2320)
+* **code:** make code blocks focusable in the static HTML ([2ca3744](https://github.com/davidsneighbour/kollitsch.dev/commit/2ca3744c02dfb011a473e58b192f99b28b52002a)), closes [#2328](https://github.com/davidsneighbour/kollitsch.dev/issues/2328)
+* **components:** list the post on the home page once in the search ([05dcf20](https://github.com/davidsneighbour/kollitsch.dev/commit/05dcf20a75b7c36a582b4a5a1608625b7d9138a1)), references [#2309](https://github.com/davidsneighbour/kollitsch.dev/issues/2309)
+* **components:** make tag search precise and restore the Back position ([b3cde63](https://github.com/davidsneighbour/kollitsch.dev/commit/b3cde63b0500bbffde92dfb496717c69ba35d231)), closes [#2308](https://github.com/davidsneighbour/kollitsch.dev/issues/2308)
+* **components:** rebuild the site search and index only posts and pages ([60abf03](https://github.com/davidsneighbour/kollitsch.dev/commit/60abf03497c51cf6453ba616076af239228cacc2)), closes [#2309](https://github.com/davidsneighbour/kollitsch.dev/issues/2309)
+* **components:** repair focus, search dead ends, and order on the tags page ([9cd4fd1](https://github.com/davidsneighbour/kollitsch.dev/commit/9cd4fd16a55902758ee8ff2b0a48bdd6e8dc4c91)), closes [#2305](https://github.com/davidsneighbour/kollitsch.dev/issues/2305)
+* **components:** repair site search on phones and later tag pages ([d290242](https://github.com/davidsneighbour/kollitsch.dev/commit/d29024271c97c53f33c6de4f55b45f102c980547)), closes [#2306](https://github.com/davidsneighbour/kollitsch.dev/issues/2306)
+* **components:** resolve the small findings on the blog listing ([e0e9640](https://github.com/davidsneighbour/kollitsch.dev/commit/e0e96409c89f69cc273f0395b079d732e0ad534c)), closes [#2316](https://github.com/davidsneighbour/kollitsch.dev/issues/2316)
+* **components:** show useful search results and link the header search to them ([55444d6](https://github.com/davidsneighbour/kollitsch.dev/commit/55444d6a9e6ed80a78fdef126f18996a5e642303)), closes [#2310](https://github.com/davidsneighbour/kollitsch.dev/issues/2310)
+* **config:** align Vale with vale-config 1.x and pin the version ([20f9e00](https://github.com/davidsneighbour/kollitsch.dev/commit/20f9e00f1798a1bd2eb861671ca7af1000a28e12)), closes [#2307](https://github.com/davidsneighbour/kollitsch.dev/issues/2307)
+* **deps:** resolve Dependabot, npm audit, and CodeQL findings ([4d9be2e](https://github.com/davidsneighbour/kollitsch.dev/commit/4d9be2e4c963c38fc04c177286934971694c8387)), closes [#2317](https://github.com/davidsneighbour/kollitsch.dev/issues/2317)
+* **layout:** keep the mesh behind no text on content pages ([cb7515d](https://github.com/davidsneighbour/kollitsch.dev/commit/cb7515d8d36b084def3b2e0d7697793fce80e646)), closes [#2319](https://github.com/davidsneighbour/kollitsch.dev/issues/2319)
+* **layout:** keep the page title larger than section headings ([b5be1bc](https://github.com/davidsneighbour/kollitsch.dev/commit/b5be1bccb99c848509e7320a81151c59dd0d0987)), closes [#2318](https://github.com/davidsneighbour/kollitsch.dev/issues/2318)
+* **playground:** keep filename tabs above scrolling code ([860896b](https://github.com/davidsneighbour/kollitsch.dev/commit/860896bf40ed220bf5429a7c8f8d113aa33fd777)), references [#2292](https://github.com/davidsneighbour/kollitsch.dev/issues/2292)
+* **theme:** add a small gap at the screen edge to the slim container ([bbffd99](https://github.com/davidsneighbour/kollitsch.dev/commit/bbffd99edd882466534b491084fd355a4ef16823)), closes [#2304](https://github.com/davidsneighbour/kollitsch.dev/issues/2304)
+
+### Docs
+
+* **ai:** document the CSS rules for playground examples ([8765eac](https://github.com/davidsneighbour/kollitsch.dev/commit/8765eac02bc3dd52154027f3d63b8ab3a9e8c184)), references [#2297](https://github.com/davidsneighbour/kollitsch.dev/issues/2297)
+
+### Test
+
+* **e2e:** take the first dev-server reload before the tests ([7d4abd3](https://github.com/davidsneighbour/kollitsch.dev/commit/7d4abd359427012f8c689a3c145a07e124959a18)), closes [#2329](https://github.com/davidsneighbour/kollitsch.dev/issues/2329)
+
+### Build
+
+* **deps:** restore the js-yaml override for gray-matter ([966f9b1](https://github.com/davidsneighbour/kollitsch.dev/commit/966f9b1767715781bc235bd7a9cc19333fc5f2b2)), references [#2315](https://github.com/davidsneighbour/kollitsch.dev/issues/2315)
+* **deps:** update dependencies ([bcd83de](https://github.com/davidsneighbour/kollitsch.dev/commit/bcd83dea49c6b90569bac84b286c9a4753021bef)), closes [#2315](https://github.com/davidsneighbour/kollitsch.dev/issues/2315)
+* **deps:** update imagemin-lint-staged to 3.0.3 and sharp to 0.35.6 ([72b5c66](https://github.com/davidsneighbour/kollitsch.dev/commit/72b5c6691b11e043aae8a5a73b0b4a3428bde178)), references [#2317](https://github.com/davidsneighbour/kollitsch.dev/issues/2317)
+* **vscode:** keep shared settings in the base config ([2d3d9de](https://github.com/davidsneighbour/kollitsch.dev/commit/2d3d9de9b9b292de235e21f34896481b48322fc3)), closes [#2327](https://github.com/davidsneighbour/kollitsch.dev/issues/2327)
+
+### Chore
+
+* update screenshot ([495ec08](https://github.com/davidsneighbour/kollitsch.dev/commit/495ec08ad0a646fb9654b35ad7410c6bce857d60))
+* update screenshot ([19aa7a6](https://github.com/davidsneighbour/kollitsch.dev/commit/19aa7a6a413db686960c6cfcb5e75d297587fee7))
+
 ## [3.11.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.10.1...v3.11.0) (2026-12-12)
 
 ### Feat

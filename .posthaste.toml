@@ -6,7 +6,16 @@ version = 1
 # .agents/instructions/posthaste-images.instructions.md
 
 [posting]
-default_networks = ["mastodon", "bluesky", "linkedin"]
+default_networks = [
+  "mastodon",
+  "bluesky",
+  "linkedin",
+  "nostr",
+  "reddit",
+  "threads",
+  "tumblr",
+  "facebook",
+]
 
 [credentials]
 use_global = false

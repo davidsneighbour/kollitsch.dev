@@ -1,7 +1,12 @@
+#:schema https://raw.githubusercontent.com/davidsneighbour/skillwerk/main/config/schemas/v1/posthaste.schema.json
+
 version = 1
 
 [posting]
 default_networks = ["mastodon", "bluesky", "linkedin"]
 
+[credentials]
+use_global = false
+
 [paths]
-dotenv = ".env"
+posted_log = ".posthaste/posted.jsonl"

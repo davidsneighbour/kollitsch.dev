@@ -127,3 +127,6 @@ plans/
 
 # Cloudflare CLI (cf) Build Output and generated Worker types
 .cloudflare/
+
+# Posthaste workspace (drafts, images, and the posted log) - local only
+.posthaste/

@@ -30,6 +30,8 @@ Every blog post also has a 1080 × 1350 (4:5) JPEG for Instagram at `public/imag
 
 No page links to these images and they are not in the meta tags, because a second `og:image` could make other networks show the portrait image. Astro copies everything in `public/` to `dist/`, so they are published without a link. The commands below, `--check`, orphan pruning, and lint-staged handle them together with the Open Graph images.
 
+The rules for choosing an image for a social media post are in `.agents/instructions/posthaste-images.instructions.md`.
+
 ### Commands
 
 Generate/update them with:

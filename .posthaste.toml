@@ -2,6 +2,9 @@
 
 version = 1
 
+# Images for posts, including the 4:5 Instagram image:
+# .agents/instructions/posthaste-images.instructions.md
+
 [posting]
 default_networks = ["mastodon", "bluesky", "linkedin"]
 

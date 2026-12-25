@@ -22,5 +22,6 @@ ls:
 ignore:
   - .git
   - "**/node_modules"
+  - .cache
   - .vite
   - .frontmatter

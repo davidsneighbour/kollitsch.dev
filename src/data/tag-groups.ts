@@ -32,7 +32,7 @@ export const seriesTagIds: readonly string[] = [
 ];
 
 /** The owner's projects and challenges: they say little about one post. */
-const projectTagIds: readonly string[] = [
+export const projectTagIds: readonly string[] = [
   '100-days-to-offload',
   'davidsneighbour',
   'kdev',

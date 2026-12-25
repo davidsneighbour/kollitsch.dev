@@ -82,6 +82,10 @@ export default {
       ...files.map((file) => shellQuote(`--file=${file}`)),
     ].join(' '),
     'git add public/images/social',
+    // Updates the related posts when a published post changed. Stops before it
+    // loads the model when nothing relevant changed.
+    'node src/scripts/build/build-related-posts.ts',
+    'git add src/data/related-posts.json',
   ],
 
   '*': [

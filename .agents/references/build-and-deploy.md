@@ -21,6 +21,10 @@ CSS minification: Vite minifies production CSS with Lightning CSS, using `build.
 
 OG images are pre-generated, not rendered at request time. `npm run build:ogimages` (`src/scripts/build/build-og-images.ts`; `--force`, `--check`, `--file=`) fills the SVG templates in `src/templates/social-images/` and renders them through Resvg and Sharp (`src/utils/social-image/*`) into Git-tracked files under `public/images/social/blog/<year>/<slug>.jpg`, `public/images/social/blog/<year>/<slug>_insta.jpg` (4:5 for Instagram, not linked in the meta tags), `public/images/social/pages/<page>.jpg` for the pages in `src/utils/social-image/pages.ts`, plus `public/images/social/default.jpg`. `OpenGraphImage.astro` only resolves the static path and falls back to the default image. lint-staged regenerates images for staged blog posts. See `documentation/development/build-cache.md` for the commands and `documentation/development/social-image-templates.md` for the templates.
 
+## Related posts
+
+`npm run build:related` (`src/scripts/build/build-related-posts.ts`; `--force`, `--check`) finds related posts with a local embedding model and writes the Git-tracked `src/data/related-posts.json`. Do not edit that file. lint-staged updates it for staged blog posts, and `npm run check` fails when it is outdated. Builds and deploys only read the file. See `documentation/development/related-posts.md`.
+
 ## Environment variables
 
 Set in `.env` (gitignored):

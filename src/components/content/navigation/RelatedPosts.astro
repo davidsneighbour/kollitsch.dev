@@ -1,0 +1,43 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
+import Heading from '@components/content/typography/Heading.astro';
+import { relatedPostIds } from '@data/related-posts.ts';
+import { filterDraftEntries } from '@utils/content.pure.ts';
+import { inlineMarkdownToText } from '@utils/inline-markdown.pure.ts';
+import { resolveRelatedPosts } from '@utils/related-posts.pure.ts';
+
+export interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post }: Props = Astro.props;
+
+const ids = relatedPostIds[post.id] ?? [];
+const related =
+  ids.length > 0
+    ? resolveRelatedPosts(ids, filterDraftEntries(await getCollection('blog')))
+    : [];
+---
+
+{related.length > 0 && (
+  <nav class="my-8" aria-labelledby="related-posts">
+    <Heading level={2}>
+      <span id="related-posts">Related posts</span>
+    </Heading>
+    <ul class="mt-4 flex flex-col gap-4">
+      {related.map((entry) => (
+        <li>
+          <a
+            class="text-primary-700 underline underline-offset-2 hover:text-primary-600 hover:underline-offset-4 dark:text-primary-600 dark:hover:text-primary-400"
+            href={`/blog/${entry.id}/`}
+            set:html={entry.data.title}
+          />
+          <p class="text-sm text-gray-600 md:text-base dark:text-gray-300">
+            {inlineMarkdownToText(entry.data.description)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

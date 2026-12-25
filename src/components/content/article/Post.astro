@@ -7,6 +7,7 @@ import PostImage from '@components/content/media/PostImage.astro';
 import Meta from '@components/content/metadata/PostMeta.astro';
 import ShareSeparator from '@components/content/metadata/ShareSeparator.astro';
 import BreadCrumbs from '@components/content/navigation/BreadCrumbs.astro';
+import RelatedPosts from '@components/content/navigation/RelatedPosts.astro';
 import SourceCode from '@components/content/sourcecode/SourceCode.astro';
 import Heading from '@components/content/typography/Heading.astro';
 import Komut from '@components/content/typography/Komut.astro';
@@ -22,7 +23,10 @@ import PaginationSingle from '@/components/content/navigation/PaginationSingle.a
 
 export interface Props {
   post: CollectionEntry<'blog'>;
-  /** Set only on the post's own page, so that the site search lists it once */
+  /**
+   * Set only on the post's own page: the site search lists the post once, and
+   * the related posts show
+   */
   searchable?: boolean;
 }
 
@@ -79,6 +83,7 @@ const mediaTransitionName = getPostPreviewMediaTransitionName(post.id);
       description={post.data.description}
     />
     <Meta post={post} />
+    {searchable && <RelatedPosts post={post} />}
     <Giscus post={post} />
     <PaginationSingle post={post} />
   </div>

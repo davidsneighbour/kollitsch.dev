@@ -106,7 +106,8 @@
       "command": "npm run check:scripts && npm run check:types",
       "dependencies": [
         "build:check",
-        "check:ogimages"
+        "check:ogimages",
+        "check:related"
       ]
     },
     "check:ogimages": {

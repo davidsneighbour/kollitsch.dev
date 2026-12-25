@@ -644,6 +644,10 @@ In light mode, prose headings inherit the surrounding reading colour instead of 
 * **Section anchors:** `h2` to `h4` in post bodies carry a `#` anchor after the text: `gray-400` in light mode (`primary-500` on hover); in dark mode it follows the dark heading-link colours. It is hidden until the heading is hovered or the anchor has keyboard focus, and stays at 60% opacity on touch screens. It fades in over `150ms` with the prose-link easing; reduced motion removes the transition. For screen readers, each anchor names its section ("Link to section: Setup"), and the heading keeps only its own text as its name (`src/utils/rehype-heading-anchors.ts`).
 * **Skip link:** "Skip to content" is the first focusable element on every page. It is visually hidden until focused, then shows top left as a `primary-700` box with white text (`primary-500` with `gray-950` in dark mode).
 
+### Related posts
+
+Up to three links below "About this post" and above the comments, on the page of a post only. The section uses the standard `h2` with its animated rule and a plain list with a 16px gap: the title in the prose link colours, then the description in `body-sm` (`body-md` from the `md` breakpoint) with `gray-600` (`gray-300` in dark mode). No cards and no images, so the list stays quieter than the article. The section is absent when no post is similar enough.
+
 ### Animated Rule (heading underlines & `<hr>`)
 
 Every heading (`h1`–`h6`, site-wide, not just prose) and every prose `<hr>` draws a hairline rule using the `animated-rule` token: `{components.animated-rule.thickness}` thick (drawn as a top border, so browsers round it to the same number of device pixels everywhere at any display scaling or zoom), `gray-300` in light mode / `gray-700` in dark mode - the same neutral already used for `<hr>` before this system existed, kept deliberately quiet rather than tinted with `primary`. This replaces the old hand-placed `border-b` dividers on the footer's section headings and `BlogHeading.astro`'s title section - do not re-add a manual border next to a heading or `<hr>`, the animated rule already provides it.

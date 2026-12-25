@@ -118,6 +118,8 @@
     "build:ogimages": "node src/scripts/build/build-og-images.ts",
     "prebuild": "wireit",
     "build:pagefind": "node src/scripts/build/build-pagefind.ts",
+    "build:related": "node src/scripts/build/build-related-posts.ts",
+    "check:related": "node src/scripts/build/build-related-posts.ts --check",
     "postprepare": "wireit",
     "lighthouse:run": "node src/scripts/linting/lighthouse-run.ts",
     "lighthouse:mobile": "node src/scripts/linting/lighthouse-audit.ts --config=mobile",
@@ -313,7 +315,8 @@
       "command": "npm run check:scripts && npm run check:types",
       "dependencies": [
         "build:check",
-        "check:ogimages"
+        "check:ogimages",
+        "check:related"
       ]
     },
     "check:ogimages": {
@@ -585,6 +588,7 @@
     "he": "2.0.0",
     "pagefind": "1.6.0",
     "sirv": "3.0.2",
+    "@huggingface/transformers": "4.3.2",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "shadcn": "4.24.1",

@@ -1,0 +1,697 @@
+{
+  "fingerprint": "425b12d6853a8716ac5fb1cd53a19e1d82bc0d0fc4a144d22e48ec65c748589e",
+  "posts": {
+    "2021/another-new-beginning": [
+      "2022/just-another-new-year"
+    ],
+    "2021/converting-frontmatter-in-gohugo": [
+      "2023/reusable-gohugo-forms-via-configuration",
+      "2024/refactoring-gohugo-aliases",
+      "2021/giscus-module-for-gohugo"
+    ],
+    "2021/csp-vs-syntax-highlighting-in-gohugo": [
+      "2022/better-code-highlighting-in-hugo",
+      "2022/hugo-0-96-update-notes",
+      "2022/hugo-0-95-update-notes"
+    ],
+    "2021/game-off-2021": [
+      "2023/back-to-top-without-javascript",
+      "2026/sliding-tab-navigation"
+    ],
+    "2021/giscus-module-for-gohugo": [
+      "2024/howto-use-gohugo-modules",
+      "2022/gitignore-for-gohugo",
+      "2022/better-code-highlighting-in-hugo"
+    ],
+    "2021/learning-to-git-with-git": [
+      "2024/git-stashes-for-adhders",
+      "2022/gitignore-for-gohugo",
+      "2023/git-status-hook"
+    ],
+    "2021/music-to-program-to-1": [
+      "2022/music-to-program-to-2"
+    ],
+    "2021/well-thats-a-unique-logo": [
+      "2022/the-evolution-of-the-rolling-stone-logo",
+      "2023/netlifys-new-logo"
+    ],
+    "2022/100daystooffload": [
+      "2023/well-well-well-not-so-fast",
+      "2025/finishit-2025"
+    ],
+    "2022/autostart-development-server-in-vscode": [
+      "2023/run-hugo-server-when-vscode-opens-a-workspace",
+      "2024/automatically-load-workspace-when-starting-vscode",
+      "2023/custom-file-type-handler-for-subfolders-in-vscode-projects"
+    ],
+    "2022/better-code-highlighting-in-hugo": [
+      "2021/csp-vs-syntax-highlighting-in-gohugo",
+      "2025/hide-posts-in-larger-projects-via-gohugo-module-mounts",
+      "2022/hugo-0-95-update-notes"
+    ],
+    "2022/create-a-branch-from-within-an-issue-on-github": [
+      "2026/pinning-github-actions-to-commit-hashes",
+      "2022/simple-multi-language-pre-commit-hooks",
+      "2021/learning-to-git-with-git"
+    ],
+    "2022/creating-a-gpg-key-for-github-gitlab-deployment": [
+      "2023/saving-github-access-token-in-local-encrypted-storage-via-gh-cli",
+      "2026/pinning-github-actions-to-commit-hashes",
+      "2023/how-to-handle-key-issues-on-ubuntu"
+    ],
+    "2022/fixing-double-ci-runs-when-pushing-to-gitlab-branches": [
+      "2022/creating-a-gpg-key-for-github-gitlab-deployment",
+      "2026/lab-notes-limit-git-status-to-the-current-directory",
+      "2024/git-push-default-setup"
+    ],
+    "2022/gitignore-for-gohugo": [
+      "2021/giscus-module-for-gohugo",
+      "2024/howto-use-gohugo-modules",
+      "2024/refactoring-gohugo-aliases"
+    ],
+    "2022/googles-new-not-found-animation": [
+      "2023/googles-new-osv-scanner",
+      "2023/ping-goes-poof"
+    ],
+    "2022/hugo-0-95-update-notes": [
+      "2022/hugo-0-96-update-notes",
+      "2022/better-code-highlighting-in-hugo",
+      "2021/csp-vs-syntax-highlighting-in-gohugo"
+    ],
+    "2022/hugo-0-96-update-notes": [
+      "2022/hugo-0-95-update-notes",
+      "2022/better-code-highlighting-in-hugo",
+      "2025/hide-posts-in-larger-projects-via-gohugo-module-mounts"
+    ],
+    "2022/hugo-shortcode-taglist": [
+      "2025/hide-posts-in-larger-projects-via-gohugo-module-mounts",
+      "2022/better-code-highlighting-in-hugo",
+      "2022/hugo-0-95-update-notes"
+    ],
+    "2022/just-another-new-year": [
+      "2025/finishit-2025",
+      "2023/notes-from-the-laboratory-april",
+      "2021/another-new-beginning"
+    ],
+    "2022/less-clutter-in-vscode": [
+      "2023/custom-file-type-handler-for-subfolders-in-vscode-projects",
+      "2024/automatically-load-workspace-when-starting-vscode",
+      "2024/new-features-in-vscode-v189"
+    ],
+    "2022/mark-word-break-opportunities-in-html": [
+      "2024/highlighting-blockquotes-in-github-markdown-format"
+    ],
+    "2022/mastodon-and-me": [
+      "2024/erasing-decades-of-twitter",
+      "2023/the-year-twitter-died"
+    ],
+    "2022/music-to-program-to-2": [
+      "2021/music-to-program-to-1"
+    ],
+    "2022/music-to-program-to-3": [
+      "2021/music-to-program-to-1"
+    ],
+    "2022/music-to-program-to-4": [
+      "2021/music-to-program-to-1",
+      "2024/kurzschnitte-ii-4"
+    ],
+    "2022/music-to-program-to-5": [
+      "2021/music-to-program-to-1",
+      "2024/kurzschnitte-ii-5"
+    ],
+    "2022/music-to-program-to-6": [
+      "2021/music-to-program-to-1",
+      "2024/trent-reznor-archetype-of-a-synthesizer"
+    ],
+    "2022/music-to-program-to-7": [
+      "2021/music-to-program-to-1"
+    ],
+    "2022/notes-from-the-laboratory-april": [
+      "2022/notes-from-the-laboratory-may"
+    ],
+    "2022/notes-from-the-laboratory-august": [
+      "2022/notes-from-the-laboratory-may"
+    ],
+    "2022/notes-from-the-laboratory-february": [
+      "2022/notes-from-the-laboratory-march"
+    ],
+    "2022/notes-from-the-laboratory-january": [
+      "2023/notes-from-the-laboratory-january",
+      "2022/hugo-0-96-update-notes"
+    ],
+    "2022/notes-from-the-laboratory-july": [
+      "2022/notes-from-the-laboratory-august"
+    ],
+    "2022/notes-from-the-laboratory-june": [
+      "2022/notes-from-the-laboratory-may"
+    ],
+    "2022/notes-from-the-laboratory-march": [
+      "2023/notes-from-the-laboratory-march"
+    ],
+    "2022/notes-from-the-laboratory-may": [
+      "2023/notes-from-the-laboratory-may"
+    ],
+    "2022/notes-from-the-laboratory-october": [
+      "2023/notes-from-the-laboratory-december",
+      "2022/hugo-0-96-update-notes",
+      "2024/new-features-in-vscode-v189"
+    ],
+    "2022/piping-output-to-files-in-bash": [
+      "2023/changes-to-hugos-debugging-abilities-on-cli",
+      "2024/hugov-managing-multiple-gohugo-versions",
+      "2022/hugo-0-95-update-notes"
+    ],
+    "2022/protected-dotfiles-with-keybase": [
+      "2023/saving-github-access-token-in-local-encrypted-storage-via-gh-cli",
+      "2024/recovering-a-missing-keybase-git-repository",
+      "2022/creating-a-gpg-key-for-github-gitlab-deployment"
+    ],
+    "2022/simple-multi-language-pre-commit-hooks": [
+      "2026/pinning-github-actions-to-commit-hashes",
+      "2023/git-status-hook",
+      "2024/git-stashes-for-adhders"
+    ],
+    "2022/the-evolution-of-the-rolling-stone-logo": [
+      "2023/netlifys-new-logo",
+      "2021/well-thats-a-unique-logo"
+    ],
+    "2022/the-problem-with-vscode": [
+      "2022/less-clutter-in-vscode",
+      "2024/new-features-in-vscode-v189",
+      "2023/custom-file-type-handler-for-subfolders-in-vscode-projects"
+    ],
+    "2022/ubuntu-efi-and-acer": [
+      "2026/handling-ubuntu-efi-boot-issues-on-acer-laptops",
+      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt"
+    ],
+    "2022/vscode-remote-ssh-plugin-vs-dreamhost-shared-hosting": [
+      "2022/autostart-development-server-in-vscode",
+      "2023/run-hugo-server-when-vscode-opens-a-workspace",
+      "2024/automatically-load-workspace-when-starting-vscode"
+    ],
+    "2023/back-to-top-without-javascript": [
+      "2023/refactoring-my-screenshot-script",
+      "2026/sliding-tab-navigation",
+      "2025/scroll-margin-top-property-in-css"
+    ],
+    "2023/changes-to-hugos-debugging-abilities-on-cli": [
+      "2022/hugo-0-95-update-notes",
+      "2022/hugo-0-96-update-notes",
+      "2024/hugov-managing-multiple-gohugo-versions"
+    ],
+    "2023/cleanup-heaps-of-node-modules": [
+      "2023/safe-npm",
+      "2023/update-npm-packages-in-all-available-nvm-environments",
+      "2025/using-npx-link-for-local-package-development"
+    ],
+    "2023/creating-a-hugo-site-index": [
+      "2023/switch-hugo-content-between-bundle-types",
+      "2022/better-code-highlighting-in-hugo",
+      "2022/hugo-0-96-update-notes"
+    ],
+    "2023/custom-file-type-handler-for-subfolders-in-vscode-projects": [
+      "2022/less-clutter-in-vscode",
+      "2024/automatically-load-workspace-when-starting-vscode",
+      "2022/autostart-development-server-in-vscode"
+    ],
+    "2023/fixing-package-dependency-issues-on-ubuntu-with-apt": [
+      "2023/how-to-handle-key-issues-on-ubuntu",
+      "2026/handling-ubuntu-efi-boot-issues-on-acer-laptops",
+      "2024/fixing-plugin-installation-errors-in-localwp"
+    ],
+    "2023/get-the-next-semver-version": [
+      "2023/update-npm-packages-in-all-available-nvm-environments",
+      "2024/hugov-managing-multiple-gohugo-versions"
+    ],
+    "2023/git-status-hook": [
+      "2026/lab-notes-limit-git-status-to-the-current-directory",
+      "2022/simple-multi-language-pre-commit-hooks",
+      "2024/git-stashes-for-adhders"
+    ],
+    "2023/googles-new-osv-scanner": [
+      "2023/sandworm-security-audit",
+      "2021/csp-vs-syntax-highlighting-in-gohugo",
+      "2022/googles-new-not-found-animation"
+    ],
+    "2023/how-to-handle-key-issues-on-ubuntu": [
+      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt",
+      "2024/installing-keybase-on-ubuntu-2404",
+      "2022/creating-a-gpg-key-for-github-gitlab-deployment"
+    ],
+    "2023/how-to-make-browsers-download-a-linked-file": [
+      "2026/kurzschnitte-ii-11",
+      "2023/install-and-link-firefox-developer-edition-on-ubuntu",
+      "2025/using-npx-link-for-local-package-development"
+    ],
+    "2023/how-to-run-npm-scripts-without-issues-when-they-dont-exist": [
+      "2023/update-npm-packages-in-all-available-nvm-environments",
+      "2025/how-to-pin-npm-package-versions-effectively",
+      "2023/safe-npm"
+    ],
+    "2023/install-and-link-firefox-developer-edition-on-ubuntu": [
+      "2026/installing-firefox-on-ubuntu-without-snap",
+      "2025/using-npx-link-for-local-package-development",
+      "2023/how-to-make-browsers-download-a-linked-file"
+    ],
+    "2023/jetbrains-mono": [
+      "2025/the-fonts-that-shape-kollitsch-dev",
+      "2023/pantones-color-of-the-year-peach-fuzz-in-css"
+    ],
+    "2023/kurzschnitte-ii-1": [
+      "2023/kurzschnitte-ii-2"
+    ],
+    "2023/kurzschnitte-ii-2": [
+      "2023/kurzschnitte-ii-1"
+    ],
+    "2023/netlifys-new-logo": [
+      "2022/the-evolution-of-the-rolling-stone-logo",
+      "2021/well-thats-a-unique-logo",
+      "2023/pantones-color-of-the-year-peach-fuzz-in-css"
+    ],
+    "2023/notes-from-the-laboratory-april": [
+      "2022/notes-from-the-laboratory-april",
+      "2022/just-another-new-year",
+      "2025/finishit-2025"
+    ],
+    "2023/notes-from-the-laboratory-december": [
+      "2022/notes-from-the-laboratory-october",
+      "2022/hugo-0-96-update-notes",
+      "2022/just-another-new-year"
+    ],
+    "2023/notes-from-the-laboratory-february": [
+      "2023/notes-from-the-laboratory-july",
+      "2022/just-another-new-year"
+    ],
+    "2023/notes-from-the-laboratory-january": [
+      "2022/notes-from-the-laboratory-january"
+    ],
+    "2023/notes-from-the-laboratory-july": [
+      "2023/notes-from-the-laboratory-february",
+      "2022/just-another-new-year"
+    ],
+    "2023/notes-from-the-laboratory-june": [
+      "2023/notes-from-the-laboratory-april",
+      "2022/hugo-0-96-update-notes",
+      "2025/hide-posts-in-larger-projects-via-gohugo-module-mounts"
+    ],
+    "2023/notes-from-the-laboratory-march": [
+      "2022/notes-from-the-laboratory-march"
+    ],
+    "2023/notes-from-the-laboratory-may": [
+      "2022/notes-from-the-laboratory-may"
+    ],
+    "2023/pantones-color-of-the-year-peach-fuzz-in-css": [
+      "2026/pantone-is-not-a-hex-code",
+      "2021/csp-vs-syntax-highlighting-in-gohugo",
+      "2026/sliding-tab-navigation"
+    ],
+    "2023/patch-notes-hlne-vogelsinger": [
+      "2024/trent-reznor-archetype-of-a-synthesizer"
+    ],
+    "2023/patrick-vs-the-bad-super-block": [
+      "2024/recovering-a-missing-keybase-git-repository"
+    ],
+    "2023/ping-goes-poof": [
+      "2022/hugo-0-96-update-notes",
+      "2022/googles-new-not-found-animation",
+      "2023/googles-new-osv-scanner"
+    ],
+    "2023/pomplamoose-does-moby": [
+      "2024/music-to-program-to-9"
+    ],
+    "2023/prevent-jsbuild-from-removing-un-unused-javascript-functionality": [
+      "2024/how-to-fix-dirname-not-defined-in-es-module-scope",
+      "2022/better-code-highlighting-in-hugo",
+      "2023/how-to-run-npm-scripts-without-issues-when-they-dont-exist"
+    ],
+    "2023/refactoring-my-screenshot-script": [
+      "2023/back-to-top-without-javascript",
+      "2024/refactoring-gohugo-aliases",
+      "2025/fixing-previews-in-vscode-front-matter"
+    ],
+    "2023/removing-all-local-and-remote-tags-in-git": [
+      "2024/howto-delete-all-files-ignored-by-git",
+      "2024/git-stashes-for-adhders",
+      "2026/stop-tracking-files-ignored-by-gitignore"
+    ],
+    "2023/reusable-gohugo-forms-via-configuration": [
+      "2024/howto-use-gohugo-modules",
+      "2021/converting-frontmatter-in-gohugo",
+      "2024/refactoring-gohugo-aliases"
+    ],
+    "2023/run-hugo-server-when-vscode-opens-a-workspace": [
+      "2022/autostart-development-server-in-vscode",
+      "2024/automatically-load-workspace-when-starting-vscode",
+      "2024/hugov-managing-multiple-gohugo-versions"
+    ],
+    "2023/safe-npm": [
+      "2023/cleanup-heaps-of-node-modules",
+      "2023/update-npm-packages-in-all-available-nvm-environments",
+      "2023/how-to-run-npm-scripts-without-issues-when-they-dont-exist"
+    ],
+    "2023/sandworm-security-audit": [
+      "2023/googles-new-osv-scanner",
+      "2023/safe-npm",
+      "2026/pinning-github-actions-to-commit-hashes"
+    ],
+    "2023/saving-github-access-token-in-local-encrypted-storage-via-gh-cli": [
+      "2022/creating-a-gpg-key-for-github-gitlab-deployment",
+      "2026/pinning-github-actions-to-commit-hashes",
+      "2022/protected-dotfiles-with-keybase"
+    ],
+    "2023/switch-hugo-content-between-bundle-types": [
+      "2025/hide-posts-in-larger-projects-via-gohugo-module-mounts",
+      "2021/csp-vs-syntax-highlighting-in-gohugo",
+      "2023/creating-a-hugo-site-index"
+    ],
+    "2023/the-year-twitter-died": [
+      "2024/erasing-decades-of-twitter",
+      "2022/mastodon-and-me"
+    ],
+    "2023/understanding-svg-paths": [
+      "2024/firefox-vs-external-svg"
+    ],
+    "2023/update-npm-packages-in-all-available-nvm-environments": [
+      "2026/keep-package-aligned-with-nodejs-releases",
+      "2025/how-to-pin-npm-package-versions-effectively",
+      "2023/how-to-run-npm-scripts-without-issues-when-they-dont-exist"
+    ],
+    "2023/well-well-well-not-so-fast": [
+      "2022/100daystooffload",
+      "2025/finishit-2025",
+      "2023/notes-from-the-laboratory-june"
+    ],
+    "2023/what-if-wes-anderson-1": [
+      "2023/what-if-wes-anderson-2"
+    ],
+    "2023/what-if-wes-anderson-2": [
+      "2023/what-if-wes-anderson-1"
+    ],
+    "2023/wordpress-drops-php-5": [
+      "2024/fixing-plugin-installation-errors-in-localwp"
+    ],
+    "2024/automatically-load-workspace-when-starting-vscode": [
+      "2022/autostart-development-server-in-vscode",
+      "2023/run-hugo-server-when-vscode-opens-a-workspace",
+      "2022/less-clutter-in-vscode"
+    ],
+    "2024/bash-function-to-remove-github-ghost-notifications": [
+      "2023/git-status-hook",
+      "2024/git-stashes-for-adhders",
+      "2024/howto-delete-all-files-ignored-by-git"
+    ],
+    "2024/cloning-all-my-repos-on-a-new-ubuntu-installation": [
+      "2023/saving-github-access-token-in-local-encrypted-storage-via-gh-cli",
+      "2024/bash-function-to-remove-github-ghost-notifications",
+      "2026/pinning-github-actions-to-commit-hashes"
+    ],
+    "2024/erasing-decades-of-twitter": [
+      "2022/mastodon-and-me",
+      "2023/the-year-twitter-died"
+    ],
+    "2024/firefox-vs-external-svg": [
+      "2021/csp-vs-syntax-highlighting-in-gohugo",
+      "2023/understanding-svg-paths",
+      "2023/back-to-top-without-javascript"
+    ],
+    "2024/fixing-plugin-installation-errors-in-localwp": [
+      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt",
+      "2024/installing-keybase-on-ubuntu-2404",
+      "2023/wordpress-drops-php-5"
+    ],
+    "2024/git-push-default-setup": [
+      "2023/git-status-hook",
+      "2022/fixing-double-ci-runs-when-pushing-to-gitlab-branches"
+    ],
+    "2024/git-stashes-for-adhders": [
+      "2023/git-status-hook",
+      "2021/learning-to-git-with-git",
+      "2026/pinning-github-actions-to-commit-hashes"
+    ],
+    "2024/highlighting-blockquotes-in-github-markdown-format": [
+      "2026/pinning-github-actions-to-commit-hashes",
+      "2025/disable-comments-on-gists",
+      "2021/csp-vs-syntax-highlighting-in-gohugo"
+    ],
+    "2024/how-to-fix-dirname-not-defined-in-es-module-scope": [
+      "2023/prevent-jsbuild-from-removing-un-unused-javascript-functionality",
+      "2023/refactoring-my-screenshot-script"
+    ],
+    "2024/how-to-install-a-specific-version-of-a-program-via-snap": [
+      "2025/disable-automatic-updates-in-snapd",
+      "2026/installing-firefox-on-ubuntu-without-snap",
+      "2025/how-to-pin-npm-package-versions-effectively"
+    ],
+    "2024/how-to-install-flatpak-on-ubuntu-2404": [
+      "2024/fixing-plugin-installation-errors-in-localwp",
+      "2024/installing-keybase-on-ubuntu-2404"
+    ],
+    "2024/howto-delete-all-files-ignored-by-git": [
+      "2026/stop-tracking-files-ignored-by-gitignore",
+      "2026/find-out-which-gitignore-rule-is-ignoring-a-file",
+      "2023/removing-all-local-and-remote-tags-in-git"
+    ],
+    "2024/howto-use-gohugo-modules": [
+      "2021/giscus-module-for-gohugo",
+      "2025/hide-posts-in-larger-projects-via-gohugo-module-mounts",
+      "2023/reusable-gohugo-forms-via-configuration"
+    ],
+    "2024/hugov-managing-multiple-gohugo-versions": [
+      "2022/hugo-0-96-update-notes",
+      "2022/hugo-0-95-update-notes",
+      "2023/changes-to-hugos-debugging-abilities-on-cli"
+    ],
+    "2024/image-creation-timeouts-with-gohugo-131": [
+      "2022/hugo-0-96-update-notes",
+      "2022/better-code-highlighting-in-hugo",
+      "2023/reusable-gohugo-forms-via-configuration"
+    ],
+    "2024/installing-keybase-on-ubuntu-2404": [
+      "2024/recovering-a-missing-keybase-git-repository",
+      "2023/how-to-handle-key-issues-on-ubuntu",
+      "2024/fixing-plugin-installation-errors-in-localwp"
+    ],
+    "2024/kurzschnitte-ii-3": [
+      "2025/kurzschnitte-ii-10",
+      "2025/the-fonts-that-shape-kollitsch-dev",
+      "2025/well-known-avatar-url"
+    ],
+    "2024/kurzschnitte-ii-4": [
+      "2024/kurzschnitte-ii-5",
+      "2022/music-to-program-to-4"
+    ],
+    "2024/kurzschnitte-ii-5": [
+      "2024/kurzschnitte-ii-4",
+      "2022/music-to-program-to-5"
+    ],
+    "2024/kurzschnitte-ii-6": [
+      "2024/kurzschnitte-ii-7"
+    ],
+    "2024/kurzschnitte-ii-7": [
+      "2024/kurzschnitte-ii-6"
+    ],
+    "2024/kurzschnitte-ii-8": [
+      "2026/kurzschnitte-ii-11",
+      "2026/sliding-tab-navigation"
+    ],
+    "2024/music-to-program-to-10": [
+      "2021/music-to-program-to-1"
+    ],
+    "2024/music-to-program-to-8": [
+      "2022/music-to-program-to-2"
+    ],
+    "2024/music-to-program-to-9": [
+      "2021/music-to-program-to-1",
+      "2023/pomplamoose-does-moby"
+    ],
+    "2024/new-features-in-vscode-v189": [
+      "2022/less-clutter-in-vscode",
+      "2023/custom-file-type-handler-for-subfolders-in-vscode-projects",
+      "2024/automatically-load-workspace-when-starting-vscode"
+    ],
+    "2024/recovering-a-missing-keybase-git-repository": [
+      "2024/installing-keybase-on-ubuntu-2404",
+      "2022/protected-dotfiles-with-keybase",
+      "2023/how-to-handle-key-issues-on-ubuntu"
+    ],
+    "2024/refactoring-gohugo-aliases": [
+      "2025/alias-expansion-in-bash",
+      "2022/better-code-highlighting-in-hugo",
+      "2023/reusable-gohugo-forms-via-configuration"
+    ],
+    "2024/stop-ubuntu-from-automounting-external-harddrives-on-boot": [
+      "2026/handling-ubuntu-efi-boot-issues-on-acer-laptops",
+      "2024/switching-from-ubuntu-to-windows-with-wsl"
+    ],
+    "2024/switching-from-ubuntu-to-windows-with-wsl": [
+      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt",
+      "2024/fixing-plugin-installation-errors-in-localwp",
+      "2024/stop-ubuntu-from-automounting-external-harddrives-on-boot"
+    ],
+    "2024/trent-reznor-archetype-of-a-synthesizer": [
+      "2022/music-to-program-to-6",
+      "2023/patch-notes-hlne-vogelsinger"
+    ],
+    "2024/url-shortening-service-via-netlify-static-website": [
+      "2025/well-known-avatar-url",
+      "2021/learning-to-git-with-git"
+    ],
+    "2025/alias-expansion-in-bash": [
+      "2024/refactoring-gohugo-aliases"
+    ],
+    "2025/disable-automatic-updates-in-snapd": [
+      "2024/how-to-install-a-specific-version-of-a-program-via-snap",
+      "2026/installing-firefox-on-ubuntu-without-snap",
+      "2026/fixing-apt-i386-architecture-notices"
+    ],
+    "2025/disable-comments-on-gists": [
+      "2021/giscus-module-for-gohugo",
+      "2024/git-stashes-for-adhders",
+      "2024/highlighting-blockquotes-in-github-markdown-format"
+    ],
+    "2025/finishit-2025": [
+      "2022/100daystooffload",
+      "2023/well-well-well-not-so-fast",
+      "2022/just-another-new-year"
+    ],
+    "2025/fixing-previews-in-vscode-front-matter": [
+      "2022/hugo-0-96-update-notes",
+      "2025/hide-posts-in-larger-projects-via-gohugo-module-mounts",
+      "2022/better-code-highlighting-in-hugo"
+    ],
+    "2025/font-weight-enforcement-in-tailwind": [
+      "2025/the-fonts-that-shape-kollitsch-dev",
+      "2024/firefox-vs-external-svg",
+      "2026/non-italic-emojis-in-blockquotes"
+    ],
+    "2025/hide-posts-in-larger-projects-via-gohugo-module-mounts": [
+      "2022/better-code-highlighting-in-hugo",
+      "2022/hugo-0-96-update-notes",
+      "2023/switch-hugo-content-between-bundle-types"
+    ],
+    "2025/how-to-pin-npm-package-versions-effectively": [
+      "2025/using-npx-link-for-local-package-development",
+      "2026/first-release-of-an-npm-package-with-staged-publishing",
+      "2023/update-npm-packages-in-all-available-nvm-environments"
+    ],
+    "2025/kurzschnitte-ii-10": [
+      "2025/kurzschnitte-ii-9",
+      "2025/the-fonts-that-shape-kollitsch-dev"
+    ],
+    "2025/kurzschnitte-ii-9": [
+      "2025/kurzschnitte-ii-10"
+    ],
+    "2025/reloading-astro-dev-server-cache-on-content-updates": [
+      "2022/autostart-development-server-in-vscode",
+      "2023/run-hugo-server-when-vscode-opens-a-workspace",
+      "2025/update-things-that-might-be-broken"
+    ],
+    "2025/scroll-margin-top-property-in-css": [
+      "2023/back-to-top-without-javascript",
+      "2026/sliding-tab-navigation"
+    ],
+    "2025/the-case-of-the-unconnectable-docker-daemon": [
+      "2023/googles-new-osv-scanner"
+    ],
+    "2025/the-fonts-that-shape-kollitsch-dev": [
+      "2023/jetbrains-mono",
+      "2025/font-weight-enforcement-in-tailwind",
+      "2024/kurzschnitte-ii-3"
+    ],
+    "2025/update-things-that-might-be-broken": [
+      "2022/hugo-0-96-update-notes",
+      "2025/fixing-previews-in-vscode-front-matter",
+      "2025/reloading-astro-dev-server-cache-on-content-updates"
+    ],
+    "2025/using-npx-link-for-local-package-development": [
+      "2025/how-to-pin-npm-package-versions-effectively",
+      "2023/update-npm-packages-in-all-available-nvm-environments",
+      "2026/first-release-of-an-npm-package-with-staged-publishing"
+    ],
+    "2025/well-known-avatar-url": [
+      "2024/url-shortening-service-via-netlify-static-website",
+      "2026/kurzschnitte-ii-11",
+      "2021/giscus-module-for-gohugo"
+    ],
+    "2026/ai-in-contributions": [
+      "2026/ai-submits-it-you-still-own-it",
+      "2026/rfc-2119-for-humans"
+    ],
+    "2026/ai-submits-it-you-still-own-it": [
+      "2026/ai-in-contributions"
+    ],
+    "2026/css-corner-icons": [
+      "2026/sliding-tab-navigation"
+    ],
+    "2026/enpass-612-on-linux-fixing-the-x11-installation": [
+      "2023/how-to-handle-key-issues-on-ubuntu",
+      "2024/switching-from-ubuntu-to-windows-with-wsl",
+      "2026/fixing-apt-i386-architecture-notices"
+    ],
+    "2026/find-out-which-gitignore-rule-is-ignoring-a-file": [
+      "2026/stop-tracking-files-ignored-by-gitignore",
+      "2024/howto-delete-all-files-ignored-by-git",
+      "2023/git-status-hook"
+    ],
+    "2026/first-release-of-an-npm-package-with-staged-publishing": [
+      "2025/how-to-pin-npm-package-versions-effectively",
+      "2025/using-npx-link-for-local-package-development",
+      "2026/keep-package-aligned-with-nodejs-releases"
+    ],
+    "2026/fixing-apt-i386-architecture-notices": [
+      "2023/how-to-handle-key-issues-on-ubuntu",
+      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt",
+      "2025/disable-automatic-updates-in-snapd"
+    ],
+    "2026/handling-ubuntu-efi-boot-issues-on-acer-laptops": [
+      "2022/ubuntu-efi-and-acer",
+      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt",
+      "2024/stop-ubuntu-from-automounting-external-harddrives-on-boot"
+    ],
+    "2026/installing-firefox-on-ubuntu-without-snap": [
+      "2023/install-and-link-firefox-developer-edition-on-ubuntu",
+      "2024/how-to-install-a-specific-version-of-a-program-via-snap",
+      "2025/disable-automatic-updates-in-snapd"
+    ],
+    "2026/keep-package-aligned-with-nodejs-releases": [
+      "2023/update-npm-packages-in-all-available-nvm-environments",
+      "2026/first-release-of-an-npm-package-with-staged-publishing",
+      "2025/how-to-pin-npm-package-versions-effectively"
+    ],
+    "2026/kurzschnitte-ii-11": [
+      "2025/kurzschnitte-ii-9",
+      "2025/well-known-avatar-url",
+      "2023/how-to-make-browsers-download-a-linked-file"
+    ],
+    "2026/lab-notes-limit-git-status-to-the-current-directory": [
+      "2023/git-status-hook",
+      "2024/git-stashes-for-adhders",
+      "2026/find-out-which-gitignore-rule-is-ignoring-a-file"
+    ],
+    "2026/non-italic-emojis-in-blockquotes": [
+      "2025/font-weight-enforcement-in-tailwind"
+    ],
+    "2026/pantone-is-not-a-hex-code": [
+      "2023/pantones-color-of-the-year-peach-fuzz-in-css",
+      "2021/csp-vs-syntax-highlighting-in-gohugo"
+    ],
+    "2026/pinning-github-actions-to-commit-hashes": [
+      "2022/simple-multi-language-pre-commit-hooks",
+      "2022/creating-a-gpg-key-for-github-gitlab-deployment",
+      "2023/saving-github-access-token-in-local-encrypted-storage-via-gh-cli"
+    ],
+    "2026/rfc-2119-for-humans": [
+      "2026/ai-in-contributions"
+    ],
+    "2026/sliding-tab-navigation": [
+      "2023/back-to-top-without-javascript",
+      "2025/scroll-margin-top-property-in-css",
+      "2023/refactoring-my-screenshot-script"
+    ],
+    "2026/stop-tracking-files-ignored-by-gitignore": [
+      "2024/howto-delete-all-files-ignored-by-git",
+      "2026/find-out-which-gitignore-rule-is-ignoring-a-file",
+      "2023/removing-all-local-and-remote-tags-in-git"
+    ]
+  }
+}

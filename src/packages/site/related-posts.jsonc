@@ -1,0 +1,12 @@
+{
+  "devDependencies": {
+    // Runs the local embedding model that finds related posts. Only the
+    // generator uses it; builds and deploys read the tracked result.
+    // https://github.com/davidsneighbour/kollitsch.dev/issues/2338
+    "@huggingface/transformers": "4.3.2"
+  },
+  "scripts": {
+    "build:related": "node src/scripts/build/build-related-posts.ts",
+    "check:related": "node src/scripts/build/build-related-posts.ts --check"
+  }
+}

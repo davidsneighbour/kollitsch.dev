@@ -17,6 +17,18 @@ default_networks = [
   "facebook",
 ]
 
+# Posts about external links: "post to links" or `--to links`.
+[[posting.groups]]
+name = "links"
+networks = [
+  "mastodon",
+  "bluesky",
+  "linkedin",
+  "nostr",
+  "reddit",
+  "threads",
+]
+
 [credentials]
 use_global = false
 

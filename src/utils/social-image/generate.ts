@@ -1,5 +1,5 @@
 /**
- * Rendering pipeline for social/OG images: Satori -> Resvg -> Sharp.
+ * Rendering pipeline for social/OG images: SVG template -> Resvg -> Sharp.
  *
  * Pure: returns image bytes, does not touch disk itself. Used exclusively
  * by the standalone build-og-images.ts CLI script (see
@@ -10,9 +10,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
-import satori from 'satori';
 import { createLogger, type Logger } from '../logger.ts';
-import { buildOgOptions, markup, portraitMarkup } from './template.ts';
+import {
+  fillTemplate,
+  fontOptions,
+  readTemplate,
+  type TemplateImages,
+  type TemplateName,
+  type TemplateTexts,
+} from './template.ts';
 
 const log: Logger = createLogger({ slug: 'social-image:generate' });
 
@@ -39,10 +45,8 @@ const SHARP_CONFIG = {
 const REMOTE_IMAGE_REGEX = /^https?:\/\//i;
 
 /**
- * Prepare background image as data URL, pre-sized to the output (or pass through remote).
- *
- * Note: For remote URLs, Satori can fetch directly. Keeping remote URLs reduces memory
- * since we avoid embedding huge base64 buffers. For local files, resize via Sharp first.
+ * Prepare a background image as data URL. It is large enough to cover the
+ * output, but not cropped: the template decides which part is visible.
  */
 export async function toBackgroundImageSrc(
   key: string,
@@ -74,7 +78,7 @@ export async function toBackgroundImageSrc(
       const buf = Buffer.from(await res.arrayBuffer());
       const out = await sharp(buf)
         .resize({
-          fit: 'cover',
+          fit: 'outside',
           height: targetH,
           width: targetW,
           withoutEnlargement: true,
@@ -100,7 +104,7 @@ export async function toBackgroundImageSrc(
   try {
     const out = await sharp(filePath)
       .resize({
-        fit: 'cover',
+        fit: 'outside',
         height: targetH,
         width: targetW,
         withoutEnlargement: true,
@@ -168,75 +172,35 @@ async function optimizeWithSharp(
 }
 
 export interface RenderSocialImageParams {
-  title: string;
-  postDateDisplay: string;
+  template: TemplateName;
+  texts: TemplateTexts;
+  images?: TemplateImages;
   width: number;
   height: number;
   format: OgFormat;
-  backgroundSrc: string;
-  /** Uses the portrait layout instead of the background layout. */
-  portrait?: { byline: string; src: string };
-  /** Enlarges the layout; `width` and `height` stay the output size. */
-  scale?: number | undefined;
 }
 
 /** Render a social image and return its bytes. Does not touch disk. */
 export async function renderSocialImage({
-  title,
-  postDateDisplay,
+  template,
+  texts,
+  images = {},
   width,
   height,
   format,
-  backgroundSrc,
-  portrait,
-  scale = 1,
 }: RenderSocialImageParams): Promise<OgImageResult> {
-  log.info({ format, height, title, width }, 'Rendering social image');
+  log.info({ format, height, template, width }, 'Rendering social image');
 
-  const layoutWidth = width / scale;
-  const layoutHeight = height / scale;
-
-  const endGen = log.timer('render');
-  let svg: string;
-  try {
-    svg = await satori(
-      portrait
-        ? portraitMarkup(
-            title,
-            portrait.byline,
-            layoutWidth,
-            layoutHeight,
-            portrait.src,
-          )
-        : markup(
-            title,
-            postDateDisplay,
-            layoutWidth,
-            layoutHeight,
-            backgroundSrc,
-          ),
-      buildOgOptions(layoutWidth, layoutHeight),
+  const svg = fillTemplate(readTemplate(template), texts, images);
+  const rendered = new Resvg(svg, {
+    fitTo: { mode: 'width', value: width },
+    font: fontOptions,
+  }).render();
+  if (rendered.width !== width || rendered.height !== height) {
+    throw new Error(
+      `Template ${template}.svg renders at ${rendered.width}x${rendered.height}, expected ${width}x${height}. Keep the page size of the template.`,
     );
-    endGen('satori');
-  } catch (e) {
-    endGen('satori failed');
-    throw e;
   }
-
-  const endPix = log.timer('pixels');
-  try {
-    const renderedPng = new Resvg(svg, {
-      fitTo:
-        scale === 1 ? { mode: 'original' } : { mode: 'width', value: width },
-    })
-      .render()
-      .asPng();
-    const optimized = await optimizeWithSharp(renderedPng, format);
-    endPix('resvg+sharp');
-    return { buffer: optimized, format, height, mime: mimeFor(format), width };
-  } catch (e) {
-    endPix('resvg+sharp failed');
-    log.error({ err: e }, 'Resvg/Sharp pipeline failed');
-    throw e;
-  }
+  const buffer = await optimizeWithSharp(rendered.asPng(), format);
+  return { buffer, format, height, mime: mimeFor(format), width };
 }

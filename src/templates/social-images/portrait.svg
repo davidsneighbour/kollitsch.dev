@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <clipPath id="portrait-clip">
+      <circle cx="940" cy="315" r="220"/>
+    </clipPath>
+  </defs>
+  <g id="background" inkscape:groupmode="layer" inkscape:label="Background">
+    <rect width="1200" height="630" style="fill:#09090b"/>
+    <circle cx="940" cy="315" r="220" style="fill:#016630"/>
+    <image id="portrait" href="../../assets/images/patrick-kollitsch.png" x="720" y="95" width="440" height="440" clip-path="url(#portrait-clip)"/>
+  </g>
+  <g id="text" inkscape:groupmode="layer" inkscape:label="Text">
+    <text id="title" x="40" y="122" style="font-family:'Changa One';font-size:96px;line-height:1;fill:#ffffff">{title}</text>
+    <g id="title-below">
+      <text id="byline" x="40" y="196.5" style="font-family:'Exo 2 Light';font-size:30px;line-height:1.4;fill:#ffffff">{byline}</text>
+    </g>
+    <text x="40" y="565" style="font-family:'Changa One';font-size:36px;fill:#ffffff">{site-title}</text>
+  </g>
+  <g id="guides" inkscape:groupmode="layer" inkscape:label="Guides (not in the image)">
+    <rect id="title-box" x="40" y="40" width="620" height="290" style="fill:none;stroke:#ff00ff;stroke-width:1"/>
+    <rect id="byline-box" x="40" y="166" width="620" height="130" style="fill:none;stroke:#ff00ff;stroke-width:1"/>
+  </g>
+</svg>

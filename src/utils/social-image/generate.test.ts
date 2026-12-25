@@ -3,15 +3,24 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { renderSocialImage } from './generate.ts';
 
+const params = {
+  format: 'jpeg' as const,
+  images: { cover: '' },
+  template: 'post-instagram' as const,
+  texts: {
+    author: 'Author',
+    byline: '',
+    date: '',
+    'site-title': 'Site',
+    title: 'Example post',
+  },
+};
+
 describe('renderSocialImage', () => {
-  it('keeps the output size when the layout is scaled', async () => {
+  it('renders a template at its output size', async () => {
     const { buffer } = await renderSocialImage({
-      backgroundSrc: '',
-      format: 'jpeg',
+      ...params,
       height: 1350,
-      postDateDisplay: '',
-      scale: 1.5,
-      title: 'Example post',
       width: 1080,
     });
     const { format, height, width } = await sharp(buffer).metadata();
@@ -20,5 +29,11 @@ describe('renderSocialImage', () => {
       height: 1350,
       width: 1080,
     });
+  });
+
+  it('rejects a template with a different aspect ratio', async () => {
+    await expect(
+      renderSocialImage({ ...params, height: 630, width: 1200 }),
+    ).rejects.toThrow('expected 1200x630');
   });
 });

@@ -55,7 +55,6 @@ import {
   getDefaultSocialImageFsPath,
   getPageSocialImageFsPath,
   INSTAGRAM_IMAGE_HEIGHT,
-  INSTAGRAM_IMAGE_SCALE,
   INSTAGRAM_IMAGE_WIDTH,
   SOCIAL_IMAGE_HEIGHT,
   SOCIAL_IMAGE_WIDTH,
@@ -66,9 +65,15 @@ import {
   siteOgImageKey,
   siteTitle,
 } from '../../utils/social-image/site-info.ts';
+import {
+  getTemplateVersion,
+  type TemplateName,
+  type TemplateTexts,
+} from '../../utils/social-image/template.ts';
 
 const CONTENT_ROOT = path.resolve(process.cwd(), 'src/content/blog');
 const OG_FORMAT = 'jpeg' as const;
+const CONCURRENT_POSTS = 4;
 
 // ---------- CLI args ----------
 
@@ -249,7 +254,7 @@ interface PostImageVariant {
   getFsPath: (id: string) => string | undefined;
   width: number;
   height: number;
-  scale?: number;
+  template: TemplateName;
 }
 
 /**
@@ -260,12 +265,13 @@ const POST_IMAGE_VARIANTS: readonly PostImageVariant[] = [
   {
     getFsPath: getBlogSocialImageFsPath,
     height: SOCIAL_IMAGE_HEIGHT,
+    template: 'post',
     width: SOCIAL_IMAGE_WIDTH,
   },
   {
     getFsPath: getBlogInstagramImageFsPath,
     height: INSTAGRAM_IMAGE_HEIGHT,
-    scale: INSTAGRAM_IMAGE_SCALE,
+    template: 'post-instagram',
     width: INSTAGRAM_IMAGE_WIDTH,
   },
 ];
@@ -275,6 +281,21 @@ export function postImagePaths(id: string): string[] {
   return POST_IMAGE_VARIANTS.map((variant) => variant.getFsPath(id)).filter(
     (fsPath): fsPath is string => Boolean(fsPath),
   );
+}
+
+/** All placeholders that a template can use. */
+function templateTexts(values: {
+  title: string;
+  byline?: string;
+  date?: string;
+}): TemplateTexts {
+  return {
+    author: siteAuthorName,
+    byline: '',
+    date: '',
+    'site-title': siteTitle,
+    ...values,
+  };
 }
 
 type PostStatus = 'generated' | 'ok' | 'missing' | 'stale';
@@ -333,7 +354,7 @@ async function processPostImage(
   manifest: Manifest,
   opts: CliOptions,
 ): Promise<ProcessResult | undefined> {
-  const { height, scale, width } = variant;
+  const { height, template, width } = variant;
   const fsPath = variant.getFsPath(post.id);
   if (!fsPath) return undefined; // id doesn't match '<year>/<slug>'; shouldn't happen for blog
 
@@ -348,8 +369,8 @@ async function processPostImage(
     format: OG_FORMAT,
     height,
     modifiedDate: post.lastModified?.toISOString(),
-    scale,
     siteTitle,
+    templateVersion: getTemplateVersion(template),
     title: post.title,
     width,
   });
@@ -377,12 +398,11 @@ async function processPostImage(
     height,
   );
   const rendered = await renderSocialImage({
-    backgroundSrc,
     format: OG_FORMAT,
     height,
-    postDateDisplay,
-    scale,
-    title: post.title,
+    images: { cover: backgroundSrc },
+    template,
+    texts: templateTexts({ date: postDateDisplay, title: post.title }),
     width,
   });
   writeImageAtomic(absPath, rendered.buffer);
@@ -400,10 +420,11 @@ async function processDefaultImage(
 
   const fingerprint = computeFingerprint({
     author: siteAuthorName,
-    backgroundImage: siteOgImageKey,
+    backgroundImage: 'none',
     format: OG_FORMAT,
     height: SOCIAL_IMAGE_HEIGHT,
     siteTitle,
+    templateVersion: getTemplateVersion('default'),
     title: siteTitle,
     width: SOCIAL_IMAGE_WIDTH,
   });
@@ -425,17 +446,11 @@ async function processDefaultImage(
     return { fsPath, status: 'ok' };
   }
 
-  const backgroundSrc = await toBackgroundImageSrc(
-    siteOgImageKey,
-    SOCIAL_IMAGE_WIDTH,
-    SOCIAL_IMAGE_HEIGHT,
-  );
   const rendered = await renderSocialImage({
-    backgroundSrc: backgroundSrc ?? '',
     format: OG_FORMAT,
     height: SOCIAL_IMAGE_HEIGHT,
-    postDateDisplay: '',
-    title: siteTitle,
+    template: 'default',
+    texts: templateTexts({ title: siteTitle }),
     width: SOCIAL_IMAGE_WIDTH,
   });
   writeImageAtomic(absPath, rendered.buffer);
@@ -464,6 +479,7 @@ async function processPageImage(
     height: SOCIAL_IMAGE_HEIGHT,
     portrait,
     siteTitle,
+    templateVersion: getTemplateVersion('portrait'),
     title,
     width: SOCIAL_IMAGE_WIDTH,
   });
@@ -483,12 +499,11 @@ async function processPageImage(
   }
 
   const rendered = await renderSocialImage({
-    backgroundSrc: '',
     format: OG_FORMAT,
     height: SOCIAL_IMAGE_HEIGHT,
-    portrait: { byline, src: await toPortraitSrc(portrait) },
-    postDateDisplay: '',
-    title,
+    images: { portrait: await toPortraitSrc(portrait) },
+    template: 'portrait',
+    texts: templateTexts({ byline, title }),
     width: SOCIAL_IMAGE_WIDTH,
   });
   writeImageAtomic(absPath, rendered.buffer);
@@ -548,12 +563,16 @@ async function main(): Promise<void> {
   }
 
   const results: ProcessResult[] = [];
-  for (const post of targetPosts) {
-    for (const variant of POST_IMAGE_VARIANTS) {
-      const result = await processPostImage(post, variant, manifest, opts);
-      if (result) results.push(result);
+  const queue = targetPosts.values();
+  const processQueue = async (): Promise<void> => {
+    for (const post of queue) {
+      for (const variant of POST_IMAGE_VARIANTS) {
+        const result = await processPostImage(post, variant, manifest, opts);
+        if (result) results.push(result);
+      }
     }
-  }
+  };
+  await Promise.all(Array.from({ length: CONCURRENT_POSTS }, processQueue));
 
   const defaultResult = await processDefaultImage(manifest, opts);
   results.push(defaultResult);

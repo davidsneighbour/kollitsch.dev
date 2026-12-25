@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1200" height="630" viewBox="0 0 1200 630">
+  <g id="background" inkscape:groupmode="layer" inkscape:label="Background">
+    <image id="cover" href="../../assets/images/social-media.jpg" width="1200" height="630" preserveAspectRatio="xMidYMid slice"/>
+    <rect id="overlay" width="1200" height="630" style="fill:#09090b;fill-opacity:0.4"/>
+  </g>
+  <g id="text" inkscape:groupmode="layer" inkscape:label="Text">
+    <text id="title" x="40" y="91" style="font-family:'Changa One';font-size:60px;line-height:1;fill:#ffffff">{title}</text>
+    <g id="title-below">
+      <text x="40" y="121.5" style="font-family:'Exo 2 Light';font-size:20px;fill:#ffffff">by {author}</text>
+    </g>
+    <text x="40" y="565" style="font-family:'Changa One';font-size:36px;fill:#ffffff">{site-title}</text>
+    <text x="1160" y="560" style="font-family:'Exo 2 Light';font-size:20px;text-anchor:end;fill:#ffffff">{date}</text>
+  </g>
+  <g id="guides" inkscape:groupmode="layer" inkscape:label="Guides (not in the image)">
+    <rect id="title-box" x="40" y="40" width="1120" height="420" style="fill:none;stroke:#ff00ff;stroke-width:1"/>
+  </g>
+</svg>

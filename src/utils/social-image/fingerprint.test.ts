@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { computeFingerprint } from './fingerprint.ts';
 
 const baseInput = {
@@ -10,6 +10,7 @@ const baseInput = {
   height: 630,
   modifiedDate: undefined,
   siteTitle: 'KOLLITSCH.dev*',
+  templateVersion: 'template',
   title: 'A title',
   width: 1200,
 };
@@ -58,19 +59,9 @@ describe('computeFingerprint', () => {
     );
   });
 
-  afterEach(() => {
-    vi.doUnmock('./template.ts');
-    vi.resetModules();
-  });
-
-  it('changes when TEMPLATE_VERSION is bumped, invalidating every prior fingerprint', async () => {
-    const before = computeFingerprint(baseInput);
-
-    vi.resetModules();
-    vi.doMock('./template.ts', () => ({ TEMPLATE_VERSION: 999 }));
-    const { computeFingerprint: computeFingerprintWithNewTemplate } =
-      await import('./fingerprint.ts');
-
-    expect(computeFingerprintWithNewTemplate(baseInput)).not.toBe(before);
+  it('changes when the template changes', () => {
+    expect(computeFingerprint(baseInput)).not.toBe(
+      computeFingerprint({ ...baseInput, templateVersion: 'other' }),
+    );
   });
 });

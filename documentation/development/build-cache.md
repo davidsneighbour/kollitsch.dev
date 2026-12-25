@@ -24,9 +24,11 @@ Blog post social/OG images live under `public/images/social/blog/<year>/<slug>.j
 
 Single pages can have their own image under `public/images/social/pages/<page>.jpg`, with a portrait beside the title. `/about/` uses this. The list is in `src/utils/social-image/pages.ts`, and the title comes from the frontmatter of the page. Add an entry there and run `npm run build:ogimages` to give another top-level page its own image. lint-staged does not regenerate these images, but `--check` reports an outdated one.
 
+The design of all images comes from SVG templates. See [Social image templates](social-image-templates.md) to change it.
+
 ### Instagram images
 
-Every blog post also has a 1080 × 1350 (4:5) JPEG for Instagram at `public/images/social/blog/<year>/<slug>_insta.jpg`. Its public address is the Open Graph image address with `_insta` before the extension, for example `https://kollitsch.dev/images/social/blog/2026/css-corner-icons_insta.jpg`. It uses the same template as the Open Graph image, enlarged 1.5 times so that the small text is readable on a phone, and the background is cropped at the centre.
+Every blog post also has a 1080 × 1350 (4:5) JPEG for Instagram at `public/images/social/blog/<year>/<slug>_insta.jpg`. Its public address is the Open Graph image address with `_insta` before the extension, for example `https://kollitsch.dev/images/social/blog/2026/css-corner-icons_insta.jpg`. It has its own template, `post-instagram.svg`, with larger text that is readable on a phone, and the background is cropped at the centre.
 
 No page links to these images and they are not in the meta tags, because a second `og:image` could make other networks show the portrait image. Astro copies everything in `public/` to `dist/`, so they are published without a link. The commands below, `--check`, orphan pruning, and lint-staged handle them together with the Open Graph images.
 
@@ -45,7 +47,7 @@ npm run build:ogimages -- --file="src/content/blog/2026/example/index.md"  # one
 
 `--check` is wired into `npm run check` (via the `check:ogimages` `wireit` task), and `npm run check:ogimages` runs the same check on its own, so a CI run that calls `npm run check` catches missing/stale/orphaned social images. On failure it prints a hint to run `npm run build:ogimages` and commit the result before deploying.
 
-Staleness is tracked in a fingerprint manifest at `.cache/social-images/manifest.json` (not tracked in Git) rather than in the filename, since filenames are deterministic. The fingerprint covers title, publish/modified date, resolved background image, dimensions, format, and a `TEMPLATE_VERSION` constant in `src/utils/social-image/template.ts` — bump that constant after any visual change to invalidate every existing image.
+Staleness is tracked in a fingerprint manifest at `.cache/social-images/manifest.json` (not tracked in Git) rather than in the filename, since filenames are deterministic. The fingerprint covers title, publish/modified date, resolved background image, dimensions, format, and the content of the SVG template and its fonts, so a changed template makes its images stale. After a change in the rendering code that alters the images, increase `RENDERER_VERSION` in `src/utils/social-image/template.ts`.
 
 lint-staged runs `build-og-images.ts --file=<staged post>` for staged `src/content/blog/**/*.{md,mdx}` changes and stages the resulting image additions/deletions (`git add public/images/social`) so the image ships in the same commit as the content change — including cleanup when a post is renamed or deleted.
 

@@ -2,7 +2,6 @@
   "devDependencies": {
     "@fontsource-variable/exo-2": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
-    "@fontsource/changa-one": "5.3.1",
-    "@fontsource/exo-2": "5.3.1"
+    "@fontsource/changa-one": "5.3.1"
   }
 }

@@ -15,8 +15,6 @@ export const SOCIAL_IMAGE_HEIGHT = 630;
 /** Instagram feed image: 4:5, the tallest ratio that its publishing API accepts. */
 export const INSTAGRAM_IMAGE_WIDTH = 1080;
 export const INSTAGRAM_IMAGE_HEIGHT = 1350;
-/** Enlarges the shared layout so that its small text is readable on a phone. */
-export const INSTAGRAM_IMAGE_SCALE = 1.5;
 const INSTAGRAM_IMAGE_SUFFIX = '_insta';
 
 export interface BlogPostIdentity {

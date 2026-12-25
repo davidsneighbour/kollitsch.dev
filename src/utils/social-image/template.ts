@@ -1,157 +1,395 @@
 /**
- * Satori markup and font loading for social-image rendering.
+ * SVG templates for social images.
  *
- * Shared by OpenGraphImage.astro today and by the standalone
- * build-og-images.ts CLI script (see PLAN.md phases 2+). Node-safe: no Vite
- * or Astro runtime dependency.
+ * The templates are drawings in src/templates/social-images/, made to be
+ * edited in Inkscape or in a text editor. This module puts the values of a
+ * page into a template. The conventions for ids and placeholders are in
+ * documentation/development/social-image-templates.md.
+ *
+ * Node-safe: no Vite or Astro runtime dependency.
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
-import type { SatoriOptions } from 'satori';
-import satori from 'satori';
-import { html } from 'satori-html';
-import { createLogger } from '../logger.ts';
-import { siteAuthorName, siteTitle } from './site-info.ts';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Resvg, type ResvgRenderOptions } from '@resvg/resvg-js';
+import { JSDOM } from 'jsdom';
+import { balanceLines } from './balance-lines.ts';
 
-type ReactNode = Parameters<typeof satori>[0];
+/** Bump when a change in the rendering code changes the generated images. */
+const RENDERER_VERSION = 3;
 
-const log = createLogger({ slug: 'social-image:template' });
+const TEMPLATE_DIR = path.join(process.cwd(), 'src/templates/social-images');
+const FONT_DIR = path.join(TEMPLATE_DIR, 'fonts');
 
-/** Bump to invalidate every generated social image after a visual change. */
-export const TEMPLATE_VERSION = 2;
+export type TemplateName = 'default' | 'portrait' | 'post' | 'post-instagram';
 
-const ChangaPath =
-  './node_modules/@fontsource/changa-one/files/changa-one-latin-400-normal.woff';
-const Exo2Path =
-  './node_modules/@fontsource/exo-2/files/exo-2-latin-300-normal.woff';
+/** Values for `{placeholder}` texts. An empty value removes the text element. */
+export type TemplateTexts = Readonly<Record<string, string>>;
+
+/** Data URLs by the id of an `<image>`. An empty value removes the image. */
+export type TemplateImages = Readonly<Record<string, string>>;
+
+const { window } = new JSDOM();
+
+/** Only the font files next to the templates, so that output is reproducible. */
+export const fontOptions: NonNullable<ResvgRenderOptions['font']> = {
+  fontDirs: [FONT_DIR],
+  loadSystemFonts: false,
+};
+
+function fontFiles(): string[] {
+  return fs
+    .readdirSync(FONT_DIR)
+    .filter((file) => /\.(ttf|otf)$/i.test(file))
+    .sort()
+    .map((file) => path.join(FONT_DIR, file));
+}
+
+/** Font family names (name ids 1 and 16) from the OpenType `name` table. */
+function readFontFamilies(font: Buffer): string[] {
+  const families: string[] = [];
+  for (let i = 0; i < font.readUInt16BE(4); i++) {
+    const record = 12 + i * 16;
+    if (font.toString('latin1', record, record + 4) !== 'name') continue;
+    const table = font.readUInt32BE(record + 8);
+    const strings = table + font.readUInt16BE(table + 4);
+    for (let n = 0; n < font.readUInt16BE(table + 2); n++) {
+      const entry = table + 6 + n * 12;
+      const nameId = font.readUInt16BE(entry + 6);
+      if (font.readUInt16BE(entry) !== 3 || (nameId !== 1 && nameId !== 16)) {
+        continue;
+      }
+      const start = strings + font.readUInt16BE(entry + 10);
+      const bytes = font.subarray(start, start + font.readUInt16BE(entry + 8));
+      families.push(Buffer.from(bytes).swap16().toString('utf16le'));
+    }
+  }
+  return families;
+}
+
+let knownFamilies: Set<string> | undefined;
+
+/** Resvg replaces an unknown font without a warning, so check it here. */
+function assertFontFamily(fontFamily: string | undefined): void {
+  knownFamilies ??= new Set(
+    fontFiles().flatMap((file) => readFontFamilies(fs.readFileSync(file))),
+  );
+  const family = fontFamily
+    ?.split(',')[0]
+    ?.trim()
+    .replace(/^["']|["']$/g, '');
+  if (family && knownFamilies.has(family)) return;
+  throw new Error(
+    `Social image template uses the font "${family ?? '(none)'}". Available in ${FONT_DIR}: ${[...knownFamilies].join(', ')}`,
+  );
+}
+
+const templateCache = new Map<TemplateName, string>();
+
+export function readTemplate(name: TemplateName): string {
+  let source = templateCache.get(name);
+  if (source === undefined) {
+    source = fs.readFileSync(path.join(TEMPLATE_DIR, `${name}.svg`), 'utf8');
+    templateCache.set(name, source);
+  }
+  return source;
+}
+
+const versionCache = new Map<TemplateName, string>();
+
+/** Hash of everything besides the page values that affects the image. */
+export function getTemplateVersion(name: TemplateName): string {
+  let version = versionCache.get(name);
+  if (version === undefined) {
+    const hash = crypto.createHash('sha256');
+    hash.update(`${RENDERER_VERSION}\n${readTemplate(name)}`);
+    for (const file of fontFiles()) hash.update(fs.readFileSync(file));
+    version = hash.digest('hex');
+    versionCache.set(name, version);
+  }
+  return version;
+}
+
+// ---------- Styles and geometry ----------
+
+const INHERITED_PROPERTIES = [
+  'font-family',
+  'font-size',
+  'font-style',
+  'font-weight',
+  'letter-spacing',
+  'line-height',
+] as const;
+
+function readStyle(element: Element): Map<string, string> {
+  const style = new Map<string, string>();
+  for (const property of INHERITED_PROPERTIES) {
+    const value = element.getAttribute(property);
+    if (value) style.set(property, value);
+  }
+  for (const declaration of (element.getAttribute('style') ?? '').split(';')) {
+    const colon = declaration.indexOf(':');
+    if (colon === -1) continue;
+    style.set(
+      declaration.slice(0, colon).trim(),
+      declaration.slice(colon + 1).trim(),
+    );
+  }
+  return style;
+}
+
+function inheritedValue(
+  element: Element | null,
+  property: string,
+): string | undefined {
+  if (!element) return undefined;
+  return (
+    readStyle(element).get(property) ??
+    inheritedValue(element.parentElement, property)
+  );
+}
+
+function serialiseStyle(style: ReadonlyMap<string, string>): string {
+  return [...style].map(([key, value]) => `${key}:${value}`).join(';');
+}
+
+interface Scale {
+  x: number;
+  y: number;
+}
+
+/** Scale of an element from its own and all outer `transform` attributes. */
+function readScale(element: Element | null): Scale {
+  if (!element) return { x: 1, y: 1 };
+  const scale = readScale(element.parentElement);
+  const transform = element.getAttribute('transform') ?? '';
+  for (const [, name, args = ''] of transform.matchAll(/(\w+)\(([^)]*)\)/g)) {
+    const values = args
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+    const [a = 1, b, c, d = 1] = values;
+    if (name === 'scale') {
+      scale.x *= a;
+      scale.y *= b ?? a;
+    } else if (name === 'matrix' && b === 0 && c === 0) {
+      scale.x *= a;
+      scale.y *= d;
+    } else if (name !== 'translate') {
+      throw new Error(
+        `Text "${element.id}" in a text box cannot use the transform "${transform}".`,
+      );
+    }
+  }
+  return scale;
+}
+
+function numberAttribute(element: Element, name: string): number {
+  const value = Number.parseFloat(element.getAttribute(name) ?? '');
+  if (Number.isFinite(value)) return value;
+  throw new Error(
+    `<${element.tagName} id="${element.id}"> has no valid ${name}.`,
+  );
+}
+
+function readLineHeight(value: string | undefined): number {
+  const number = Number.parseFloat(value ?? '');
+  if (!Number.isFinite(number)) return 1;
+  return value?.endsWith('%') ? number / 100 : number;
+}
+
+// ---------- Text ----------
+
+function replacePlaceholders(text: string, values: TemplateTexts): string {
+  return text.replace(/\{([\w-]+)\}/g, (_match, name: string) => {
+    const value = values[name];
+    if (value !== undefined) return value;
+    throw new Error(
+      `Unknown placeholder {${name}} in a social image template. Available: ${Object.keys(values).join(', ')}`,
+    );
+  });
+}
+
+function hasOnlyEmptyValues(text: string, values: TemplateTexts): boolean {
+  const names = [...text.matchAll(/\{([\w-]+)\}/g)].map((match) => match[1]!);
+  return names.length > 0 && names.every((name) => values[name]?.trim() === '');
+}
+
+function measureText(content: string, style: string): number {
+  const document = new window.DOMParser().parseFromString(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><text/></svg>',
+    'image/svg+xml',
+  );
+  const text = document.documentElement.firstElementChild!;
+  text.setAttribute('style', style);
+  text.textContent = content;
+  const svg = new window.XMLSerializer().serializeToString(document);
+  return new Resvg(svg, { font: fontOptions }).getBBox()?.width ?? 0;
+}
+
 /**
- * @todo once Satori supports variable fonts via woff2 switch to variable Exo 2 for better performance
+ * Break a text into balanced lines inside its box. The first baseline stays
+ * where it is in the template. The font size decreases when the text is too
+ * long for the box.
  */
-// const Exo2Path = "./node_modules/@fontsource-variable/exo-2/files/exo-2-latin-wght-normal.woff2";
-
-function safeReadFile(filePath: string): Buffer | null {
-  try {
-    return fs.readFileSync(filePath);
-  } catch (e) {
-    log.error({ err: e, filePath }, 'safeReadFile failed');
-    return null;
+function flowText(text: Element, box: Element, content: string): void {
+  // Inkscape puts each line into a <tspan>, which holds the real position.
+  let source = text;
+  const style = readStyle(text);
+  while (
+    source.firstElementChild?.tagName === 'tspan' &&
+    source.firstElementChild.textContent?.trim() === text.textContent?.trim()
+  ) {
+    source = source.firstElementChild;
+    for (const [key, value] of readStyle(source)) style.set(key, value);
   }
-}
-
-let ChangaData: Buffer | null = null;
-let Exo2Data: Buffer | null = null;
-let fontsLoaded = false;
-let fontLoadError = false;
-
-/** Load fonts once (memoized) and report whether loading succeeded. */
-export function loadFonts(): boolean {
-  if (fontsLoaded) return !fontLoadError;
-  fontsLoaded = true;
-
-  ChangaData = safeReadFile(ChangaPath);
-  Exo2Data = safeReadFile(Exo2Path);
-  if (!ChangaData || !Exo2Data) {
-    fontLoadError = true;
-    log.error('Failed to load one or more fonts. OG image rendering may fail.');
+  for (const property of INHERITED_PROPERTIES) {
+    const value =
+      style.get(property) ?? inheritedValue(text.parentElement, property);
+    if (value) style.set(property, value);
   }
-  return !fontLoadError;
-}
-
-const ogOptionsCache = new Map<string, SatoriOptions>();
-
-/** Build and memoize Satori options for a given output size. */
-export function buildOgOptions(width: number, height: number): SatoriOptions {
-  const key = `${width}x${height}`;
-  const cached = ogOptionsCache.get(key);
-  if (cached) return cached;
-
-  if (!loadFonts()) {
-    throw new Error('Font load failed earlier; aborting OG generation.');
+  for (const property of ['inline-size', 'shape-inside', 'white-space']) {
+    style.delete(property);
   }
+  assertFontFamily(style.get('font-family'));
 
-  const opts: SatoriOptions = {
-    fonts: [
-      { data: ChangaData!, name: 'Changa', style: 'normal', weight: 400 },
-      { data: Exo2Data!, name: 'Exo 2', style: 'normal', weight: 300 },
-    ],
-    height,
-    width,
+  const x = source.getAttribute('x') ?? text.getAttribute('x') ?? '0';
+  const y = source.getAttribute('y') ?? text.getAttribute('y') ?? '0';
+  const fontSize = Number.parseFloat(style.get('font-size') ?? '');
+  if (!Number.isFinite(fontSize)) {
+    throw new Error(`Text "${text.id}" has no valid font-size.`);
+  }
+  const lineHeight = readLineHeight(style.get('line-height'));
+  const textScale = readScale(text);
+  const boxScale = readScale(box);
+  const maxWidth = (numberAttribute(box, 'width') * boxScale.x) / textScale.x;
+  const maxHeight = (numberAttribute(box, 'height') * boxScale.y) / textScale.y;
+
+  const measureStyle = serialiseStyle(style);
+  const widths = new Map<string, number>();
+  const measure = (value: string): number => {
+    let width = widths.get(value);
+    if (width === undefined) {
+      width = measureText(value, measureStyle);
+      widths.set(value, width);
+    }
+    return width;
   };
-  ogOptionsCache.set(key, opts);
-  return opts;
-}
 
-/**
- * Satori markup — background via CSS on the outer container (no absolute positioning).
- * Tailwind notes: whenever using leading-*, also set text-* on the same node or inline line-height.
- *
- * The title sets `font-weight:400` explicitly: only the 400 weight of Changa is
- * registered, and since Satori 0.63 the default bold of `<h1>` is synthesised.
- * The site title sets `margin:20px 0` explicitly: since Satori 0.63 the default
- * `1em` paragraph margin uses the element's own font size, which moved the
- * footer up by 16px. Both pins keep the layout of the tracked images.
- *
- * The title sets `text-wrap:balance` so that its lines have nearly equal
- * length and no single word is left alone on the last line. Satori applies
- * it only to text without inline elements; image titles are plain text.
- */
-export function markup(
-  title: string,
-  postDateDisplay: string,
-  width: number,
-  height: number,
-  backgroundSrc: string,
-): ReactNode {
-  const hasDate = postDateDisplay.trim().length > 0;
-  const dateHtml = hasDate ? postDateDisplay : '';
-
-  function cssUrl(u: string): string {
-    // Escape single quote, backslash, and line breaks
-    return `url('${u.replace(/['\\\n\r]/g, (m) => (m === "'" ? "\\'" : '\\' + m))}')`;
+  let size = fontSize;
+  let lines: string[];
+  for (;;) {
+    const ratio = size / fontSize;
+    const result = balanceLines(content, maxWidth / ratio, measure);
+    lines = result.lines;
+    const fits =
+      result.width * ratio <= maxWidth &&
+      lines.length * size * lineHeight <= maxHeight;
+    if (fits || size <= fontSize / 4) break;
+    size *= 0.96;
   }
 
-  const bgDecl = backgroundSrc
-    ? `background-image:${cssUrl(backgroundSrc)};`
-    : '';
-  const containerStyle = `width:${width}px;height:${height}px;${bgDecl}background-size:cover;background-position:center;background-repeat:no-repeat;`;
+  style.set('font-size', `${size}px`);
+  text.setAttribute('style', serialiseStyle(style));
+  text.setAttribute('x', x);
+  text.setAttribute('y', y);
+  text.replaceChildren(
+    ...lines.map((line, index) => {
+      const tspan = text.ownerDocument.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'tspan',
+      );
+      tspan.setAttribute('x', x);
+      tspan.setAttribute('dy', index === 0 ? '0' : `${size * lineHeight}`);
+      tspan.textContent = line;
+      return tspan;
+    }),
+  );
 
-  return html`
-    <div style="${containerStyle}" tw="flex flex-col">
-      <div style="font-family:'Exo 2',sans-serif;" tw="flex flex-col w-full h-full bg-[#09090b]/40 text-white text-xl">
-        <div tw="flex flex-col flex-1 w-full p-10 text-xl">
-          <h1 style="font-family:'Changa';font-weight:400;line-height:1;text-wrap:balance" tw="text-6xl text-white p-0 m-0">${title}</h1>
-          <p tw="p-0 m-0 text-xl">by ${siteAuthorName}</p>
-        </div>
-        <div tw="flex items-center justify-between w-full p-10 text-xl">
-          <p style="font-family:'Changa';line-height:1;margin:20px 0" tw="text-4xl">${siteTitle}</p>
-          <p tw="text-right text-xl" style="line-height:1">${dateHtml}</p>
-        </div>
-      </div>
-    </div>
-  ` as unknown as ReactNode;
+  // Move the elements below the text down by the height of the extra lines.
+  const below = text.ownerDocument.getElementById(`${text.id}-below`);
+  if (below) {
+    const offset =
+      ((lines.length - 1) * size * lineHeight * textScale.y) /
+      readScale(below.parentElement).y;
+    const transform = below.getAttribute('transform') ?? '';
+    below.setAttribute(
+      'transform',
+      `translate(0 ${offset}) ${transform}`.trim(),
+    );
+  }
 }
 
-/**
- * Satori markup for a standalone page about a person: the title and a byline
- * on the left, and a portrait in a circle on the right.
- */
-export function portraitMarkup(
-  title: string,
-  byline: string,
-  width: number,
-  height: number,
-  portraitSrc: string,
-): ReactNode {
-  return html`
-    <div style="width:${width}px;height:${height}px;font-family:'Exo 2',sans-serif" tw="flex items-center justify-between bg-[#09090b] text-white p-10">
-      <div style="width:620px" tw="flex flex-col h-full justify-between">
-        <div tw="flex flex-col">
-          <h1 style="font-family:'Changa';font-weight:400;line-height:1;text-wrap:balance" tw="text-8xl p-0 m-0">${title}</h1>
-          <p style="line-height:1.4;margin:28px 0 0;white-space:pre-line" tw="text-3xl">${byline}</p>
-        </div>
-        <p style="font-family:'Changa';line-height:1;margin:20px 0" tw="text-4xl">${siteTitle}</p>
-      </div>
-      <img src="${portraitSrc}" width="440" height="440" style="border-radius:220px" tw="bg-[#016630]" />
-    </div>
-  ` as unknown as ReactNode;
+function replaceInTextNodes(node: Node, values: TemplateTexts): void {
+  for (const child of node.childNodes) {
+    if (child.nodeType === child.TEXT_NODE) {
+      child.textContent = replacePlaceholders(child.textContent ?? '', values);
+    } else {
+      replaceInTextNodes(child, values);
+    }
+  }
+}
+
+// ---------- Images ----------
+
+function setHref(image: Element, href: string): void {
+  image.removeAttributeNS('http://www.w3.org/1999/xlink', 'href');
+  image.setAttribute('href', href);
+}
+
+/** Resvg does not load linked files, so embed them. */
+function embedLinkedImage(image: Element): void {
+  const href =
+    image.getAttribute('href') ??
+    image.getAttributeNS('http://www.w3.org/1999/xlink', 'href') ??
+    '';
+  if (href.startsWith('data:')) return;
+  // Inkscape writes a relative path or a file: URL.
+  const file = fileURLToPath(new URL(href, pathToFileURL(`${TEMPLATE_DIR}/`)));
+  const extension = path.extname(file).slice(1).toLowerCase();
+  const type = { jpg: 'jpeg', svg: 'svg+xml' }[extension] ?? extension;
+  const data = fs.readFileSync(file).toString('base64');
+  setHref(image, `data:image/${type};base64,${data}`);
+}
+
+/** Put texts and images into the SVG source of a template. */
+export function fillTemplate(
+  source: string,
+  texts: TemplateTexts,
+  images: TemplateImages = {},
+): string {
+  const document = new window.DOMParser().parseFromString(
+    source,
+    'image/svg+xml',
+  );
+
+  for (const text of document.querySelectorAll('text')) {
+    const content = text.textContent ?? '';
+    if (hasOnlyEmptyValues(content, texts)) {
+      text.remove();
+      continue;
+    }
+    const box = text.id && document.getElementById(`${text.id}-box`);
+    if (box) {
+      flowText(text, box, replacePlaceholders(content.trim(), texts));
+    } else {
+      for (const element of [text, ...text.querySelectorAll('tspan')]) {
+        assertFontFamily(inheritedValue(element, 'font-family'));
+      }
+      replaceInTextNodes(text, texts);
+    }
+  }
+
+  document.getElementById('guides')?.remove();
+
+  for (const image of document.querySelectorAll('image')) {
+    const src = images[image.id];
+    if (src === '') image.remove();
+    else if (src === undefined) embedLinkedImage(image);
+    else setHref(image, src);
+  }
+
+  return new window.XMLSerializer().serializeToString(document);
 }

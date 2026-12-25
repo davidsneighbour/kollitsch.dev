@@ -69,7 +69,7 @@ A missing generated image never breaks `astro dev`, preview, or production build
 See `npm run build:ogimages` (normal/`--force`/`--check`/`--file=` modes), documented in [build-cache.md](../../development/build-cache.md). In short:
 
 - `npm run build:ogimages` — incremental: generates missing/stale images, prunes orphans, ensures `default.jpg` exists.
-- `npm run build:ogimages -- --force` — regenerates everything unconditionally (run this after changing the rendering template).
+- `npm run build:ogimages -- --force` — regenerates everything unconditionally.
 - `npm run build:ogimages -- --check` — validates only, writes nothing, exits non-zero on problems (wired into `npm run check`).
 - Staged blog posts trigger incremental generation automatically via lint-staged, which also stages the resulting image additions/deletions in the same commit.
 
@@ -77,8 +77,4 @@ The image shows the plain post title: `linktitle`, else `title`, with HTML tags 
 
 ## Extending the rendered layout
 
-To change the image layout (typography, colours, spacing), edit `markup()` in `src/utils/social-image/template.ts`. Bump `TEMPLATE_VERSION` in that same file after any visual change, so `build-og-images.ts`'s fingerprint check treats every existing image as stale and regenerates it on the next run. Remember: whenever a Tailwind `leading-*` utility is used in the Satori markup, an explicit `text-*` size must also be set on the same node, or Satori renders the line height incorrectly.
-
-The markup sets two values explicitly that Satori would otherwise derive differently since version 0.63: `font-weight:400` on the title, because only the 400 weight of Changa is registered and Satori now synthesises the default bold of `<h1>`, and `margin:20px 0` on the site title, because Satori now computes the default `1em` paragraph margin from the element's own font size. Keep both when you change the layout, or bump `TEMPLATE_VERSION` if the new layout is intended.
-
-The title also sets `text-wrap:balance`, so its lines have nearly equal length and no single word is left alone on the last line. Satori applies it only to text without inline elements. The image titles are plain text, because `resolveImageTitle()` removes HTML tags.
+The layout comes from SVG templates in `src/templates/social-images/`. See [Social image templates](../../../development/social-image-templates.md).

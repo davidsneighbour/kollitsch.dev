@@ -107,11 +107,13 @@ export default {
 
   // Brand artwork and the favicon generated from it are not optimised:
   // SVGO rounds the master geometry and inlines the favicon's CSS custom
-  // properties, which breaks its light-mode palette switch.
+  // properties, which breaks its light-mode palette switch. It would also
+  // remove the ids and layers of the social image templates.
   '*.{png,jpeg,jpg,gif,svg}': (files: string[]) => {
     const optimisable = files.filter(
       (file) =>
         !file.includes('/src/brand/') &&
+        !file.includes('/src/templates/') &&
         !file.endsWith('/src/assets/favicon/favicon.svg'),
     );
     return optimisable.length === 0

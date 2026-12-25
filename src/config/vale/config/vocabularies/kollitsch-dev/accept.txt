@@ -459,3 +459,5 @@ Zwickau
 Feedly
 reMarkable
 PHPStorm
+Inkscape
+Fontsource

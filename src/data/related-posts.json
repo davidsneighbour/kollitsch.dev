@@ -1,5 +1,5 @@
 {
-  "fingerprint": "7ef31a65b2aacf811b9e344b2d113d7c24bdfdceadfb9d320eb79eb42a0c4244",
+  "fingerprint": "76f0f25cd4c2017413179c6facc789558c21d4c45277a6d29bcf4b5abac92029",
   "posts": {
     "2021/another-new-beginning": [
       "2022/just-another-new-year"
@@ -694,6 +694,7 @@
       "2023/removing-all-local-and-remote-tags-in-git"
     ],
     "2026/the-appendix-of-my-linux-workstation": [
+      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt",
       "2026/handling-ubuntu-efi-boot-issues-on-acer-laptops"
     ]
   }

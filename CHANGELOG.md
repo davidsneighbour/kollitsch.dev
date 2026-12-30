@@ -1,5 +1,48 @@
 # Changelog
 
+## [3.13.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.12.0...v3.13.0) (2026-12-30)
+
+### Feat
+
+* **components:** show related posts from local embeddings ([ed2182d](https://github.com/davidsneighbour/kollitsch.dev/commit/ed2182d66845d750b7c3f558a1f5d98b54d343e9)), closes [#2338](https://github.com/davidsneighbour/kollitsch.dev/issues/2338)
+* **scripts:** generate 4:5 Instagram images for blog posts ([45b8881](https://github.com/davidsneighbour/kollitsch.dev/commit/45b88816ce146effd6faa500b7e304a54a984133)), closes [#2336](https://github.com/davidsneighbour/kollitsch.dev/issues/2336)
+* **scripts:** use editable SVG templates for the social images ([352c506](https://github.com/davidsneighbour/kollitsch.dev/commit/352c5066f0511707549cb571d49518baedc44a01)), closes [#2337](https://github.com/davidsneighbour/kollitsch.dev/issues/2337)
+
+### Content
+
+* **blog:** add a cover image to the kdump post ([57ddd20](https://github.com/davidsneighbour/kollitsch.dev/commit/57ddd20b635a8adb31f78f8b32a00630ef783604)), references [#2341](https://github.com/davidsneighbour/kollitsch.dev/issues/2341)
+* **blog:** add post on a kdump startup hang ([62334e4](https://github.com/davidsneighbour/kollitsch.dev/commit/62334e421061f0a47a463220ae72cb17800358e1)), references [#2341](https://github.com/davidsneighbour/kollitsch.dev/issues/2341)
+* **blog:** rename the kdump post to match its title ([134fef8](https://github.com/davidsneighbour/kollitsch.dev/commit/134fef8f0f58eee7a0918e02876ff30dde840c93)), references [#2341](https://github.com/davidsneighbour/kollitsch.dev/issues/2341)
+* **blog:** retitle the kdump post ([0b31950](https://github.com/davidsneighbour/kollitsch.dev/commit/0b31950c40688732aaec9e8ce9fce36b0570f8eb)), references [#2341](https://github.com/davidsneighbour/kollitsch.dev/issues/2341)
+* **blog:** tighten the prose of the kdump post ([8f971d4](https://github.com/davidsneighbour/kollitsch.dev/commit/8f971d4bb4739c69cfad16a2937838b2609776d1)), references [#2341](https://github.com/davidsneighbour/kollitsch.dev/issues/2341)
+
+### Fix
+
+* **config:** restore the ls-lint rules ([fba670a](https://github.com/davidsneighbour/kollitsch.dev/commit/fba670a58c6ae115e9ed2f55467a3c230ca19636)), references [#2332](https://github.com/davidsneighbour/kollitsch.dev/issues/2332)
+
+### Docs
+
+* **ai:** add image rules for Posthaste posts ([e5acaa9](https://github.com/davidsneighbour/kollitsch.dev/commit/e5acaa97923f0b04eb09fef0bccb15c4db566332)), references [#2336](https://github.com/davidsneighbour/kollitsch.dev/issues/2336)
+
+### Style
+
+* **components:** fix the Biome formatting and import order errors ([21c26cb](https://github.com/davidsneighbour/kollitsch.dev/commit/21c26cb2c727170ba44a391b93d737a7511ce38f)), closes [#2331](https://github.com/davidsneighbour/kollitsch.dev/issues/2331)
+
+### Build
+
+* **deps:** approve the installed workerd install script ([f0756c2](https://github.com/davidsneighbour/kollitsch.dev/commit/f0756c29c8bad91ac7f533b5d1073e24d995137f)), references [#2331](https://github.com/davidsneighbour/kollitsch.dev/issues/2331)
+* **deps:** update dependencies ([71520a2](https://github.com/davidsneighbour/kollitsch.dev/commit/71520a28f3738945711acda067d7ef75b1352f9f)), closes [#2330](https://github.com/davidsneighbour/kollitsch.dev/issues/2330)
+
+### Chore
+
+* **config:** add a Posthaste posting group for links ([ab4b15f](https://github.com/davidsneighbour/kollitsch.dev/commit/ab4b15f8eca2295ff1a5d03b823850c3342e1d64)), closes [#2339](https://github.com/davidsneighbour/kollitsch.dev/issues/2339)
+* **config:** extend the default Posthaste networks ([efa8e2a](https://github.com/davidsneighbour/kollitsch.dev/commit/efa8e2adba3f54548a062ba929e25a9a25a757f1)), references [#2335](https://github.com/davidsneighbour/kollitsch.dev/issues/2335)
+* **config:** move the blog publishing settings to .gazetteer.toml ([8e6c890](https://github.com/davidsneighbour/kollitsch.dev/commit/8e6c890e4e14e24fb1615015b7db0ac274a1dd5a)), closes [#2332](https://github.com/davidsneighbour/kollitsch.dev/issues/2332)
+* **config:** select the Chrome profile for Posthaste logins ([f695a5f](https://github.com/davidsneighbour/kollitsch.dev/commit/f695a5ff06c5abebd49b2ffd9c1c91e6e8b2eaf0)), references [#2335](https://github.com/davidsneighbour/kollitsch.dev/issues/2335)
+* **config:** update the project Posthaste configuration ([67a10fc](https://github.com/davidsneighbour/kollitsch.dev/commit/67a10fc0ee38ebd5439825f8998a9e82c71f8883)), closes [#2335](https://github.com/davidsneighbour/kollitsch.dev/issues/2335)
+* update screenshot ([884538f](https://github.com/davidsneighbour/kollitsch.dev/commit/884538fc5975068331189d93ef554ca4bb56cff4))
+* update screenshot ([e1df970](https://github.com/davidsneighbour/kollitsch.dev/commit/e1df9709f39cae117a9a7a16793dec53e6178661))
+
 ## [3.12.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.11.0...v3.12.0) (2026-12-24)
 
 ### Feat

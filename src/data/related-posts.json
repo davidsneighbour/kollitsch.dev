@@ -1,5 +1,5 @@
 {
-  "fingerprint": "425b12d6853a8716ac5fb1cd53a19e1d82bc0d0fc4a144d22e48ec65c748589e",
+  "fingerprint": "94c0218498982f6332515b07327ce6da291d7ec754392b9ba7800e84fcf98fa9",
   "posts": {
     "2021/another-new-beginning": [
       "2022/just-another-new-year"
@@ -692,6 +692,9 @@
       "2024/howto-delete-all-files-ignored-by-git",
       "2026/find-out-which-gitignore-rule-is-ignoring-a-file",
       "2023/removing-all-local-and-remote-tags-in-git"
+    ],
+    "2026/the-appendix-of-my-linux-workstation": [
+      "2026/handling-ubuntu-efi-boot-issues-on-acer-laptops"
     ]
   }
 }

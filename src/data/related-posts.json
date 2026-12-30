@@ -1,5 +1,5 @@
 {
-  "fingerprint": "76f0f25cd4c2017413179c6facc789558c21d4c45277a6d29bcf4b5abac92029",
+  "fingerprint": "17a7eaab2af1185863f0cfba041e6a68d955b2477b8b15f51deb92e1dc18676f",
   "posts": {
     "2021/another-new-beginning": [
       "2022/just-another-new-year"
@@ -613,6 +613,10 @@
       "2026/kurzschnitte-ii-11",
       "2021/giscus-module-for-gohugo"
     ],
+    "2026/a-deep-dive-into-some-recent-ubuntu-boot-issues": [
+      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt",
+      "2026/handling-ubuntu-efi-boot-issues-on-acer-laptops"
+    ],
     "2026/ai-in-contributions": [
       "2026/ai-submits-it-you-still-own-it",
       "2026/rfc-2119-for-humans"
@@ -692,10 +696,6 @@
       "2024/howto-delete-all-files-ignored-by-git",
       "2026/find-out-which-gitignore-rule-is-ignoring-a-file",
       "2023/removing-all-local-and-remote-tags-in-git"
-    ],
-    "2026/the-appendix-of-my-linux-workstation": [
-      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt",
-      "2026/handling-ubuntu-efi-boot-issues-on-acer-laptops"
     ]
   }
 }

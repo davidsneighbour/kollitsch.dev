@@ -10,9 +10,9 @@ tags:
   - kernel
   - troubleshooting
 cover:
-  src: postimages/postimage-for-the-appendix-of-my-linux-workstation.jpg
+  src: postimages/postimage-for-a-deep-dive-into-some-recent-ubuntu-boot-issues.jpg
   type: image
-  title: Taking a deep dive into the boot journal.
+  title: Somewhere below the boot journal.
   alt: A freediver with fins swims down towards a dark coral reef, with rays of sunlight and a cloud of bubbles in the blue water above.
 ---
 

@@ -1,7 +1,7 @@
 ---
 fmContentType: blog
 title: "The appendix of my Linux workstation"
-description: "An Ubuntu kernel update stopped my workstation from booting. How I disabled kernel crash dumps, restored normal startup and kept a fallback kernel."
+description: "An Ubuntu kernel update stopped my workstation from booting. How I disabled kernel crash dumps, restored normal startup, and kept a fallback kernel."
 summary: "After a kernel update, my Ubuntu workstation hung at startup while generating a crash dump image. This post traces the hang through the journal, tests a boot without the service, turns off crash dumps persistently, and keeps a known-good kernel as a fallback."
 date: 2026-12-31
 tags:
@@ -9,6 +9,11 @@ tags:
   - ubuntu
   - kernel
   - troubleshooting
+cover:
+  src: postimages/postimage-for-the-appendix-of-my-linux-workstation.jpg
+  type: image
+  title: Taking a deep dive into the boot journal.
+  alt: A freediver with fins swims down towards a dark coral reef, with rays of sunlight and a cloud of bubbles in the blue water above.
 ---
 
 Just before Christmas, my Ubuntu workstation decided that preparing for a potential crash was more important than starting in the first place.

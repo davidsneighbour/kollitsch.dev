@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { getMotionStyles } from '../support/motion.ts';
 
-test.describe('TvHead static effect reduced motion', () => {
+test.describe('TvHead static effect reduced motion', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('freezes the CRT static overlay on a single frame', async ({
@@ -16,7 +16,7 @@ test.describe('TvHead static effect reduced motion', () => {
   });
 });
 
-test.describe('TvHead static effect with motion allowed', () => {
+test.describe('TvHead static effect with motion allowed', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('keeps the flicker/drift loop running', async ({ page }) => {

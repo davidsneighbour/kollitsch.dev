@@ -5,7 +5,7 @@ import {
   isEffectivelyInstant,
 } from '../../support/motion.ts';
 
-test.describe('Header chrome reduced motion (desktop)', () => {
+test.describe('Header chrome reduced motion (desktop)', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('sticky brand mark has no slide-in transform', async ({ page }) => {
@@ -51,7 +51,7 @@ test.describe('Header chrome reduced motion (desktop)', () => {
   });
 });
 
-test.describe('Header chrome with motion allowed (desktop)', () => {
+test.describe('Header chrome with motion allowed (desktop)', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('sticky brand mark runs the scroll-linked wordmark hand-over', async ({
@@ -125,7 +125,7 @@ test.describe('Header chrome with motion allowed (desktop)', () => {
   });
 });
 
-test.describe('Mobile nav dropdown reduced motion', () => {
+test.describe('Mobile nav dropdown reduced motion', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce', viewport: { width: 375, height: 800 } });
 
   test('opens instantly instead of sliding and fading in', async ({ page }) => {
@@ -138,7 +138,7 @@ test.describe('Mobile nav dropdown reduced motion', () => {
   });
 });
 
-test.describe('Mobile nav dropdown with motion allowed', () => {
+test.describe('Mobile nav dropdown with motion allowed', { tag: '@details' }, () => {
   test.use({
     reducedMotion: 'no-preference',
     viewport: { width: 375, height: 800 },

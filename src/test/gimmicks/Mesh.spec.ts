@@ -13,7 +13,7 @@ async function revealMesh(page: Page): Promise<void> {
   await expect(page.locator('.mesh')).toHaveClass(/is-visible/);
 }
 
-test.describe('Mesh lazy loading', () => {
+test.describe('Mesh lazy loading', { tag: '@details' }, () => {
   test('loads the renderer module only after the trigger is crossed', async ({
     page,
   }) => {
@@ -40,7 +40,7 @@ test.describe('Mesh lazy loading', () => {
   });
 });
 
-test.describe('Mesh reduced motion', () => {
+test.describe('Mesh reduced motion', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('fades in on a shortened transition', async ({ page }) => {
@@ -75,7 +75,7 @@ test.describe('Mesh reduced motion', () => {
   });
 });
 
-test.describe('Mesh with motion allowed', () => {
+test.describe('Mesh with motion allowed', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('fades in on the configured (longer) transition', async ({ page }) => {

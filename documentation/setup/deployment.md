@@ -128,8 +128,9 @@ npm run deploy
 3. `npm run hosting:check`
 4. `npm run deploy:bundle` (`vite build --config vite.worker.config.ts`)
 5. `cf deploy --prebuilt`
+6. `npm run deploy:live-tests`, which starts the [live site tests](../development/live-site-tests.md) on GitHub
 
-The final `cf` command only runs after the account check, local checks, production build, Cloudflare hosting preflight, and Worker bundle have completed successfully.
+The `cf deploy` command only runs after the account check, local checks, production build, Cloudflare hosting preflight, and Worker bundle have completed successfully.
 
 Run a dry run before risky hosting changes and after `cf` or `@cloudflare/vite-plugin` upgrades. It checks the account, builds and bundles everything, lists the bindings, and uploads nothing:
 

@@ -82,7 +82,8 @@ export default defineConfig({
           },
         ],
       ],
-  retries: process.env['CI'] ? 2 : 0,
+  // No retries: they hide flaky tests. Fix the cause.
+  retries: 0,
   testDir: 'src/test',
   testIgnore: ['**/*.test.*', '**/browser/**', '**/live/**'],
 

@@ -59,7 +59,7 @@
       "command": "npx astro check",
       "dependencies": [
         "test",
-        "test:e2e"
+        "test:e2e:release"
       ]
     },
     "screenshot": {

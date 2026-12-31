@@ -13,10 +13,17 @@ npm run test:live
 ```
 
 Run in CI: the `Live site smoke tests` workflow (`.github/workflows/live-tests.yml`)
-is `workflow_dispatch`-only—trigger it manually from the Actions tab. It does
-not run on push or a schedule, since a live-site failure can be caused by
-factors outside this repository (CDN, DNS, third-party embeds) and isn't
-actionable the way a PR-blocking check should be.
+runs after every production deployment. The last step of `npm run deploy`
+(`npm run deploy:live-tests`) starts it with the version from `package.json`.
+The workflow waits up to five minutes until `/api/siteinfo.json` shows that
+version, and then starts the tests. If GitHub cannot be reached, the deployment
+prints a warning and still succeeds, because the site is already online. You
+can also start the workflow from the Actions tab; without a version, it does
+not wait.
+
+It does not run on push or a schedule, since a live-site failure can be caused
+by factors outside this repository (CDN, DNS, third-party embeds). For the same
+reason, only these tests are retried in CI. A failed run sends a Discord message.
 
 ## Coverage
 

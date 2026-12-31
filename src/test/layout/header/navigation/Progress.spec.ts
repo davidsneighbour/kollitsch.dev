@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { splitCommaList, getMotionStyles } from '../../../support/motion.ts';
 
-test.describe('Reading progress bar reduced motion', () => {
+test.describe('Reading progress bar reduced motion', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('fill has no catch-up transition', async ({ page }) => {
@@ -27,7 +27,7 @@ test.describe('Reading progress bar reduced motion', () => {
   });
 });
 
-test.describe('Reading progress bar with motion allowed', () => {
+test.describe('Reading progress bar with motion allowed', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('fill keeps its lagging catch-up transition', async ({ page }) => {

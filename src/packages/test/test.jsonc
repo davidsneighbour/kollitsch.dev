@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "npx playwright test --tsconfig ./tsconfig.playwright.json",
+    "test:e2e:release": "npx playwright test --tsconfig ./tsconfig.playwright.json --grep-invert @details",
     "test:e2e:ui": "npx playwright test --ui --tsconfig ./tsconfig.playwright.json",
     "test:install-browsers": "npx playwright install",
     "test:live": "npx playwright test --config ./playwright.live.config.ts --tsconfig ./tsconfig.playwright.json",

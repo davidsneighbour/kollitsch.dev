@@ -5,7 +5,7 @@ import { getMotionStyles } from '../../../support/motion.ts';
 // scroll position), so they can be asserted right after load without having
 // to actually scroll the header's `animation-timeline: view()` sequence.
 
-test.describe('SiteTitle brand logo', () => {
+test.describe('SiteTitle brand logo', { tag: '@details' }, () => {
   test('renders the combination mark as one accessible image', async ({
     page,
   }) => {
@@ -20,7 +20,7 @@ test.describe('SiteTitle brand logo', () => {
   });
 });
 
-test.describe('SiteTitle scroll exit', () => {
+test.describe('SiteTitle scroll exit', { tag: '@details' }, () => {
   // The page has a scroll-padding-top, which `view()` counts as scrolled
   // distance unless its inset is 0px (issue #2313).
   for (const width of [390, 1440]) {
@@ -45,7 +45,7 @@ test.describe('SiteTitle scroll exit', () => {
   }
 });
 
-test.describe('SiteTitle pointer hover', () => {
+test.describe('SiteTitle pointer hover', { tag: '@details' }, () => {
   test('keeps the logo layer above the header photo', async ({ page }) => {
     await page.goto('/');
 
@@ -132,7 +132,7 @@ test.describe('SiteTitle pointer hover', () => {
   });
 });
 
-test.describe('SiteTitle scroll-exit reduced motion', () => {
+test.describe('SiteTitle scroll-exit reduced motion', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('disables the whole-header exit animation', async ({ page }) => {
@@ -143,7 +143,7 @@ test.describe('SiteTitle scroll-exit reduced motion', () => {
   });
 });
 
-test.describe('SiteTitle scroll-exit with motion allowed', () => {
+test.describe('SiteTitle scroll-exit with motion allowed', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('drives the whole-header exit with a scroll-linked animation', async ({

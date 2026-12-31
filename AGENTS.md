@@ -94,7 +94,8 @@ Fix Dependabot alerts and `npm audit` findings with package updates or `override
 npm run dev               # Astro dev server (https://localhost:4321) and documentation server (http://127.0.0.1:4322), auto-restarting
 npm run check             # Type checks without building
 npm test                  # Vitest unit tests (no API keys needed)
-npm run test:e2e          # Playwright e2e (after a build)
+npm run test:e2e          # All Playwright e2e tests (about 5 minutes)
+npm run test:e2e:release  # Playwright e2e tests that a release needs
 npm run biome:check       # Lint and format check (biome:lint fixes)
 npm run lint:markdown     # markdownlint on blog posts
 npm run lint:styles       # stylelint on src/styles

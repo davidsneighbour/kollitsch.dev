@@ -20,6 +20,7 @@
     "deploy:preview:prototypes:build": "wireit",
     "deploy:preview:prototypes:preflight": "wireit",
     "deploy:preview:prototypes:pipeline": "wireit",
+    "deploy:live-tests": "gh workflow run live-tests.yml -f version=$npm_package_version || echo 'Warning: the live site tests were not started.'",
     "deploy:pipeline": "wireit",
     "hosting:check": "wireit",
     "worker:preview": "wireit"
@@ -91,7 +92,7 @@
       ]
     },
     "deploy:pipeline": {
-      "command": "npm run deploy:bundle && CF_SEND_TELEMETRY=0 cf deploy --prebuilt",
+      "command": "npm run deploy:bundle && CF_SEND_TELEMETRY=0 cf deploy --prebuilt && npm run deploy:live-tests",
       "dependencies": [
         "deploy:preflight"
       ]

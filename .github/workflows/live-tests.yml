@@ -2,6 +2,11 @@ name: Live site smoke tests
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version that must be online before the tests start"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -26,6 +31,23 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Wait for the deployed version
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          url="https://kollitsch.dev/api/siteinfo.json"
+          for _ in $(seq 1 30); do
+          live="$(curl -fsS "${url}" | jq -r .version || true)"
+          if [ "${live}" = "${VERSION}" ]; then
+          echo "Version ${live} is online."
+          exit 0
+          fi
+          sleep 10
+          done
+          echo "::error::Expected ${VERSION}, found ${live:-nothing}."
+          exit 1
+
       - name: Run live smoke tests
         run: npm run test:live
 
@@ -36,3 +58,17 @@ jobs:
           name: playwright-live-report
           path: src/test/logs/playwright-report/
           retention-days: 14
+
+  notify:
+    name: Notify Discord
+    needs: live-tests
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions: {}
+
+    steps:
+      - name: Send notification
+        uses: davidsneighbour/.github/actions/discord-notify@2b91e07efe1a90cb44189d99855485345ca91c5d # main
+        with:
+          webhook-url: ${{ secrets.DISCORD_MONITORING_WEBHOOK_URL }}
+          status: ${{ needs.live-tests.result }}

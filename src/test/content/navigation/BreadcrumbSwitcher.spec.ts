@@ -112,7 +112,7 @@ test.describe('Breadcrumb switcher interaction', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('Escape closes the open switcher and returns focus to its toggle', async ({
+  test('Escape closes the open switcher and returns focus to its toggle', { tag: '@details' }, async ({
     page,
   }) => {
     await gotoFirstBlogPost(page);
@@ -126,7 +126,7 @@ test.describe('Breadcrumb switcher interaction', () => {
     await expect(toggle).toBeFocused();
   });
 
-  test('clicking outside the switcher closes it', async ({ page }) => {
+  test('clicking outside the switcher closes it', { tag: '@details' }, async ({ page }) => {
     await gotoFirstBlogPost(page);
 
     const toggle = page.locator('[data-breadcrumb-switcher-toggle]').first();
@@ -141,7 +141,7 @@ test.describe('Breadcrumb switcher interaction', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('opening one switcher closes another that is already open', async ({
+  test('opening one switcher closes another that is already open', { tag: '@details' }, async ({
     page,
   }) => {
     await gotoFirstBlogPost(page);
@@ -159,7 +159,7 @@ test.describe('Breadcrumb switcher interaction', () => {
     await expect(first).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('ArrowDown/ArrowUp/Home/End move focus between sibling links', async ({
+  test('ArrowDown/ArrowUp/Home/End move focus between sibling links', { tag: '@details' }, async ({
     page,
   }) => {
     await gotoFirstBlogPost(page);
@@ -190,7 +190,7 @@ test.describe('Breadcrumb switcher interaction', () => {
   });
 });
 
-test.describe('Breadcrumb switcher reduced motion', () => {
+test.describe('Breadcrumb switcher reduced motion', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('sibling list transitions collapse to near-instant and drop the translate', async ({
@@ -205,7 +205,7 @@ test.describe('Breadcrumb switcher reduced motion', () => {
   });
 });
 
-test.describe('Breadcrumb switcher with motion allowed', () => {
+test.describe('Breadcrumb switcher with motion allowed', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('sibling list keeps its slide/fade transition', async ({ page }) => {
@@ -217,7 +217,7 @@ test.describe('Breadcrumb switcher with motion allowed', () => {
   });
 });
 
-test.describe('Breadcrumb switcher layout', () => {
+test.describe('Breadcrumb switcher layout', { tag: '@details' }, () => {
   // Layout checks measure the final position, so skip the slide transition.
   test.use({ reducedMotion: 'reduce' });
 

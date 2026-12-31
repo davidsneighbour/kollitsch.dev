@@ -11,4 +11,5 @@ applyTo: "src/**/*.test.ts,src/test/**,vitest.config.js"
 - Browser tests are `src/test/browser/**/*.browser.test.ts` and run only with `VITEST_BROWSER=true`.
 - Run one file with `npx vitest run src/path/to/file.test.ts`.
 - End-to-end specs MUST NOT depend on the speed of the machine. Wait for a state with `expect(...)` or `expect.poll(...)`, not with `page.waitForTimeout()` before a single check, and do not assert elapsed time. After a client-side navigation, wait for the ready marker of the component or use `navigateClientSide()` from `src/test/support/navigation.ts` before a click. Fix a flaky spec at its cause; do not add retries.
+- Tag end-to-end tests for appearance, motion, and layout with `@details`. A release skips them. Leave tests for functions that visitors need untagged. See `documentation/development/end-to-end-tests.md`.
 - When a new file is picked up by an existing suite (for example `src/test/browser/components-props.test.ts` checks every component under `src/components/`), fix the source, not the test.

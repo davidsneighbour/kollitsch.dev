@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { getMotionStyles, isEffectivelyInstant } from '../../../support/motion.ts';
 
-test.describe('Theme toggle sun/moon morph reduced motion', () => {
+test.describe('Theme toggle sun/moon morph reduced motion', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('all four transitioning parts collapse to an instant swap', async ({
@@ -21,7 +21,7 @@ test.describe('Theme toggle sun/moon morph reduced motion', () => {
   });
 });
 
-test.describe('Theme toggle sun/moon morph with motion allowed', () => {
+test.describe('Theme toggle sun/moon morph with motion allowed', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('keeps its multi-part coordinated transition durations', async ({
@@ -44,7 +44,7 @@ test.describe('Theme toggle sun/moon morph with motion allowed', () => {
 const visibleToggle = (page: import('@playwright/test').Page) =>
   page.locator('theme-selector .theme-toggle-icon:visible').first();
 
-test.describe('Theme switch curtain with motion allowed', () => {
+test.describe('Theme switch curtain with motion allowed', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('drops the new theme from the toggle as a clip-path curtain', async ({

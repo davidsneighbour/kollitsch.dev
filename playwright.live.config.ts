@@ -31,6 +31,8 @@ export default defineConfig({
   // Only the dev server needs the setup.
   globalSetup: undefined,
   outputDir: 'src/test/logs/playwright-live',
+  // The network can fail for reasons outside this repository.
+  retries: process.env.CI ? 2 : 0,
   testDir: 'src/test/live',
   // baseConfig.testIgnore excludes `**/live/**` so live tests don't run as
   // part of the default suite; clear it here or testDir above matches nothing.

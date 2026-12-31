@@ -35,7 +35,7 @@ function trackExternalRequests(page: Page): string[] {
 }
 
 for (const colorScheme of ['dark', 'light'] as const) {
-  test.describe(`code playground accessibility (${colorScheme})`, () => {
+  test.describe(`code playground accessibility (${colorScheme})`, { tag: '@details' }, () => {
     test.use({ colorScheme });
 
     // The site defaults to dark and ignores the system preference unless the
@@ -78,7 +78,7 @@ for (const colorScheme of ['dark', 'light'] as const) {
   });
 }
 
-test.describe('code playground behaviour', () => {
+test.describe('code playground behaviour', { tag: '@details' }, () => {
   test('controls change only their own playground and the hash records non-default settings', async ({
     page,
   }) => {

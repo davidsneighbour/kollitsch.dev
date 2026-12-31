@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const POST = '/blog/2026/sliding-tab-navigation/';
 const SELECTOR = '[data-playground-example="tab-nav"]';
 
-test('navigation controls update the preview and reset restores all defaults', async ({
+test('navigation controls update the preview and reset restores all defaults', { tag: '@details' }, async ({
   page,
 }) => {
   await page.goto(POST);
@@ -54,7 +54,7 @@ test('navigation controls update the preview and reset restores all defaults', a
   await expect(page).toHaveURL(new RegExp(`${POST}$`));
 });
 
-test('the narrow preview shows the bar without horizontal overflow', async ({
+test('the narrow preview shows the bar without horizontal overflow', { tag: '@details' }, async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 850 });

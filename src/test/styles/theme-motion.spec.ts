@@ -4,7 +4,7 @@ import {
   getMotionStyles,
 } from '../support/motion.ts';
 
-test.describe('Animated heading/hr rule reduced motion', () => {
+test.describe('Animated heading/hr rule reduced motion', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('renders fully extended, without transitioning or attaching an observer', async ({
@@ -28,7 +28,7 @@ test.describe('Animated heading/hr rule reduced motion', () => {
   });
 });
 
-test.describe('Animated heading/hr rule with motion allowed', () => {
+test.describe('Animated heading/hr rule with motion allowed', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('grows from a pre-drawn 40% to full length once observed', async ({
@@ -52,7 +52,7 @@ test.describe('Animated heading/hr rule with motion allowed', () => {
   });
 });
 
-test.describe('Animated heading/hr rule drawing', () => {
+test.describe('Animated heading/hr rule drawing', { tag: '@details' }, () => {
   test('draws the rule as a top border, not a background', async ({ page }) => {
     await page.goto('/test/heading/');
 
@@ -79,7 +79,7 @@ test.describe('Animated heading/hr rule drawing', () => {
   });
 });
 
-test.describe('Blog listing grid entrance reduced motion', () => {
+test.describe('Blog listing grid entrance reduced motion', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('listing cards render without the staggered entrance animation', async ({
@@ -97,7 +97,7 @@ test.describe('Blog listing grid entrance reduced motion', () => {
   });
 });
 
-test.describe('Blog listing grid entrance with motion allowed', () => {
+test.describe('Blog listing grid entrance with motion allowed', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('listing cards animate in with a staggered entrance', async ({
@@ -113,7 +113,7 @@ test.describe('Blog listing grid entrance with motion allowed', () => {
   });
 });
 
-test.describe('404 page entrance reduced motion', () => {
+test.describe('404 page entrance reduced motion', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('renders without the fade-in-scale entrance', async ({ page }) => {
@@ -133,7 +133,7 @@ test.describe('404 page entrance reduced motion', () => {
   });
 });
 
-test.describe('404 page entrance with motion allowed', () => {
+test.describe('404 page entrance with motion allowed', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('fades and scales each child in on load', async ({ page }) => {
@@ -153,7 +153,7 @@ test.describe('404 page entrance with motion allowed', () => {
   });
 });
 
-test.describe('View transition pseudo-element catch-all', () => {
+test.describe('View transition pseudo-element catch-all', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('excludes post preview cards from named view transitions', async ({
@@ -181,7 +181,7 @@ test.describe('View transition pseudo-element catch-all', () => {
   });
 });
 
-test.describe('View transition pseudo-element catch-all with motion allowed', () => {
+test.describe('View transition pseudo-element catch-all with motion allowed', { tag: '@details' }, () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('names post preview cards for a shared-element transition', async ({

@@ -66,8 +66,9 @@ See `documentation/setup/deployment.md` for the full procedure.
 
 None of these deploy or run on push:
 
+- `e2e-tests.yml`: daily run of all end-to-end tests against `main`, including the `@details` tests that a release skips. See `documentation/development/end-to-end-tests.md`.
 - `check-youtube-videos.yml`: weekly liveness check of referenced YouTube/Vimeo ids; files or updates a tracking issue on failure.
 - `lighthouse.yml`: daily Lighthouse audit of the live site. See `documentation/development/lighthouse-audit.md`.
-- `live-tests.yml`: manual Playwright smoke tests against the live site (`npm run test:live`).
+- `live-tests.yml`: Playwright smoke tests against the live site (`npm run test:live`), started by `npm run deploy` or by hand.
 - `screenshot.yml`: weekly homepage screenshot commit.
 - `update-issues.yml`: removes a fixed list of labels when an issue is closed.

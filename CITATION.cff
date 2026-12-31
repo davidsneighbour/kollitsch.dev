@@ -5,12 +5,12 @@ authors:
     given-names: "Patrick"
     orcid: "https://orcid.org/0000-0001-6250-2135"
 title: "KOLLITSCH.dev*"
-version: v3.13.0
+version: v3.14.0
 date-released: 2026-12-31
 url: "https://kollitsch.dev"
 repository-code: "https://github.com/davidsneighbour/kollitsch.dev"
 license: "MIT"
-commit: 134fef8f0f58eee7a0918e02876ff30dde840c93
+commit: 164027c427112fd2355218d9729b980edbfb2f3c
 keywords:
   - astro
   - weblog

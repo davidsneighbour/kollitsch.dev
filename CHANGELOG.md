@@ -1,5 +1,30 @@
 # Changelog
 
+## [3.14.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.13.0...v3.14.0) (2026-12-31)
+
+### Content
+
+* **blog:** add draft on Discord notifications ([9f50553](https://github.com/davidsneighbour/kollitsch.dev/commit/9f50553e6e87040c86d58564e34ccaf68aedce5d)), references [#2340](https://github.com/davidsneighbour/kollitsch.dev/issues/2340)
+* **blog:** correct the hash in the action pinning post ([314e9f7](https://github.com/davidsneighbour/kollitsch.dev/commit/314e9f78dac1fae44f45c878beef2c88ebb280f2)), closes [#2342](https://github.com/davidsneighbour/kollitsch.dev/issues/2342)
+* **blog:** publish the Discord notifications post ([05038b2](https://github.com/davidsneighbour/kollitsch.dev/commit/05038b2a940398e23c5108a99c35fef7ba8c9141)), closes [#2340](https://github.com/davidsneighbour/kollitsch.dev/issues/2340)
+
+### Fix
+
+* **utils:** load the image index modules in parallel ([93c53c8](https://github.com/davidsneighbour/kollitsch.dev/commit/93c53c8ca544f6dad215ef5ce3456f16ab16509f)), closes [#2344](https://github.com/davidsneighbour/kollitsch.dev/issues/2344)
+
+### Test
+
+* **e2e:** make the browser tests independent of machine speed ([164027c](https://github.com/davidsneighbour/kollitsch.dev/commit/164027c427112fd2355218d9729b980edbfb2f3c)), closes [#2346](https://github.com/davidsneighbour/kollitsch.dev/issues/2346)
+* **navigation:** wait for the breadcrumb switcher to be ready ([e08a1cf](https://github.com/davidsneighbour/kollitsch.dev/commit/e08a1cfee5eb4f5aa92270c0780ec3e948a3469c)), closes [#2345](https://github.com/davidsneighbour/kollitsch.dev/issues/2345)
+
+### Build
+
+* **deps:** update mondeja/remove-labels-gh-action action to v3 ([#2334](https://github.com/davidsneighbour/kollitsch.dev/issues/2334)) ([655d411](https://github.com/davidsneighbour/kollitsch.dev/commit/655d41108c19a9c1bfdd2cb77d2d0e2cc6626173))
+
+### Chore
+
+* **config:** accept "webhook" in the Vale vocabulary ([cd3cd8e](https://github.com/davidsneighbour/kollitsch.dev/commit/cd3cd8e153192dd4ae0f5a3262d3b1da79da363f)), references [#2340](https://github.com/davidsneighbour/kollitsch.dev/issues/2340)
+
 ## [3.13.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.12.0...v3.13.0) (2026-12-30)
 
 ### Feat

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { navigateClientSide } from './support/navigation.ts';
 
 // The contact form posts to the Cloudflare Worker endpoint backed by the Resend REST API
 // (src/worker.ts). Actually submitting would send a real
@@ -130,9 +131,11 @@ test.describe('Contact form submission states', () => {
   test('the text survives a visit to the privacy policy, until it is sent', async ({ page }) => {
     await page.goto('/connect/');
     await page.getByLabel('Message').fill('A long thought.');
-    await page.locator('a[href="/privacy-policy/#32-contact-form"]').click();
+    await navigateClientSide(page, () =>
+      page.locator('a[href="/privacy-policy/#32-contact-form"]').click(),
+    );
     await expect(page).toHaveURL(/privacy-policy/);
-    await page.goBack();
+    await navigateClientSide(page, () => page.goBack());
     await expect(page.getByLabel('Message')).toHaveValue('A long thought.');
 
     await page.getByLabel('First name').fill('Ada');
@@ -145,9 +148,11 @@ test.describe('Contact form submission states', () => {
 
   test('the form still works after client-side navigation away and back', async ({ page }) => {
     await page.goto('/connect/');
-    await page.locator('a[href="/privacy-policy/#32-contact-form"]').click();
+    await navigateClientSide(page, () =>
+      page.locator('a[href="/privacy-policy/#32-contact-form"]').click(),
+    );
     await expect(page).toHaveURL(/privacy-policy/);
-    await page.goBack();
+    await navigateClientSide(page, () => page.goBack());
     await expect(page).toHaveURL(/connect/);
     await page.getByRole('button', { name: 'Send message' }).click();
 

@@ -131,6 +131,8 @@ test.describe('Rendered post checks', () => {
     page,
     request,
   }) => {
+    // One request for each link, so the time depends on the post.
+    test.slow();
     const { links, media } = await page.locator('main').evaluate((main) => {
       const local = (value: string | null): value is string =>
         !!value && value.startsWith('/') && !value.startsWith('//');

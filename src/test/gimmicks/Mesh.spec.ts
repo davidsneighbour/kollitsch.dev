@@ -92,11 +92,14 @@ test.describe('Mesh with motion allowed', () => {
     const before = await canvas.evaluate((element) =>
       (element as HTMLCanvasElement).toDataURL(),
     );
-    await page.waitForTimeout(700);
-    const after = await canvas.evaluate((element) =>
-      (element as HTMLCanvasElement).toDataURL(),
-    );
-
-    expect(after).not.toBe(before);
+    await expect
+      .poll(() =>
+        canvas.evaluate(
+          (element, first) =>
+            (element as HTMLCanvasElement).toDataURL() !== first,
+          before,
+        ),
+      )
+      .toBe(true);
   });
 });

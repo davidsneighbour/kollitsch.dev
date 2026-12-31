@@ -20,10 +20,10 @@ test.describe('Reading progress bar reduced motion', () => {
     await expect(bar).toHaveAttribute('aria-valuenow', '0');
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await page.waitForTimeout(150);
 
-    const valueNow = Number(await bar.getAttribute('aria-valuenow'));
-    expect(valueNow).toBeGreaterThan(90);
+    await expect
+      .poll(async () => Number(await bar.getAttribute('aria-valuenow')))
+      .toBeGreaterThan(90);
   });
 });
 

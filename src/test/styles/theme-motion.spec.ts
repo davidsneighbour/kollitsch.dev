@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { getMotionStyles } from '../support/motion.ts';
+import {
+  countViewTransitionAnimations,
+  getMotionStyles,
+} from '../support/motion.ts';
 
 test.describe('Animated heading/hr rule reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
@@ -40,13 +43,12 @@ test.describe('Animated heading/hr rule with motion allowed', () => {
     expect(after.transitionDuration).toBe('0.6s');
 
     // The IntersectionObserver fires for anything already on screen at
-    // load, marking it revealed and growing the line to full length. Give
-    // the 600ms transition time to actually finish before reading the
-    // resting value, rather than catching it mid-flight.
+    // load, marking it revealed and growing the line to full length. Poll
+    // until the transition has reached its resting value.
     await expect(heading).toHaveClass(/rule-visible/);
-    await page.waitForTimeout(700);
-    const revealed = await getMotionStyles(heading, '::after');
-    expect(revealed.transform).toBe('matrix(1, 0, 0, 1, 0, 0)');
+    await expect
+      .poll(async () => (await getMotionStyles(heading, '::after')).transform)
+      .toBe('matrix(1, 0, 0, 1, 0, 0)');
   });
 });
 
@@ -173,17 +175,9 @@ test.describe('View transition pseudo-element catch-all', () => {
   }) => {
     await page.goto('/');
 
-    const elapsed = await page.evaluate(async () => {
-      const start = performance.now();
-      const transition = document.startViewTransition(() => {});
-      await transition.finished;
-      return performance.now() - start;
-    });
-
     // The sitewide catch-all forces `animation: none !important` on every
-    // ::view-transition-*(*) pseudo-element, so this resolves almost
-    // instantly instead of waiting out an animation.
-    expect(elapsed).toBeLessThan(100);
+    // ::view-transition-*(*) pseudo-element.
+    expect(await countViewTransitionAnimations(page)).toBe(0);
   });
 });
 
@@ -209,13 +203,6 @@ test.describe('View transition pseudo-element catch-all with motion allowed', ()
   }) => {
     await page.goto('/');
 
-    const elapsed = await page.evaluate(async () => {
-      const start = performance.now();
-      const transition = document.startViewTransition(() => {});
-      await transition.finished;
-      return performance.now() - start;
-    });
-
-    expect(elapsed).toBeGreaterThan(150);
+    expect(await countViewTransitionAnimations(page)).toBeGreaterThan(0);
   });
 });

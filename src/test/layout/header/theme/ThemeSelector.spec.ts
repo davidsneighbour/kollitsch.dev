@@ -54,26 +54,37 @@ test.describe('Theme switch curtain with motion allowed', () => {
     const root = page.locator('html');
     const before = await root.getAttribute('data-theme');
 
+    // The curtain runs for about one second. Record it inside the page, so
+    // that a slow machine cannot miss it.
+    const curtain = await root.evaluateHandle((element) => {
+      const seen = { active: false, clipped: false };
+      new MutationObserver(() => {
+        if (element.hasAttribute('data-theme-curtain')) seen.active = true;
+      }).observe(element, { attributeFilter: ['data-theme-curtain'] });
+
+      const animate = element.animate.bind(element);
+      element.animate = (keyframes, options) => {
+        const animation = animate(keyframes, options);
+        const { effect } = animation;
+        if (
+          effect instanceof KeyframeEffect &&
+          effect.pseudoElement === '::view-transition-new(root)' &&
+          effect
+            .getKeyframes()
+            .some((frame) => String(frame['clipPath']).startsWith('polygon('))
+        ) {
+          seen.clipped = true;
+        }
+        return animation;
+      };
+      return seen;
+    });
+
     await visibleToggle(page).click();
 
-    await expect(root).toHaveAttribute('data-theme-curtain', '');
     await expect
-      .poll(() =>
-        page.evaluate(() =>
-          document
-            .getAnimations()
-            .some(
-              (animation) =>
-                animation.effect instanceof KeyframeEffect &&
-                animation.effect.pseudoElement ===
-                  '::view-transition-new(root)' &&
-                animation.effect
-                  .getKeyframes()
-                  .some((frame) => String(frame['clipPath']).startsWith('polygon(')),
-            ),
-        ),
-      )
-      .toBe(true);
+      .poll(() => curtain.evaluate((seen) => ({ ...seen })))
+      .toEqual({ active: true, clipped: true });
 
     await expect(root).not.toHaveAttribute('data-theme-curtain', /.*/, {
       timeout: 3000,

@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 export interface MotionSnapshot {
   animationName: string;
@@ -64,4 +64,28 @@ export function isEffectivelyInstant(value: string, thresholdMs = 1): boolean {
   return splitCommaList(value).every(
     (duration) => parseDurationToMs(duration) <= thresholdMs,
   );
+}
+
+/**
+ * Starts an empty view transition and counts the animations on its
+ * pseudo-elements. This checks the CSS itself. Measuring how long the
+ * transition takes would depend on the speed of the machine.
+ */
+export async function countViewTransitionAnimations(
+  page: Page,
+): Promise<number> {
+  return page.evaluate(async () => {
+    const transition = document.startViewTransition(() => {});
+    await transition.ready;
+    const count = document
+      .getAnimations()
+      .filter(
+        ({ effect }) =>
+          effect instanceof KeyframeEffect &&
+          effect.pseudoElement?.startsWith('::view-transition'),
+      ).length;
+    transition.skipTransition();
+    await transition.finished;
+    return count;
+  });
 }

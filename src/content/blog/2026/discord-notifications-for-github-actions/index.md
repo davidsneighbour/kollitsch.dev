@@ -4,8 +4,7 @@ title: "Discord notifications for GitHub Actions in many repositories"
 linktitle: "Discord notifications for GitHub Actions"
 description: "Send GitHub Actions results from many repositories to one Discord channel, with one shared action, one stored webhook URL, and no leaked secrets."
 summary: "One shared action, one webhook URL in a password store, and a small job in each workflow. How to set it up, what the webhook URL gives away, and how to keep the action away from your write token."
-date: 2026-12-27T07:00:00+07:00
-draft: true
+date: 2026-12-31T20:15:56+07:00
 tags:
   - automation
   - github
@@ -18,14 +17,19 @@ cover:
   title: Photo by [Roman Synkevych](https://unsplash.com/@synkevych) on [Unsplash](https://unsplash.com/photos/black-and-white-penguin-toy-wX2L8L-fGeA)
 ---
 
-I have workflows in many repositories, and I want to see their results in one place: a monitoring channel on Discord. Posting a message to Discord takes one `curl` command. Doing it from many repositories, without copying the same script around and without leaking the webhook URL, takes a little more thought.
+I have workflows in many repositories, and I want to see their results in one place: my monitoring channel on Discord. Posting a message to Discord takes one `curl` command - via a webhook. Doing it from many repositories, without copying the same script around and without leaking the webhook URL, takes a little more thought.
 
-The setup has four parts:
+My setup has five steps:
 
-* a Discord webhook for the channel
-* one shared action in my public [`.github` repository](https://github.com/davidsneighbour/.github) that builds and sends the message
-* the webhook URL, stored once in a password store and copied to each repository as a secret
-* a small `notify` job in each workflow
+1. [Create the webhook](#step-1-create-the-webhook) for a Discord channel.
+2. [Store the URL once](#step-2-store-the-url-once) in a password store.
+3. [Copy it to the repositories](#step-3-copy-it-to-the-repositories) as a secret.
+4. [Create the shared action](#step-4-create-the-shared-action) that builds and sends the message. Mine is in my public [`.github` repository](https://github.com/davidsneighbour/.github).
+5. [Add it to a workflow](#step-5-add-it-to-a-workflow) as a small `notify` job.
+
+## You do not need all of this
+
+A webhook, a repository secret, and one `curl` command in your workflow are enough. The rest is my own way of being overly cautious, and of not doing the same work in every repository. `pass` is a secure place for the webhook URL, but you could also write it on a sticky note and put it on your monitor. Just keep it out of your workflow files.
 
 ## Personal accounts have no global secret
 
@@ -49,11 +53,11 @@ If the URL ends up in one of these places, do not try to clean up after it. Dele
 
 ## Set it up
 
-### 1. Create the webhook
+### Step 1: Create the webhook
 
 In Discord, open the settings of the channel, then **Integrations**, then **Webhooks**. Create a webhook and copy its URL. Use a separate channel for this. It keeps the noise away from people, and a leaked URL can do less harm there.
 
-### 2. Store the URL once
+### Step 2: Store the URL once
 
 I use [`pass`](https://www.passwordstore.org/), which keeps every entry in a GPG-encrypted file:
 
@@ -63,7 +67,7 @@ pass insert github-actions/discord/DISCORD_MONITORING_WEBHOOK_URL
 
 The last part is the name of the entry. `pass` asks for the URL itself, so it does not end up in the shell history. Any password manager with a command line tool works the same way.
 
-### 3. Copy it to the repositories
+### Step 3: Copy it to the repositories
 
 This script reads the URL from `pass` and saves it as a secret in every repository you name:
 
@@ -94,7 +98,7 @@ The URL goes to `gh` through standard input. With `--body "${url}"` it would be 
 
 To replace the URL later, update the entry in `pass` and run the script again for all repositories.
 
-### 4. Create the shared action
+### Step 4: Create the shared action
 
 A composite action needs one `action.yml`. Mine is in `actions/discord-notify/` and only passes its inputs to a script:
 
@@ -134,7 +138,7 @@ The [complete `notify.sh`](https://github.com/davidsneighbour/.github/blob/main/
 
 ```bash
 payload="$(jq -n \
-  --arg title "${GITHUB_REPOSITORY}: ${GITHUB_WORKFLOW}" \
+  --arg title "${GITHUB_REPOSITORY}: ${GITHUB_WORKFLOW} (${STATUS})" \
   --arg description "${MESSAGE:-}" \
   '{
     allowed_mentions: {parse: []},
@@ -156,7 +160,7 @@ fi
 
 A missing secret is also only a warning. A broken notification should not turn a good build red.
 
-## Add it to a workflow
+### Step 5: Add it to a workflow
 
 Add a job at the end of the workflow. Replace `build` with the ID of the job you want to report, and `your-account` with the account that has the action:
 
@@ -198,6 +202,10 @@ The status then has to cover all results:
 
 To show a value from another job, for example a version number, make it an output of that job and use it in `message`.
 
+With the complete `notify.sh`, the result in Discord looks like this. The line below the title is the text from `message`:
+
+![Discord message from GitHub Actions for the workflow "Generate GitHub Skyline", with the status "success", the branch "main", and a manual trigger.](discord-message.png)
+
 ## Secure it
 
 ### Keep the action away from the write token
@@ -226,7 +234,7 @@ Every message leaves GitHub and stays on Discord. Mine contains the repository, 
 
 Do not send log output. You do not know in advance what a failing command prints.
 
-## Let an agent add it
+## Let an agent add it to all the workflows that require it
 
 Adding the job is the same small edit every time, with a few ways to get it wrong: a forgotten job in `needs`, a missing secret, or the wrong trigger. I wrote a skill for it. It needs the workflow file as input:
 

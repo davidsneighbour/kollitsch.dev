@@ -1,5 +1,5 @@
 {
-  "fingerprint": "17a7eaab2af1185863f0cfba041e6a68d955b2477b8b15f51deb92e1dc18676f",
+  "fingerprint": "e6ec9f6e8295da788b261b3e03953d516bfabf4b21754fe8b3d885b39b6b3a68",
   "posts": {
     "2021/another-new-beginning": [
       "2022/just-another-new-year"
@@ -57,7 +57,7 @@
     "2022/creating-a-gpg-key-for-github-gitlab-deployment": [
       "2023/saving-github-access-token-in-local-encrypted-storage-via-gh-cli",
       "2026/pinning-github-actions-to-commit-hashes",
-      "2023/how-to-handle-key-issues-on-ubuntu"
+      "2026/discord-notifications-for-github-actions"
     ],
     "2022/fixing-double-ci-runs-when-pushing-to-gitlab-branches": [
       "2022/creating-a-gpg-key-for-github-gitlab-deployment",
@@ -356,8 +356,8 @@
     ],
     "2023/saving-github-access-token-in-local-encrypted-storage-via-gh-cli": [
       "2022/creating-a-gpg-key-for-github-gitlab-deployment",
-      "2026/pinning-github-actions-to-commit-hashes",
-      "2022/protected-dotfiles-with-keybase"
+      "2026/discord-notifications-for-github-actions",
+      "2026/pinning-github-actions-to-commit-hashes"
     ],
     "2023/switch-hugo-content-between-bundle-types": [
       "2025/hide-posts-in-larger-projects-via-gohugo-module-mounts",
@@ -402,8 +402,8 @@
     ],
     "2024/cloning-all-my-repos-on-a-new-ubuntu-installation": [
       "2023/saving-github-access-token-in-local-encrypted-storage-via-gh-cli",
-      "2024/bash-function-to-remove-github-ghost-notifications",
-      "2026/pinning-github-actions-to-commit-hashes"
+      "2026/discord-notifications-for-github-actions",
+      "2024/bash-function-to-remove-github-ghost-notifications"
     ],
     "2024/erasing-decades-of-twitter": [
       "2022/mastodon-and-me",
@@ -627,6 +627,11 @@
     "2026/css-corner-icons": [
       "2026/sliding-tab-navigation"
     ],
+    "2026/discord-notifications-for-github-actions": [
+      "2026/pinning-github-actions-to-commit-hashes",
+      "2023/saving-github-access-token-in-local-encrypted-storage-via-gh-cli",
+      "2026/first-release-of-an-npm-package-with-staged-publishing"
+    ],
     "2026/enpass-612-on-linux-fixing-the-x11-installation": [
       "2023/how-to-handle-key-issues-on-ubuntu",
       "2024/switching-from-ubuntu-to-windows-with-wsl",
@@ -639,8 +644,8 @@
     ],
     "2026/first-release-of-an-npm-package-with-staged-publishing": [
       "2025/how-to-pin-npm-package-versions-effectively",
-      "2025/using-npx-link-for-local-package-development",
-      "2026/keep-package-aligned-with-nodejs-releases"
+      "2026/discord-notifications-for-github-actions",
+      "2025/using-npx-link-for-local-package-development"
     ],
     "2026/fixing-apt-i386-architecture-notices": [
       "2023/how-to-handle-key-issues-on-ubuntu",
@@ -680,9 +685,9 @@
       "2021/csp-vs-syntax-highlighting-in-gohugo"
     ],
     "2026/pinning-github-actions-to-commit-hashes": [
+      "2026/discord-notifications-for-github-actions",
       "2022/simple-multi-language-pre-commit-hooks",
-      "2022/creating-a-gpg-key-for-github-gitlab-deployment",
-      "2023/saving-github-access-token-in-local-encrypted-storage-via-gh-cli"
+      "2022/creating-a-gpg-key-for-github-gitlab-deployment"
     ],
     "2026/rfc-2119-for-humans": [
       "2026/ai-in-contributions"

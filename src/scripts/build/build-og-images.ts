@@ -34,7 +34,7 @@ import {
   resolveCoverImageKey,
 } from '../../utils/social-image/cover-image.ts';
 import { formatDisplayDate } from '../../utils/social-image/format-date.ts';
-import { computeFingerprint } from '../../utils/social-image/fingerprint.ts';
+import { computeFingerprint, createImageHasher } from '../../utils/social-image/fingerprint.ts';
 import {
   renderSocialImage,
   toBackgroundImageSrc,
@@ -309,8 +309,7 @@ interface ProcessResult {
  * Cheap (fs.existsSync-only, no Sharp) candidate selection — used for every
  * post on every run, including `--check`, to compute the fingerprint. The
  * chosen key only gets decoded/resized (via `resolveBackgroundPixels`) when
- * a render is actually about to happen, so `--check` and no-op incremental
- * runs stay fast regardless of blog size.
+ * a render is actually about to happen. Checks hash the file without decoding it.
  */
 function resolveBackgroundKey(
   cover: PostImageIdentity['cover'],
@@ -353,6 +352,7 @@ async function processPostImage(
   variant: PostImageVariant,
   manifest: Manifest,
   opts: CliOptions,
+  hashImage: ReturnType<typeof createImageHasher>,
 ): Promise<ProcessResult | undefined> {
   const { height, template, width } = variant;
   const fsPath = variant.getFsPath(post.id);
@@ -365,6 +365,7 @@ async function processPostImage(
   const fingerprint = computeFingerprint({
     author: siteAuthorName,
     backgroundImage: backgroundImageKey,
+    backgroundImageHash: hashImage(backgroundImageKey),
     date: post.date?.toISOString(),
     format: OG_FORMAT,
     height,
@@ -463,6 +464,7 @@ async function processPageImage(
   { byline, file, page, portrait }: SocialImagePage,
   manifest: Manifest,
   opts: CliOptions,
+  hashImage: ReturnType<typeof createImageHasher>,
 ): Promise<ProcessResult> {
   const fsPath = getPageSocialImageFsPath(page);
   if (!fsPath) throw new Error(`Invalid page for a social image: ${page}`);
@@ -478,6 +480,7 @@ async function processPageImage(
     format: OG_FORMAT,
     height: SOCIAL_IMAGE_HEIGHT,
     portrait,
+    portraitHash: hashImage(portrait),
     siteTitle,
     templateVersion: getTemplateVersion('portrait'),
     title,
@@ -540,6 +543,7 @@ function pruneOrphans(
 async function main(): Promise<void> {
   const opts = parseArgs(process.argv.slice(2));
   const manifest = readManifest();
+  const hashImage = createImageHasher();
 
   // Drafts are generated and tracked too — a draft is a normal, previewable
   // state on the way to publishing, not a reason to withhold its social
@@ -567,7 +571,7 @@ async function main(): Promise<void> {
   const processQueue = async (): Promise<void> => {
     for (const post of queue) {
       for (const variant of POST_IMAGE_VARIANTS) {
-        const result = await processPostImage(post, variant, manifest, opts);
+        const result = await processPostImage(post, variant, manifest, opts, hashImage);
         if (result) results.push(result);
       }
     }
@@ -577,7 +581,7 @@ async function main(): Promise<void> {
   const defaultResult = await processDefaultImage(manifest, opts);
   results.push(defaultResult);
   for (const page of socialImagePages) {
-    results.push(await processPageImage(page, manifest, opts));
+    results.push(await processPageImage(page, manifest, opts, hashImage));
   }
 
   const orphans = pruneOrphans(allPosts, manifest, opts);

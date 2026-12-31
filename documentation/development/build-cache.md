@@ -22,7 +22,7 @@ This first deletes `.astro`, `node_modules/.astro`, `.cache/image-index`, and `.
 
 Blog post social/OG images live under `public/images/social/blog/<year>/<slug>.jpg`, plus a single `public/images/social/default.jpg` fallback — all tracked in Git, deterministic filenames, no content hashes. They are **pre-generated**, not built during `astro build` or rendered on demand in `astro dev`; see [OpenGraphImage.astro](../components/layout/head/open-graph-image.md) for how pages resolve them at request time.
 
-Single pages can have their own image under `public/images/social/pages/<page>.jpg`, with a portrait beside the title. `/about/` uses this. The list is in `src/utils/social-image/pages.ts`, and the title comes from the frontmatter of the page. Add an entry there and run `npm run build:ogimages` to give another top-level page its own image. lint-staged does not regenerate these images, but `--check` reports an outdated one.
+Single pages can have their own image under `public/images/social/pages/<page>.jpg`, with a portrait beside the title. `/about/` uses this. The list is in `src/utils/social-image/pages.ts`, and the title comes from the frontmatter of the page. Add an entry there and run `npm run build:ogimages` to give another top-level page its own image. When you stage a portrait, lint-staged checks the standalone pages too.
 
 The design of all images comes from SVG templates. See [Social image templates](social-image-templates.md) to change it.
 
@@ -47,9 +47,9 @@ npm run build:ogimages -- --file="src/content/blog/2026/example/index.md"  # one
 
 `--check` is wired into `npm run check` (via the `check:ogimages` `wireit` task), and `npm run check:ogimages` runs the same check on its own, so a CI run that calls `npm run check` catches missing/stale/orphaned social images. On failure it prints a hint to run `npm run build:ogimages` and commit the result before deploying.
 
-Staleness is tracked in a fingerprint manifest at `.cache/social-images/manifest.json` (not tracked in Git) rather than in the filename, since filenames are deterministic. The fingerprint covers title, publish/modified date, resolved background image, dimensions, format, and the content of the SVG template and its fonts, so a changed template makes its images stale. After a change in the rendering code that alters the images, increase `RENDERER_VERSION` in `src/utils/social-image/template.ts`.
+Staleness is tracked in a fingerprint manifest at `.cache/social-images/manifest.json` (not tracked in Git) rather than in the filename, since filenames are deterministic. The fingerprint covers the title, dates, dimensions, format, SVG template and fonts. It also includes the path and content of each local cover or portrait. Replacing a file under the same name makes its images stale. Each run reads a shared file once for its hash. Remote images use their URL only. After a change in the rendering code that alters the images, increase `RENDERER_VERSION` in `src/utils/social-image/template.ts`.
 
-lint-staged runs `build-og-images.ts --file=<staged post>` for staged `src/content/blog/**/*.{md,mdx}` changes and stages the resulting image additions/deletions (`git add public/images/social`) so the image ships in the same commit as the content change — including cleanup when a post is renamed or deleted.
+For post edits, lint-staged runs `build-og-images.ts --file=<staged post>`. If you stage an image under `src/assets/images/` or `src/content/blog/`, it runs one incremental scan after image optimisation instead. This includes every post that shares the cover. The hook stages the resulting changes with `git add public/images/social`.
 
 lint-staged runs commands without a shell and splits them with `string-argv`, which removes quotes only when they wrap a whole token. `.lintstagedrc.ts` therefore quotes the complete `"--file=<path>"` token. As a second safeguard, `parseArgs` removes one pair of quotes around a `--file` value, and the script prints a warning for each `--file` path that matches no blog post (path outside `src/content/blog/`, invalid frontmatter, or wrong quoting).
 

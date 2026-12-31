@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
-import { computeFingerprint } from './fingerprint.ts';
+import fs from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { computeFingerprint, createImageHasher } from './fingerprint.ts';
 
 const baseInput = {
   author: 'Patrick Kollitsch',
@@ -16,6 +17,38 @@ const baseInput = {
 };
 
 describe('computeFingerprint', () => {
+  it.each(['backgroundImageHash', 'portraitHash'] as const)(
+    'notices new bytes at the same path through %s',
+    (field) => {
+      const read = vi.spyOn(fs, 'readFileSync');
+      try {
+        const key = '/src/assets/images/shared.png';
+        const input = { ...baseInput, backgroundImage: key, portrait: key };
+        read.mockReturnValue(Buffer.from('before'));
+        const hash = createImageHasher();
+        const original = computeFingerprint({ ...input, [field]: hash(key) });
+        expect(hash(key)).toBe(hash(key.slice(1)));
+        expect(read).toHaveBeenCalledTimes(1);
+
+        read.mockReturnValue(Buffer.from('after!'));
+        const updated = computeFingerprint({
+          ...input,
+          [field]: createImageHasher()(key),
+        });
+        expect(updated).not.toBe(original);
+        expect(read).toHaveBeenCalledTimes(2);
+      } finally {
+        read.mockRestore();
+      }
+    },
+  );
+
+  it('does not read a file for remote or absent backgrounds', () => {
+    const hash = createImageHasher();
+    expect(hash('none')).toBeUndefined();
+    expect(hash('https://example.com/cover.jpg')).toBeUndefined();
+  });
+
   it('is deterministic for identical input', () => {
     expect(computeFingerprint(baseInput)).toBe(computeFingerprint(baseInput));
   });

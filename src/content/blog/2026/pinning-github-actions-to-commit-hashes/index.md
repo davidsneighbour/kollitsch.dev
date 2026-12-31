@@ -28,7 +28,7 @@ uses: actions/checkout@v6
 I now use this:
 
 ```yaml
-uses: actions/checkout@de0fde0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 ```
 
 That looks less readable at first, but it has an important advantage: the workflow now points to one exact snapshot of the action's source code.
@@ -47,7 +47,7 @@ This helps in a few ways:
 The downside is maintenance. Hashes are not readable and they do not update themselves. I usually keep the release version as a comment next to the hash:
 
 ```yaml
-uses: actions/checkout@de0fde0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 ```
 
 That gives me both parts:

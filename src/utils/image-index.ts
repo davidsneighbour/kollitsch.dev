@@ -152,8 +152,12 @@ function listImageKeys(): readonly string[] {
 
 async function loadLocalImages(): Promise<Map<string, IndexedImage>> {
   const images = new Map<string, IndexedImage>();
-  for (const key of listImageKeys()) {
-    const image = await loadIndexedImage(key);
+  // Load the modules together: one after another takes longer than the test
+  // timeout on a busy machine. `Promise.all` keeps the sorted key order.
+  const keys = listImageKeys();
+  const loaded = await Promise.all(keys.map((key) => loadIndexedImage(key)));
+  for (const [index, key] of keys.entries()) {
+    const image = loaded[index];
     if (!image) continue;
     const filename = key.split('/').pop() ?? key;
     images.set(

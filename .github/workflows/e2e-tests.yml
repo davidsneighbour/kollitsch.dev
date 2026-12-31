@@ -37,6 +37,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Chrome is part of the runner image. Playwright needs its own ffmpeg to
+      # record the videos of failed tests.
+      - name: Install ffmpeg for Playwright
+        run: npx playwright install ffmpeg
+
       - name: Run end-to-end tests
         run: npm run test:e2e
 

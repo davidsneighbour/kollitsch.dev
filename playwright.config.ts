@@ -70,7 +70,14 @@ export default defineConfig({
   ],
 
   reporter: process.env['CI']
-    ? 'github'
+    ? [
+        ['github'],
+        ['list'],
+        [
+          'html',
+          { open: 'never', outputFolder: 'src/test/logs/playwright-report' },
+        ],
+      ]
     : [
         ['list'],
         ['json', { outputFile: 'src/test/logs/test-results.json' }],

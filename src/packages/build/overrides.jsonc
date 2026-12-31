@@ -16,8 +16,13 @@
       "basic-ftp": "^6.2.1"
     },
     "@ts-morph/common": {
-      "minimatch": "11.0.22"
+      "minimatch": "11.0.31"
     },
+    // GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525: miniflare (via cf and
+    // @cloudflare/vite-plugin) pins ws 8.23.1. Remove this override when
+    // miniflare requires ws 8.23.4 or later.
+    // https://github.com/davidsneighbour/kollitsch.dev/issues/2349
+    "ws": "8.23.4",
     // GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff: svgo
     // (via astro) still requires css-what 7. css-what 8 is ESM-only, which
     // Node.js loads through require(esm).

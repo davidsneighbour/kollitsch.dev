@@ -10,6 +10,7 @@ async function gotoFirstBlogPost(page: Page): Promise<void> {
   await page.goto('/blog/');
   await page.locator('.grid-entrance a.heading-link').first().click();
   await expect(page.locator('[data-breadcrumb-switcher]').first()).toBeVisible();
+  await waitForInit(page.locator('[data-breadcrumb-switcher-toggle]').first());
 }
 
 const POST_LIST = (position: 'above' | 'below') =>

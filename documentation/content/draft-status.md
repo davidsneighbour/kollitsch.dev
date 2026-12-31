@@ -94,6 +94,8 @@ draft: true
 
 Run `npx astro dev` to see it appear in listings, tag pages, and navigation. Run `npx astro build` and the post will not be included in any output.
 
+The 2027 draft directories use `draft-<slug>` so their status is clear in the file tree. The prefix is part of the development preview URL. When publishing a prefixed draft, remove `draft-` from the directory name, update any references to the draft path, and clear `draft: true`.
+
 ## Draft post list page
 
 The dev server has a list of all drafts at `/blog/drafts/`. The route does not exist in a build: `draftListIntegration()` in `src/scripts/build/build-hooks.ts` adds it only for the `dev` command. The titles and summaries of drafts therefore never reach the live site, the sitemap, or the search index.

@@ -8,6 +8,8 @@ applyTo: "src/content/blog/**/*.{md,mdx}"
 
 Always work on each content draft in a separate `content/<draft-slug>` branch, including its examples, tests, and supporting documentation. Preserve an unfinished draft in its own checkout before starting another draft. Keep `draft: true` until publication is requested; do not merge or publish drafts without that request.
 
+The bulk `draft-` directory rename of the 15 existing 2027 drafts (issue #2348) is a one-time exception to the separate-branch rule. It covers the renames and their affected paths only.
+
 ## Tags
 
 Blog post `tags` frontmatter values MUST be lowercase kebab-case: only lowercase ASCII letters (`a`-`z`), digits (`0`-`9`), and single dashes between words.

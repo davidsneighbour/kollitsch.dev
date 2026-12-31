@@ -5,9 +5,9 @@ import { expect, test } from '../../axe-test.ts';
  * The code playground test post is a draft, which the dev server (used by
  * this suite) renders and production builds do not.
  */
-const POST = '/blog/2027/halftone-typography-with-css/';
-const HALFTONE = '#playground-halftone-typography-with-css-halftone';
-const STRIPES = '#playground-halftone-typography-with-css-stripes';
+const POST = '/blog/2027/draft-halftone-typography-with-css/';
+const HALFTONE = '#playground-draft-halftone-typography-with-css-halftone';
+const STRIPES = '#playground-draft-halftone-typography-with-css-stripes';
 
 /** Hydrates a playground (`client:visible`) and waits until it is interactive. */
 async function openPlayground(page: Page, selector: string): Promise<Locator> {

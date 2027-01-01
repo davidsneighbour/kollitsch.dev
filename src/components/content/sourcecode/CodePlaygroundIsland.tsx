@@ -43,6 +43,8 @@ import type { PlaygroundEditorProps } from './PlaygroundEditor.tsx';
 export interface CodePlaygroundIslandProps {
   descriptor: PlaygroundDescriptor;
   desktopSource?: boolean;
+  /** Size the preview to its content instead of a fixed height. */
+  fitPreview?: boolean;
   /** Static source fallback rendered by Astro; hidden while editing. */
   children?: ReactNode;
 }
@@ -81,6 +83,31 @@ const SPLIT_MAX = 75;
 const SPLIT_DEFAULT = 50;
 const PREVIEW_DEBOUNCE_MS = 200;
 const URL_DEBOUNCE_MS = 400;
+/** The page counts as still after this many frames without movement. */
+const SETTLED_FRAMES = 8;
+const SETTLE_TIMEOUT_MS = 3000;
+
+/**
+ * Calls `done` when the element has stopped moving in the viewport, or after
+ * a time limit. Returns a function that cancels the wait. `scrollend` does not
+ * fire when no scrolling is needed, so this compares positions instead.
+ */
+function afterScroll(element: Element, done: () => void): () => void {
+  const start = performance.now();
+  let top = element.getBoundingClientRect().top;
+  let still = 0;
+  let frame = requestAnimationFrame(function check(now) {
+    const next = element.getBoundingClientRect().top;
+    still = Math.abs(next - top) < 1 ? still + 1 : 0;
+    top = next;
+    if (still >= SETTLED_FRAMES || now - start > SETTLE_TIMEOUT_MS) {
+      done();
+    } else {
+      frame = requestAnimationFrame(check);
+    }
+  });
+  return () => cancelAnimationFrame(frame);
+}
 
 function initialModel(descriptor: PlaygroundDescriptor): PlaygroundModel {
   const files = Object.fromEntries(
@@ -175,6 +202,7 @@ interface RuntimeStatus {
 export default function CodePlaygroundIsland({
   descriptor,
   desktopSource = false,
+  fitPreview = false,
   children,
 }: CodePlaygroundIslandProps): ReactElement {
   const reducer = useMemo(() => createReducer(descriptor), [descriptor]);
@@ -190,6 +218,7 @@ export default function CodePlaygroundIsland({
     kind: 'loading',
     missing: [],
   });
+  const [previewHeight, setPreviewHeight] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [editor, setEditor] =
     useState<ComponentType<PlaygroundEditorProps> | null>(null);
@@ -221,27 +250,48 @@ export default function CodePlaygroundIsland({
   const editorActive = editorState !== 'closed';
 
   // The bridge needs the host origin, which is only known in the browser.
-  // Settings recorded in the URL hash are applied once, after hydration, so
-  // the server-rendered markup and the first client render stay identical.
-  // Runs once on mount.
+  // Settings in the URL hash are applied after hydration, so the
+  // server-rendered markup and the first client render stay identical, and
+  // again when the reader follows a settings link on the same page. Astro's
+  // client router fires `popstate` for such links, but no `hashchange`. The
+  // hash updates below use `replaceState`, which fires neither.
   useEffect(() => {
     setHydrated(true);
     setParentOrigin(window.location.origin);
-    const params = readHashParams(window.location.hash);
-    if (!params) return;
-    const state = decodeSettings(
-      descriptor.exampleId,
-      descriptor.controls,
-      defaults,
-      params,
-    );
-    if (state) {
-      dispatch({ state, type: 'apply-state' });
-      setAnnouncement(
-        `Settings from the link were applied to ${descriptor.title}.`,
+    let cancelWait: (() => void) | undefined;
+    const applyHash = (wait: boolean): void => {
+      cancelWait?.();
+      const params = readHashParams(window.location.hash);
+      if (!params) return;
+      const state = decodeSettings(
+        descriptor.exampleId,
+        descriptor.controls,
+        defaults,
+        params,
       );
-    }
-  }, []);
+      if (!state) return;
+      const apply = (): void => {
+        dispatch({ state, type: 'apply-state' });
+        setAnnouncement(
+          `Settings from the link were applied to ${descriptor.title}.`,
+        );
+      };
+      // `CodePlayground.astro` scrolls to the playground. Change the settings
+      // when it has arrived, so that the reader sees the change.
+      if (wait && iframeRef.current) {
+        cancelWait = afterScroll(iframeRef.current, apply);
+      } else {
+        apply();
+      }
+    };
+    const onPopState = (): void => applyHash(true);
+    applyHash(false);
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      cancelWait?.();
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [descriptor, defaults]);
 
   // Record non-default settings in the URL hash. Debounced, because browsers
   // limit how often history entries may be replaced.
@@ -305,12 +355,13 @@ export default function CodePlaygroundIsland({
       buildPreviewDocument({
         entry: descriptor.entry,
         files: preview.files,
+        fitHeight: fitPreview,
         hooks: descriptor.hooks,
         instanceId: descriptor.instanceId,
         parentOrigin: preview.revision === 0 ? null : parentOrigin,
         revision: preview.revision,
       }),
-    [descriptor, preview, parentOrigin],
+    [descriptor, preview, parentOrigin, fitPreview],
   );
 
   const postVisibility = useCallback(() => {
@@ -337,7 +388,9 @@ export default function CodePlaygroundIsland({
         revisionRef.current,
       );
       if (!message) return;
-      if (message.kind === 'error') {
+      if (message.kind === 'height') {
+        setPreviewHeight(message.height);
+      } else if (message.kind === 'error') {
         setRuntime((current) => ({
           errors: [...current.errors, message.message].slice(-5),
           kind: 'error',
@@ -466,6 +519,18 @@ export default function CodePlaygroundIsland({
   const showDivider = editorActive && view === 'split';
   const showDesktopSource = desktopSource && !editorActive;
 
+  const paneStyle = {
+    ...(showDivider && {
+      '--code-pane': `${split}fr`,
+      '--preview-pane': `${100 - split}fr`,
+    }),
+    // The iframe uses `border-box`: add its top and bottom border.
+    ...(fitPreview &&
+      previewHeight !== null && {
+        '--preview-height': `${previewHeight + 2}px`,
+      }),
+  } as CSSProperties;
+
   const statusText =
     model.stateError !== null
       ? 'State file has an error'
@@ -582,14 +647,7 @@ export default function CodePlaygroundIsland({
             'md:grid-cols-[minmax(0,var(--code-pane))_auto_minmax(0,var(--preview-pane))] md:gap-0',
           showDesktopSource && 'lg:grid-cols-2',
         )}
-        style={
-          showDivider
-            ? ({
-                '--code-pane': `${split}fr`,
-                '--preview-pane': `${100 - split}fr`,
-              } as CSSProperties)
-            : undefined
-        }
+        style={paneStyle}
       >
         {showDesktopSource ? (
           <section
@@ -609,7 +667,10 @@ export default function CodePlaygroundIsland({
             aria-label={`${descriptor.title} source`}
             className={cn(
               'h-96 min-w-0 overflow-hidden rounded-md border border-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-              showDivider && 'md:h-[28rem]',
+              showDivider &&
+                (fitPreview
+                  ? 'md:h-[max(28rem,var(--preview-height,36rem))]'
+                  : 'md:h-[28rem]'),
             )}
           >
             {editorState === 'loading' ? (
@@ -678,10 +739,15 @@ export default function CodePlaygroundIsland({
             referrerPolicy="no-referrer"
             srcDoc={srcDoc}
             className={cn(
-              'block h-72 w-full rounded-md border border-border bg-white',
-              showDivider && 'md:h-[28rem]',
-              showDesktopSource && 'lg:h-[28rem]',
-              editorActive && view === 'preview' && 'h-96',
+              'block w-full rounded-md border border-border bg-white',
+              fitPreview
+                ? 'h-[var(--preview-height,36rem)]'
+                : [
+                    'h-72',
+                    showDivider && 'md:h-[28rem]',
+                    showDesktopSource && 'lg:h-[28rem]',
+                    editorActive && view === 'preview' && 'h-96',
+                  ],
             )}
           />
           {runtime.kind === 'error' ? (

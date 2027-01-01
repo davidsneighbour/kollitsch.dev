@@ -424,6 +424,12 @@ export const HOST_MESSAGE_SOURCE = 'code-playground-host';
 /** Upper bound for a single reported error message. */
 export const MAX_PREVIEW_MESSAGE_LENGTH = 500;
 
+/**
+ * Largest preview height accepted from a fitted preview, in pixels. Stops
+ * endless growth when reader code sizes its content from the viewport height.
+ */
+export const MAX_PREVIEW_HEIGHT = 1600;
+
 export interface PreviewDocumentOptions {
   files: Readonly<Record<string, string>>;
   entry: string;
@@ -432,10 +438,14 @@ export interface PreviewDocumentOptions {
   /** Origin of the host page. `null` disables the bridge (server rendering). */
   parentOrigin: string | null;
   hooks: readonly string[];
+  /** Report the content height, so the host can show it without scrolling. */
+  fitHeight?: boolean;
 }
 
 export type PreviewMessage =
-  { kind: 'ready'; missing: string[] } | { kind: 'error'; message: string };
+  | { kind: 'ready'; missing: string[] }
+  | { kind: 'error'; message: string }
+  | { kind: 'height'; height: number };
 
 /** Escapes text so it cannot close the surrounding raw-text element. */
 export function escapeRawText(code: string, tag: 'script' | 'style'): string {
@@ -466,10 +476,12 @@ function dataUrl(mime: string, code: string): string {
 
 function bridgeScript(options: PreviewDocumentOptions): string {
   const config = {
+    fit: options.fitHeight === true,
     hooks: options.hooks,
     host: HOST_MESSAGE_SOURCE,
     instance: options.instanceId,
     max: MAX_PREVIEW_MESSAGE_LENGTH,
+    maxHeight: MAX_PREVIEW_HEIGHT,
     origin: options.parentOrigin,
     revision: options.revision,
     source: PREVIEW_MESSAGE_SOURCE,
@@ -497,6 +509,14 @@ function bridgeScript(options: PreviewDocumentOptions): string {
   });
   addEventListener('load', () => {
     send({ kind: 'ready', missing: c.hooks.filter((selector) => !document.querySelector(selector)) });
+    if (!c.fit || !c.origin) return;
+    const root = document.documentElement;
+    new ResizeObserver(() => {
+      const height = Math.ceil(root.getBoundingClientRect().height);
+      // A scrollbar would narrow the content and change the measured height.
+      root.style.overflowY = height > c.maxHeight ? '' : 'hidden';
+      send({ kind: 'height', height });
+    }).observe(root);
   });
   addEventListener('message', (event) => {
     const data = event.data;
@@ -620,6 +640,7 @@ export function readPreviewMessage(
     instance?: unknown;
     revision?: unknown;
     kind?: unknown;
+    height?: unknown;
     message?: unknown;
     missing?: unknown;
   };
@@ -634,6 +655,18 @@ export function readPreviewMessage(
     return {
       kind: 'error',
       message: message.message.slice(0, MAX_PREVIEW_MESSAGE_LENGTH),
+    };
+  }
+  // A hidden preview reports a height of 0; keep the last real height then.
+  if (
+    message.kind === 'height' &&
+    typeof message.height === 'number' &&
+    Number.isFinite(message.height) &&
+    message.height > 0
+  ) {
+    return {
+      height: Math.min(message.height, MAX_PREVIEW_HEIGHT),
+      kind: 'height',
     };
   }
   if (

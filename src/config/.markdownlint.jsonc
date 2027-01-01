@@ -50,6 +50,11 @@
     ],
     "table_allowed_elements": []
   },
+  // Code playground settings links (`#<example>.<control>=<value>`) do not
+  // point to a heading.
+  "MD051": {
+    "ignored_pattern": "^#?[a-z0-9-]+\\.[a-zA-Z0-9]+="
+  },
   // use consistent rule markers (`---`)
   "MD035": {
     "style": "---"

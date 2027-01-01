@@ -9,6 +9,7 @@ import {
   encodeSettings,
   escapeRawText,
   HOST_MESSAGE_SOURCE,
+  MAX_PREVIEW_HEIGHT,
   type PlaygroundControl,
   type PlaygroundRangeControl,
   PREVIEW_BASE_URL,
@@ -311,6 +312,21 @@ describe('buildPreviewDocument', () => {
     expect(build(null)).toContain('"origin":null');
   });
 
+  it('reports the content height only when asked to', () => {
+    const options = {
+      entry: '/index.html',
+      files: { '/index.html': '<p>hi</p>' },
+      hooks: [],
+      instanceId: 'x#y',
+      parentOrigin: 'https://kollitsch.dev',
+      revision: 1,
+    };
+    expect(buildPreviewDocument(options)).toContain('"fit":false');
+    expect(buildPreviewDocument({ ...options, fitHeight: true })).toContain(
+      '"fit":true',
+    );
+  });
+
   it('escapes closing tags in inlined code', () => {
     const html = buildPreviewDocument({
       entry: '/index.html',
@@ -382,6 +398,16 @@ describe('readPreviewMessage', () => {
       ),
     ).toBeNull();
     expect(readPreviewMessage('ready', base.instance, 2)).toBeNull();
+  });
+
+  it('accepts bounded, positive preview heights only', () => {
+    const read = (height: unknown) =>
+      readPreviewMessage({ ...base, height, kind: 'height' }, base.instance, 2);
+    expect(read(552)).toEqual({ height: 552, kind: 'height' });
+    expect(read(1e6)).toEqual({ height: MAX_PREVIEW_HEIGHT, kind: 'height' });
+    for (const height of [0, -1, Number.NaN, '552', undefined]) {
+      expect(read(height)).toBeNull();
+    }
   });
 
   it('bounds error text length', () => {

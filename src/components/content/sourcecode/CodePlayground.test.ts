@@ -131,6 +131,15 @@ describe('CodePlayground component', () => {
     expect(html).toContain('&quot;origin&quot;:null');
   });
 
+  it('uses a fixed preview height unless the preview is fitted', () => {
+    const fitted = renderToString(
+      createElement(CodePlaygroundIsland, { descriptor, fitPreview: true }),
+    );
+    expect(render()).toMatch(/<iframe[^>]*class="[^"]*\bh-72\b/);
+    expect(fitted).not.toMatch(/<iframe[^>]*class="[^"]*\bh-72\b/);
+    expect(fitted).toMatch(/<iframe[^>]*class="[^"]*--preview-height/);
+  });
+
   it('renders disabled controls and the static source before hydration', () => {
     const html = render();
     expect(html).toMatch(/<fieldset disabled=""/);

@@ -18,6 +18,8 @@ export interface Props {
   headingLevel?: 2 | 3 | 4;
   /** Show the static source beside the preview on large screens. */
   desktopSource?: boolean;
+  /** Size the preview to its content, so that it never scrolls. */
+  fitPreview?: boolean;
   /** Extra CSS classes on the outer `<section>`. */
   class?: string;
 }
@@ -27,6 +29,7 @@ const {
   example,
   headingLevel = 3,
   desktopSource = false,
+  fitPreview = false,
   class: className,
 } = Astro.props;
 
@@ -79,6 +82,7 @@ const sourceFiles = descriptor.files
     client:visible
     descriptor={descriptor}
     desktopSource={desktopSource}
+    fitPreview={fitPreview}
   >
     <SourceContainer
       class:list={[
@@ -164,12 +168,17 @@ const sourceFiles = descriptor.files
 </style>
 
 <script>
+  import type Lenis from 'lenis';
+
   // Settings links use the hash for playground settings, not an element id,
   // so the browser does not scroll. Scroll to the first playground named in
-  // the hash; that also hydrates its island (`client:visible`), which then
-  // applies the settings. Bundled once per page.
-  const raw = window.location.hash.slice(1);
-  if (raw.includes('=')) {
+  // the hash, on page load and when a link on the page changes the hash. That
+  // also hydrates its island (`client:visible`), which then applies the
+  // settings. Astro's client router fires `popstate` for links on the same
+  // page, but no `hashchange`. Bundled once per page.
+  const scrollToLinkedPlayground = (behavior: ScrollBehavior): void => {
+    const raw = window.location.hash.slice(1);
+    if (!raw.includes('=')) return;
     const examples = new Set(
       [...new URLSearchParams(raw).keys()].map((key) => key.split('.')[0]),
     );
@@ -178,6 +187,40 @@ const sourceFiles = descriptor.files
     ].find((section) =>
       examples.has(section.dataset['playgroundExample'] ?? ''),
     );
-    target?.scrollIntoView({ block: 'start' });
-  }
+    if (!target) return;
+    const preview = target.querySelector('iframe');
+    const padding =
+      Number.parseFloat(
+        getComputedStyle(document.documentElement).scrollPaddingTop,
+      ) || 0;
+    const space = window.innerHeight - padding;
+    let { top } = target.getBoundingClientRect();
+    const rect = preview?.getBoundingClientRect();
+    // On a low screen, the title and the toolbar would push the preview out of
+    // view. Show the preview itself then, centred if it fits.
+    if (rect && rect.bottom - top > space) {
+      top = rect.top - Math.max(0, (space - rect.height) / 2);
+    }
+    const position = Math.max(0, window.scrollY + top - padding);
+
+    // Lenis (`Site.astro`) sets the scroll position on every frame while the
+    // page coasts after a wheel movement, which cancels a native scroll. Let
+    // it do the scroll, and lock it against leftover wheel events.
+    const lenis = window.kdev?.lenis as Lenis | undefined;
+    if (behavior === 'smooth' && lenis) {
+      lenis.scrollTo(position, {
+        duration: 0.8,
+        easing: (t) => 1 - (1 - t) ** 3,
+        force: true,
+        lock: true,
+      });
+    } else {
+      window.scrollTo({ behavior, top: position });
+    }
+  };
+  scrollToLinkedPlayground('auto');
+  window.addEventListener('popstate', () => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    scrollToLinkedPlayground(reduced.matches ? 'instant' : 'smooth');
+  });
 </script>

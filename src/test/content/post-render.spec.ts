@@ -119,10 +119,20 @@ test.describe('Rendered post checks', () => {
         links
           .map((link) => link.getAttribute('href') ?? '')
           .filter((href) => href.length > 1)
-          .filter(
-            (href) =>
-              !document.getElementById(decodeURIComponent(href.slice(1))),
-          ),
+          .filter((href) => {
+            const fragment = href.slice(1);
+            // Code playground settings links (`#<example>.<control>=<value>`)
+            // name playgrounds, not element ids.
+            if (/^[a-z0-9-]+\.[a-zA-Z0-9]+=/.test(fragment)) {
+              return [...new URLSearchParams(fragment).keys()].some(
+                (key) =>
+                  !document.querySelector(
+                    `[data-playground-example="${key.split('.')[0]}"]`,
+                  ),
+              );
+            }
+            return !document.getElementById(decodeURIComponent(fragment));
+          }),
     );
     expect(missing, `anchors without a target in ${post.file}`).toEqual([]);
   });

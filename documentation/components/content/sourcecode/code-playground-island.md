@@ -21,6 +21,7 @@ React island behind [`CodePlayground`](code-playground.md) that owns an example'
 | --- | --- | --- | --- |
 | `descriptor` | `PlaygroundDescriptor` | required | Validated example: files, controls, entry, state file, hooks, and ids |
 | `desktopSource` | `boolean` | `false` | Show the fixed-height static source pane to the left of the preview from `lg` while the editor is closed |
+| `fitPreview` | `boolean` | `false` | Use the content height reported by the preview instead of a fixed height |
 | `children` | `ReactNode` | none | Static source fallback from Astro; removed while the editor is open |
 
 ## Usage
@@ -47,6 +48,6 @@ The shared preview builder uses `parse5` in both server rendering and the browse
 - Messages from the preview are validated with `readPreviewMessage()` (instance id and revision) after checking `event.source` and the `null` origin.
 - An `IntersectionObserver` tells the preview when it leaves or enters the viewport.
 - After "Discard edits", focus moves to the first enabled toolbar button, because "Reset all" is disabled once nothing is changed.
-- After hydration it applies its own entries from the URL hash (`decodeSettings()`) once, then writes non-default settings back with `history.replaceState` 400 ms after each change (`encodeSettings()`, `updateHash()`). Other playgrounds' entries in the hash are kept.
+- After hydration, and on every `popstate` event (a settings link on the same page; Astro's client router fires no `hashchange` for it), it applies its own entries from the URL hash (`decodeSettings()`). It writes non-default settings back with `history.replaceState` 400 ms after each change (`encodeSettings()`, `updateHash()`). Other playgrounds' entries in the hash are kept.
 - "Copy link" copies the current URL, or the playground's anchor when no setting differs from the defaults.
 - Layout buttons ("Split", "Code", "Preview") are `aria-pressed` buttons in a `fieldset` labelled "Layout".

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "controls": [
+    { "id": "n", "type": "range", "label": "Mode n", "min": 1, "max": 20, "step": 1, "unit": "" },
+    { "id": "m", "type": "range", "label": "Mode m", "min": 1, "max": 20, "step": 1, "unit": "" },
+    { "id": "x", "type": "range", "label": "X coordinate", "min": -1, "max": 1, "step": 0.01, "unit": "pi" },
+    { "id": "y", "type": "range", "label": "Y coordinate", "min": -1, "max": 1, "step": 0.01, "unit": "pi" },
+    { "id": "extent", "type": "range", "label": "Visible extent", "min": 0.25, "max": 2, "step": 0.05, "unit": "pi" },
+    { "id": "thickness", "type": "range", "label": "Line thickness", "min": 0.01, "max": 0.15, "step": 0.005, "unit": "" },
+    { "id": "invert", "type": "switch", "label": "Invert lines" },
+    { "id": "signed", "type": "switch", "label": "Signed wave view" }
+  ]
+}

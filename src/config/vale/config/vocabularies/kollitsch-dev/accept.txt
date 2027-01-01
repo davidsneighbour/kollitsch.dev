@@ -52,6 +52,7 @@ CDRoms
 CSPs
 Cadio
 Chalamet
+Chladni
 Classnames
 Cleanup
 Clippy

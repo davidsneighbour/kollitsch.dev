@@ -1,0 +1,38 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 8px;
+}
+
+main {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+
+p {
+  margin: 0;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+#readout {
+  font-variant-numeric: tabular-nums;
+}
+
+#notice {
+  min-height: 1lh;
+}

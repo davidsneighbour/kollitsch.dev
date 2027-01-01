@@ -1,5 +1,5 @@
 {
-  "fingerprint": "e6ec9f6e8295da788b261b3e03953d516bfabf4b21754fe8b3d885b39b6b3a68",
+  "fingerprint": "7c947d709bcca6a1510a5f4a9cf5dcab57a9229896684df3b6346d9246f6b851",
   "posts": {
     "2021/another-new-beginning": [
       "2022/just-another-new-year"
@@ -369,7 +369,8 @@
       "2022/mastodon-and-me"
     ],
     "2023/understanding-svg-paths": [
-      "2024/firefox-vs-external-svg"
+      "2024/firefox-vs-external-svg",
+      "2027/interactive-chladni-figures"
     ],
     "2023/update-npm-packages-in-all-available-nvm-environments": [
       "2026/keep-package-aligned-with-nodejs-releases",
@@ -492,6 +493,7 @@
     ],
     "2024/kurzschnitte-ii-8": [
       "2026/kurzschnitte-ii-11",
+      "2027/interactive-chladni-figures",
       "2026/sliding-tab-navigation"
     ],
     "2024/music-to-program-to-10": [
@@ -682,6 +684,7 @@
     ],
     "2026/pantone-is-not-a-hex-code": [
       "2023/pantones-color-of-the-year-peach-fuzz-in-css",
+      "2027/interactive-chladni-figures",
       "2021/csp-vs-syntax-highlighting-in-gohugo"
     ],
     "2026/pinning-github-actions-to-commit-hashes": [
@@ -695,12 +698,17 @@
     "2026/sliding-tab-navigation": [
       "2023/back-to-top-without-javascript",
       "2025/scroll-margin-top-property-in-css",
-      "2023/refactoring-my-screenshot-script"
+      "2027/interactive-chladni-figures"
     ],
     "2026/stop-tracking-files-ignored-by-gitignore": [
       "2024/howto-delete-all-files-ignored-by-git",
       "2026/find-out-which-gitignore-rule-is-ignoring-a-file",
       "2023/removing-all-local-and-remote-tags-in-git"
+    ],
+    "2027/interactive-chladni-figures": [
+      "2026/sliding-tab-navigation",
+      "2024/kurzschnitte-ii-8",
+      "2026/pantone-is-not-a-hex-code"
     ]
   }
 }

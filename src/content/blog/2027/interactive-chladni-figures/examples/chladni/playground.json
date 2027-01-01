@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "chladni",
+  "title": "Chladni figure explorer",
+  "description": "Change the mode numbers and probe X and Y to explore the zero lines of a standing wave.",
+  "runtime": "vanilla",
+  "entry": "index.html",
+  "activeFile": "field.js",
+  "state": "playground-state.json",
+  "controls": "controls.json",
+  "hooks": ["#plate", "#readout", "#notice"],
+  "files": [
+    { "path": "index.html" },
+    { "path": "styles.css" },
+    { "path": "field.js" },
+    { "path": "index.js" },
+    { "path": "playground-state.json" }
+  ]
+}

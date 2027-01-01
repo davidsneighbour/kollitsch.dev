@@ -1,0 +1,77 @@
+---
+fmContentType: blog
+title: Drawing Chladni figures with JavaScript
+description: "Explore the nodal patterns of standing waves on a square plate: change the mode numbers, probe coordinates, and read the JavaScript that draws them on a canvas."
+summary: "Sand on a vibrating metal plate sorts itself into surprisingly tidy patterns. A few cosine terms are enough to draw similar lines on a canvas. Change the numbers in the editable example and see how the JavaScript behind it works."
+date: 2027-01-01T19:55:58+07:00
+tags:
+  - javascript
+  - mathematics
+  - code-playground
+cover:
+  src: postimages/postimage-for-interactive-chladni-figures.jpg
+  type: image
+  title: "Modes 5 and 12, drawn with 420,000 grains of computed sand"
+  alt: "Pale grains of sand on a dark metal plate form a symmetrical pattern of crossing lines, circles, and rounded triangles."
+---
+
+import CodePlayground from "@components/content/sourcecode/CodePlayground.astro";
+
+Put some sand on a metal plate, pull a violin bow along the edge, and ignore the noise for a moment. The sand starts to jump around, and if you hit the right pitch it sorts itself into crosses, circles, loops, or a whole network of curved lines. Those things are called Chladni figures and they look far too tidy for something made by randomly shaking sand around - but they are.
+
+The German physicist and musician [Ernst Chladni](https://en.wikipedia.org/wiki/Ernst_Chladni) devoted much of his work to understanding sound. Building on experiments by Robert Hooke a century earlier, he systematically explored the patterns created by vibrating plates and published his findings in 1787 in *Entdeckungen &uuml;ber die Theorie des Klanges* (Discoveries in the Theory of Sound). The [original illustrations in The Public Domain Review](https://publicdomainreview.org/collection/chladni-figures-1787) look almost like a collection of geometric ornaments, but each figure records the behaviour of a vibrating surface.
+
+And you don't need the plate or the bow to play with them though. A canvas and a bit of JavaScript will do (and your neighbours will thank you).
+
+## How to make sound visible
+
+You can recreate the experiment with a thin, flat metal plate secured at its centre, a light sprinkling of fine sand, and a rosined violin bow. Draw the bow across the edge of the plate to set it vibrating. A modern version uses a mechanical vibrator connected to a signal generator instead, so you can adjust the driving frequency until the plate resonates.
+
+At a resonant frequency, the plate vibrates in a characteristic standing-wave pattern. Some parts of the surface move up and down while neighbouring regions may move in the opposite direction. Along the boundaries between them are *nodal lines*, where the displacement of the plate is zero in that vibration mode. Sand bounces away from the moving areas and accumulates along these relatively still lines.
+
+Change the frequency or the way the plate is supported, and a different pattern may emerge. The shape, thickness, and material of the plate also influence which vibration modes are possible. [Harvard's Chladni plate demonstration](https://sciencedemonstrations.fas.harvard.edu/presentations/chladni-plates) shows how this works with plates of different shapes.
+
+## Where physics meets mathematics
+
+The sand traces something mathematicians can describe without any sand at all: the points where the amplitude of a standing wave is zero.
+
+Chladni's experiments helped prompt research into the mathematics of elasticity. After he demonstrated them in Paris, the French Academy of Sciences offered a prize for a mathematical theory of vibrating elastic surfaces. In 1816, [Sophie Germain](https://mathshistory.st-andrews.ac.uk/Biographies/Germain/) won the prize for her work on the problem.
+
+We can also work in reverse: start with a simplified wave expression and draw the points where it approaches zero. With a canvas, a few cosine terms, and two adjustable mode numbers, we can explore the geometry in JavaScript without a violin bow.
+
+<CodePlayground leaf="2027/interactive-chladni-figures" example="chladni" headingLevel={2} fitPreview />
+
+## From a wave to a pattern
+
+The example uses the following expression for a signed wave amplitude at a point:
+
+```js
+Math.cos(n * x) * Math.cos(m * y)
+  - Math.cos(m * x) * Math.cos(n * y)
+```
+
+The bright lines appear where the absolute value of the result is close to zero. Rather than drawing each curve explicitly, we evaluate the expression for each pixel. The line thickness control changes how close to zero a pixel must be to appear bright.
+
+The numbers `n` and `m` determine the spatial frequencies of the two cosine products. Try these pairs:
+
+- [1 and 2](#chladni.n=1&chladni.m=2)
+- [1 and 4](#chladni.n=1&chladni.m=4)
+- [3 and 5](#chladni.n=3&chladni.m=5)
+- [5 and 6](#chladni.n=5&chladni.m=6)
+- [4 and 7](#chladni.n=4&chladni.m=7)
+
+Swap the two numbers. The sign of the expression reverses, but the zero lines stay in the same places. Set both numbers to the same value and the expression cancels everywhere.
+
+## Exploring the coordinates
+
+The X and Y controls position a crosshair on the plate and report the wave amplitude at that point. Both coordinates are expressed in multiples of pi, with the centre at zero. They don't change the pattern: the mode numbers do that.
+
+The visible extent control zooms in and out. The crosshair stays at the same mathematical point, even when that point falls outside the displayed region. Switch on the signed wave view to distinguish the positive and negative regions, or invert the image to see dark lines against a light background.
+
+## What this model leaves out
+
+This is a visualisation of the zero set of a chosen standing-wave expression, not a numerical simulation of an elastic plate. It does not calculate resonant frequencies, material properties, boundary conditions, or the movement of individual sand grains. A real plate can produce different patterns depending on how it is supported and excited.
+
+## About the example
+
+The controls change an ordinary JSON state file. The browser evaluates the same function for the picture and the coordinate readout, and the canvas draws the result without external libraries. Edit the source to change the formula, or copy a settings link to return to a particular pattern.

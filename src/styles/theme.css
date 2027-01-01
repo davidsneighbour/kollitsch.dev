@@ -732,6 +732,11 @@
       @apply my-8;
     }
 
+    /* A formula on its own line; a wide one scrolls inside the column. */
+    .katex:has(> math[display="block"]) {
+      @apply my-8 block overflow-x-auto py-1;
+    }
+
     .expressive-code {
       max-width: 100%;
     }

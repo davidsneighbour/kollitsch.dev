@@ -15,13 +15,18 @@ The plugin is wired into the Markdown processor in `astro.config.ts` alongside
 
 ```ts
 processor: unified({
-  remarkPlugins: [remarkKbdNested, remarkDefinitionList, remarkDnbTypography],
+  remarkPlugins: [
+    remarkFormulas,
+    remarkKbdNested,
+    remarkDefinitionList,
+    remarkDnbTypography,
+  ],
   remarkRehype: { handlers: { ...defListHastHandlers } },
 }),
 ```
 
 The transform visits only mdast `text` nodes. Inline code, fenced code, block
-HTML, raw HTML tags/attributes, and frontmatter are separate nodes and are
+HTML, formulas, raw HTML tags/attributes, and frontmatter are separate nodes and are
 intentionally not changed. Text between inline HTML tags still counts as
 normal paragraph text and receives the same typography replacements as
 surrounding prose.

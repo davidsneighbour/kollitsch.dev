@@ -48,6 +48,12 @@ We can also work in reverse: start with a simplified wave expression and draw th
 
 The example uses the following expression for a signed wave amplitude at a point:
 
+$$
+\cos(nx)\,\cos(my) - \cos(mx)\,\cos(ny)
+$$
+
+In JavaScript, it looks like this:
+
 ```js
 Math.cos(n * x) * Math.cos(m * y)
   - Math.cos(m * x) * Math.cos(n * y)

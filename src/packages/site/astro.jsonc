@@ -26,6 +26,10 @@
     "js-yaml": "5.6.1",
     "remark-definition-list": "2.0.1",
     "remark-kbd-nested": "0.6.1",
+    // Formulas in posts: `remark-math` parses `$$`, `rehype-katex` renders
+    // MathML at build time. See documentation/content/formulas.md.
+    "remark-math": "6.0.0",
+    "rehype-katex": "7.0.1",
     "tailwindcss": "4.3.5",
     "unist-util-visit": "5.2.0",
     "vite-plugin-devtools-json": "1.1.2",

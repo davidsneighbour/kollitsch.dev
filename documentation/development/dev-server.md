@@ -29,7 +29,7 @@ The supervisor runs `node node_modules/astro/bin/astro.mjs dev --port 4321 --ign
 | New `.ts`, `.tsx`, `.astro`, `.css`, `.js`, or `.mjs` file below `src/` | Yes. Vite sometimes misses additions. |
 | New content entry in `src/content/blog/` or `src/content/tags/` | No. Astro picks it up. |
 | Any change in `src/data/`, `src/config/`, or `src/scripts/build/` | Yes. |
-| Change to a file that `astro.config.ts` imports from `src/utils/` (`markdown-typography.ts`, `rehype-archive-links.ts`, `rehype-heading-anchors.ts`) | Yes. |
+| Change to a file that `astro.config.ts` imports from `src/utils/` (`markdown-math.ts`, `markdown-typography.ts`, `rehype-archive-links.ts`, `rehype-heading-anchors.ts`) | Yes. |
 | Change to `astro.config.ts`, `ec.config.mjs`, `tsconfig.json`, `biome.jsonc`, `package.json`, `.env`, `.env.*`, `tailwind.config.*`, or `postcss.config.*` | Yes. |
 | `touch RESTART` in the project root | Yes, both servers. |
 

@@ -647,6 +647,10 @@ In dark mode, headings across the site use `heading-dark` (`text-primary-500`) s
 
 In light mode, prose headings inherit the surrounding reading colour instead of forcing an independent accent, white, or black. The Changa display face already carries enough hierarchy; colour should come from the parent context unless a component has a specific semantic reason to override it.
 
+### Formulas
+
+A formula in a post is native MathML in the reading text colour and size, drawn with the mathematics font of the system. A formula on its own line is centred, without a card, border, or background, with the same `my-8` vertical space as a prose `<hr>`. A formula wider than the column scrolls sideways inside it.
+
 ### Long-post way-finding
 
 * **Cover:** the single post cover is 2:1 and 21:9 from the `lg` breakpoint, so the first paragraph starts higher on wide screens. The breadcrumb sits between the cover and the title.

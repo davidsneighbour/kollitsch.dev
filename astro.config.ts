@@ -23,6 +23,7 @@ import {
   mergeRedirects,
   type RedirectMap,
 } from './src/utils/redirects.ts';
+import { rehypeFormulas, remarkFormulas } from './src/utils/markdown-math.ts';
 import { remarkDnbTypography } from './src/utils/markdown-typography.ts';
 import { rehypeArchiveLinks } from './src/utils/rehype-archive-links.ts';
 import { rehypeHeadingAnchors } from './src/utils/rehype-heading-anchors.ts';
@@ -136,11 +137,22 @@ export default defineConfig({
     mdx(), react()],
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkKbdNested, remarkDefinitionList, remarkDnbTypography],
+      // Formulas: see documentation/content/formulas.md.
+      remarkPlugins: [
+        remarkFormulas,
+        remarkKbdNested,
+        remarkDefinitionList,
+        remarkDnbTypography,
+      ],
       // Marks web.archive.org snapshot links with the Internet Archive icon.
       // Heading ids are added first (Astro would add them only after user
       // plugins) so the section anchors can link to them.
-      rehypePlugins: [rehypeArchiveLinks, rehypeHeadingIds, rehypeHeadingAnchors],
+      rehypePlugins: [
+        rehypeFormulas,
+        rehypeArchiveLinks,
+        rehypeHeadingIds,
+        rehypeHeadingAnchors,
+      ],
       // Blank-line-separated `Term`/`: Definition` pairs stay one <dl>; a
       // definition list only ends where a non-definition block begins.
       remarkRehype: { handlers: { ...defListHastHandlers } },

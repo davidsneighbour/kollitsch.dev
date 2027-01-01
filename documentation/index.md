@@ -6,7 +6,7 @@ conventions.
 Use the sidebar to browse by area.
 
 Key content references include [Frontmatter](content/frontmatter.md),
-[Tags](content/tags.md), [archived links](content/archived-links.md), draft visibility, feed headers,
+[Tags](content/tags.md), [archived links](content/archived-links.md), [formulas](content/formulas.md), draft visibility, feed headers,
 [component development](development/components.md),
 [the maintenance skill](development/maintenance.md),
 [release scripts](setup/release.md), [deployment](setup/deployment.md), and

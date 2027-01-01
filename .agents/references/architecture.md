@@ -21,7 +21,7 @@ Query helpers live in `src/utils/content.ts` (`getHomepagePosts`, `paginateBlogP
 
 ## Markdown extensions
 
-`astro.config.ts` wires `remark-kbd-nested` (nested `<kbd>` shortcuts), `remark-definition-list` (PHP-Markdown-Extra definition lists), and the local `remarkDnbTypography` plugin (`src/utils/markdown-typography.ts`, Hugo-style `--`/`---` dash shortcuts, see `documentation/development/markdown-typography.md`) into `markdown.processor`.
+`astro.config.ts` wires `remark-kbd-nested` (nested `<kbd>` shortcuts), `remark-definition-list` (PHP-Markdown-Extra definition lists), and the local `remarkDnbTypography` plugin (`src/utils/markdown-typography.ts`, Hugo-style `--`/`---` dash shortcuts, see `documentation/development/markdown-typography.md`) into `markdown.processor`. `remark-math` and `rehype-katex` (`src/utils/markdown-math.ts`) render `$$` formulas as MathML (see `documentation/content/formulas.md`).
 
 ## Styling
 

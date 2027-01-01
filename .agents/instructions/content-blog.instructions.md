@@ -43,6 +43,8 @@ Consecutive `Term`/`: Definition` pairs separated by a single blank line stay in
 
 `--` and `---` are converted to dashes by `remarkDnbTypography` (see `documentation/development/markdown-typography.md`).
 
+Write mathematical formulas in LaTeX between `$$` delimiters (see `documentation/content/formulas.md`). A single `$` is plain text.
+
 ## Embeds
 
 Before adding or changing a YouTube video, read `.agents/references/youtube-embed.md`.

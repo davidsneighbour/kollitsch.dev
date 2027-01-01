@@ -16,7 +16,7 @@ colors:
   surface: "oklch(98.8% 0.003 106.5deg)"
   surface-dark: "oklch(15.3% 0.006 107.1deg)"
   surface-raised: "#ffffff"
-  surface-raised-dark: "oklch(27.5% 0.011 216.9deg)"
+  surface-raised-dark: "oklch(14.8% 0.004 107.1deg)"
   # Text - `grey-*` scale (sourced from Tailwind's `mist`, a blue-leaning
   # neutral), mapped once for both light and dark mode - not redefined per theme
   on-surface: "oklch(45% 0.017 213.2deg)"
@@ -463,7 +463,7 @@ In light mode: the page surface is warm off-white (`surface`). Raised elements s
 
 In dark mode: shadow-based elevation is replaced entirely with **subtle outlines and rings** rather than box-shadows.
 
-**Article/feed cards (`Preview.astro`, `Tag.astro`, `CardLink.astro`) use theme-aware surfaces rather than independent grays.** `Preview.astro` uses the semantic `card` token in both modes (`bg-card text-card-foreground`, `dark:text-gray-200`). Its background is opaque (`gray-950` in dark mode) because the mesh background must not show through it (`data-obscures-mesh`, see `documentation/components/gimmicks/mesh.md`). `Tag.astro` uses the same surface recipe as `Preview.astro` (issue #2302). `CardLink.astro` still uses the older `bg-white/5` (light) / `dark:bg-black/20` (dark) opacity-overlay recipe until it gets its own visual pass. `Preview.astro` and `Tag.astro` add `shadow-sm` in light mode and remove it in dark mode, and both add a `ring-1 ring-gray-900/10 dark:ring-gray-100/10` for definition; `CardLink.astro` instead keeps a light-mode `shadow-sm` and swaps to `dark:outline dark:-outline-offset-1 dark:outline-white/10` in dark mode.
+**Article/feed cards (`Preview.astro`, `Tag.astro`, `CardLink.astro`) use theme-aware surfaces rather than independent grays.** `Preview.astro` uses the semantic `card` token in both modes (`bg-card text-card-foreground`, `dark:text-gray-200`). Its background is opaque (`surface-raised-dark` in dark mode: as dark as `gray-950`, but in the olive hue of the page, because the blue-leaning `gray-950` looked blue beside it; site owner decision, 1 January 2027, issue #2352) because the mesh background must not show through it (`data-obscures-mesh`, see `documentation/components/gimmicks/mesh.md`). `Tag.astro` uses the same surface recipe as `Preview.astro` (issue #2302). `CardLink.astro` still uses the older `bg-white/5` (light) / `dark:bg-black/20` (dark) opacity-overlay recipe until it gets its own visual pass. `Preview.astro` and `Tag.astro` add `shadow-sm` in light mode and remove it in dark mode, and both add a `ring-1 ring-gray-900/10 dark:ring-gray-100/10` for definition; `CardLink.astro` instead keeps a light-mode `shadow-sm` and swaps to `dark:outline dark:-outline-offset-1 dark:outline-white/10` in dark mode.
 
 Hover states for interactive surfaces (cards, list items) use a small opacity step-up rather than shadow changes. Motion is handled by `transition-colors duration-300 ease-in-out`.
 
@@ -486,7 +486,7 @@ Do not mix `rounded-lg` and `rounded-xl` on the same container and its child. Ar
 Cards are the primary content container for blog post previews, link lists, and media items.
 
 * Light: `bg-card`, `text-card-foreground`, `rounded-lg`, subtle `shadow-sm`, `hover:bg-white`
-* Dark: `bg-black/20` (an opacity overlay of the page background, not a fixed colour), `text-gray-200`, no shadow, `ring-gray-100/10`, `hover:bg-black/30`. `Preview.astro` and `Tag.astro` are the exceptions: an opaque `bg-card` (`gray-950`) with `hover:bg-gray-900`, one small step lighter. The hover background stays clearly darker than the `gray-700` heading rule, so the rule under the card title stays visible on hover.
+* Dark: `bg-black/20` (an opacity overlay of the page background, not a fixed colour), `text-gray-200`, no shadow, `ring-gray-100/10`, `hover:bg-black/30`. `Preview.astro` and `Tag.astro` are the exceptions: an opaque `bg-card` (`surface-raised-dark`) with `hover:bg-olive-900`, one small step lighter. The hover background stays clearly darker than the `gray-700` heading rule, so the rule under the card title stays visible on hover.
 * `Preview.astro` and `Tag.astro` render cover media edge-to-edge inside the card surface; the text region carries its own padding
 * `Preview.astro` ends with one `text-sm` line in `gray-600` (`gray-300` in dark mode): the date, and one tag as plain text without `#` (the series, otherwise the topic with the most posts). The listing has two columns from 640px, also on large screens, so that the cards stay wide enough for their summaries. It sits at the bottom of the card, so the dates of a row line up
 * A card for a post with a video cover shows the poster of the video with a `Video` badge in the bottom left corner. The badge has the same treatment as the draft badge

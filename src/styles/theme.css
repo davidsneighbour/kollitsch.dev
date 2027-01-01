@@ -390,7 +390,7 @@
 [data-theme="dark"] {
   --background: var(--color-olive-950); /* surface-dark */
   --foreground: var(--color-gray-200); /* on-surface-dark */
-  --card: var(--color-gray-950); /* surface-raised-dark */
+  --card: oklch(14.8% 0.004 107.1deg); /* surface-raised-dark: as dark as gray-950, in the olive hue of the page */
   --card-foreground: var(--color-gray-200);
   --popover: color-mix(in oklch, var(--background) 88%, #ffffff 12%);
   --popover-foreground: var(--color-gray-200);

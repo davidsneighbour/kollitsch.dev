@@ -39,7 +39,7 @@ All commands are run from the root of the project, from a terminal:
 | Command | Action |
 | :--- | :--- |
 | `npm install` | Install dependencies and create cached files. |
-| `npx astro dev` | Start local dev server at `https://localhost:4321`. |
+| `npx astro dev` | Start local dev server at `https://192.168.1.201:4321`. |
 | `npx astro build` | Build production site to `./dist/`. |
 | `npx astro preview` | Preview the build locally, before deploying. |
 | `npm run lint:lychee` | Check links with Lychee. |

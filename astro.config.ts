@@ -16,6 +16,7 @@ import devtoolsJson from 'vite-plugin-devtools-json';
 import redirects from './src/data/redirects.json' with { type: 'json' };
 import { buildHooks } from "./src/scripts/build/build-hooks.ts";
 import { cssTargetsFromBrowserslist } from "./src/scripts/build/css-target.ts";
+import { reachableDevUrls } from "./src/scripts/build/reachable-dev-urls.ts";
 import browserslist from "browserslist";
 import {
   collectBlogAliasRedirectsFromFiles,
@@ -169,6 +170,7 @@ export default defineConfig({
     plugins: [
       ...(hasMkcertCert ? [] : [basicSsl()]),
       devtoolsJson(),
+      reachableDevUrls(),
       tailwindcss(),
     ],
     resolve: {

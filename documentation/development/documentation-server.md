@@ -11,24 +11,20 @@ npm run dev:site
 npm run dev:docs
 ```
 
-By default the server listens on all network interfaces (`0.0.0.0`), matching
-the Astro dev server's `server: { host: true }` setting, so it's reachable
-from other devices on the local network as well as `http://127.0.0.1:4322/`.
-The startup log lists every reachable address, including LAN IPs. Restrict it
-to localhost only with `--host 127.0.0.1` or `DOCS_HOST=127.0.0.1`.
+By default the server listens only on `192.168.1.201`, the same address as the Astro dev server (`server.host` in `astro.config.ts`), so `http://127.0.0.1:4322/` refuses the connection. The startup log lists every reachable address. Use another address with `--host` or `DOCS_HOST`, for example `--host 127.0.0.1` for localhost only or `--host 0.0.0.0` for all interfaces.
 
 `documentation/index.md` is served as the landing page. Other Markdown files
 are served from their documentation-relative paths, so
 `documentation/typography.md` is available at:
 
 ```text
-http://127.0.0.1:4322/typography.md
+http://192.168.1.201:4322/typography.md
 ```
 
 Routes without the `.md` extension also work:
 
 ```text
-http://127.0.0.1:4322/typography
+http://192.168.1.201:4322/typography
 ```
 
 The server renders Markdown with the same core libraries already used by the
@@ -63,6 +59,6 @@ node src/scripts/documentation-server.ts --host 127.0.0.1 --port 4332
 ## Opening both dev servers in a browser
 
 `npm run dev:open` opens two browser tabs: the Astro dev server
-(`https://localhost:4321`) and the documentation server
-(`http://127.0.0.1:4322`). It only opens tabs; it does not start either
+(`https://192.168.1.201:4321`) and the documentation server
+(`http://192.168.1.201:4322`). It only opens tabs; it does not start either
 server, so run `npm run dev` first.

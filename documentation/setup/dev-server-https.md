@@ -6,7 +6,9 @@ updated: 2026-09-16T00:00:00+07:00
 ---
 
 The Astro dev server (`npm run dev:site`, part of `npm run dev`) always runs over HTTPS at
-`https://localhost:4321`.
+`https://192.168.1.201:4321`.
+
+The server listens only on `192.168.1.201` (`server.host` in `astro.config.ts`), so `https://localhost:4321` refuses the connection. Vite adds every hostname in the certificate to the URLs it prints at start-up. The `reachableDevUrls()` plugin in [`src/scripts/build/reachable-dev-urls.ts`](../../src/scripts/build/reachable-dev-urls.ts) removes the URLs that are not on the configured host. With `--host 127.0.0.1` or `--host 0.0.0.0`, the output follows that host.
 
 Port `4321` is the normal Astro dev-server port. Do not bind unrelated preview servers, Playwright `webServer` processes, or ad-hoc static servers to that port. Temporary HTTP servers used for inspecting built output should use ports in the `4400` to `4499` range, for example `npx serve dist --listen 4400`.
 

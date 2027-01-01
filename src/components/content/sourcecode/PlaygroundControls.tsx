@@ -19,6 +19,7 @@ export interface PlaygroundControlsProps {
   /** Disables every control, for example while the state file is invalid. */
   disabled: boolean;
   onChange: (id: string, value: PlaygroundValue) => void;
+  className?: string | undefined;
 }
 
 const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
@@ -148,7 +149,7 @@ function ColourField({
         aria-describedby={describedBy}
         className={cn(
           fieldHeight,
-          'w-10 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-0.5 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
+          'w-10 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-0.5 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
         )}
         onChange={(event) => onCommit(event.target.value.toLowerCase())}
       />
@@ -185,6 +186,7 @@ export function PlaygroundControls({
   state,
   disabled,
   onChange,
+  className,
 }: PlaygroundControlsProps): ReactElement | null {
   const renderControl = (control: PlaygroundControl): ReactElement => {
     const id = `${idPrefix}-${control.id}`;
@@ -233,7 +235,7 @@ export function PlaygroundControls({
                 aria-describedby={helpId}
                 className={cn(
                   fieldHeight,
-                  'min-w-0 flex-1 cursor-pointer accent-primary-700 disabled:cursor-not-allowed dark:accent-primary-500',
+                  'min-w-0 flex-1 cursor-pointer rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring accent-primary-700 disabled:cursor-not-allowed dark:accent-primary-500',
                 )}
                 onChange={(event) =>
                   onChange(control.id, Number(event.target.value))
@@ -280,7 +282,7 @@ export function PlaygroundControls({
               role="switch"
               aria-checked={checked}
               aria-describedby={helpId}
-              className="group inline-flex w-fit items-center gap-3 min-h-8 rounded-md text-sm text-foreground pointer-coarse:min-h-11 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
+              className="group inline-flex w-fit items-center gap-3 min-h-8 rounded-md text-sm text-foreground pointer-coarse:min-h-11 outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-50"
               onClick={() => onChange(control.id, !checked)}
             >
               <span
@@ -315,7 +317,7 @@ export function PlaygroundControls({
               aria-pressed={pressed}
               aria-describedby={helpId}
               className={cn(
-                'inline-flex h-8 pointer-coarse:h-11 w-fit items-center rounded-md border px-3 text-sm outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 motion-reduce:transition-none',
+                'inline-flex h-8 pointer-coarse:h-11 w-fit items-center rounded-md border px-3 text-sm outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-50 motion-reduce:transition-none',
                 pressed
                   ? 'border-primary-700 bg-primary-700 text-white dark:border-primary-500 dark:bg-primary-500 dark:text-gray-950'
                   : 'border-input text-foreground hover:bg-black/5 dark:hover:bg-white/5',
@@ -333,7 +335,10 @@ export function PlaygroundControls({
 
   if (controls.length === 0) return null;
   return (
-    <fieldset disabled={disabled} className="grid min-w-0 gap-6">
+    <fieldset
+      disabled={disabled}
+      className={cn('grid min-w-0 gap-6', className)}
+    >
       <legend className="sr-only">Example controls</legend>
       {groupControls(controls, state).map((group) => {
         // Colour fields are narrow, so more than two fit in a row.

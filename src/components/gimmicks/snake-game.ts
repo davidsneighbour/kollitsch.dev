@@ -186,7 +186,7 @@ const DIALOG_HTML = `
     <p id="snake-title" class="m-0"><span class="text-gray-600 dark:text-gray-400">patrick@dnb:~$</span> snake</p>
     <button type="button" data-snake-close class="-mr-2 min-h-11 cursor-pointer rounded-sm px-2 text-primary-700 underline underline-offset-4 hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:text-primary-600 dark:hover:text-primary-400 dark:focus-visible:outline-primary-500">exit</button>
   </div>
-  <canvas data-snake-canvas tabindex="0" role="img" aria-label="Snake playing field" class="block aspect-square w-[min(80vw,24rem)] touch-none rounded-md bg-black/5 text-primary-700 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-white/5 dark:text-primary-500"></canvas>
+  <canvas data-snake-canvas tabindex="0" role="img" aria-label="Snake playing field" class="block aspect-square w-[min(80vw,24rem)] touch-none rounded-md bg-black/5 text-primary-700 outline-none focus-visible:ring-3 focus-visible:ring-ring dark:bg-white/5 dark:text-primary-500"></canvas>
   <span data-snake-food hidden class="text-gray-900 dark:text-gray-100"></span>
   <p data-snake-status aria-live="polite" class="mt-3 mb-0 whitespace-pre-wrap"></p>
   <p class="mt-1 mb-0 max-w-[min(80vw,24rem)] text-gray-600 dark:text-gray-400">arrows or wasd to steer, or swipe. space to start or pause. esc to close.</p>

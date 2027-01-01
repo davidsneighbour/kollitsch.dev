@@ -16,7 +16,7 @@ function simulate(brightness: number, warmth: number) {
   const document = {
     querySelector: (selector: string) => selector === '#simulation' ? swatch : result,
   };
-  runInNewContext(script, { document, state: { brightness, warmth } });
+  runInNewContext(script, { addEventListener: () => undefined, document, state: { brightness, warmth } });
   return { swatch, result };
 }
 

@@ -202,6 +202,9 @@ function EditorSync({
   return null;
 }
 
+/** File buttons are 24px high, and 44px on touch screens. */
+const TOUCH_TARGET = 'pointer-coarse:h-11';
+
 const tabId = (idPrefix: string, path: string): string =>
   `${idPrefix}-tab-${path.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`;
 
@@ -262,8 +265,8 @@ function FileTabs({
             tabIndex={selected ? 0 : -1}
             className={
               selected
-                ? 'shrink-0 border-b-2 border-(--sp-colors-accent) px-3 py-2 font-mono text-xs text-(--sp-colors-base) outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset'
-                : 'shrink-0 border-b-2 border-transparent px-3 py-2 font-mono text-xs text-(--sp-colors-clickable) outline-none hover:text-(--sp-colors-hover) focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset'
+                ? 'shrink-0 border-b-2 border-(--sp-colors-accent) px-3 py-2 pointer-coarse:min-h-11 font-mono text-xs text-(--sp-colors-base) outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset'
+                : 'shrink-0 border-b-2 border-transparent px-3 py-2 pointer-coarse:min-h-11 font-mono text-xs text-(--sp-colors-clickable) outline-none hover:text-(--sp-colors-hover) focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset'
             }
             onClick={() => sandpack.setActiveFile(path)}
             onKeyDown={(event) => onKeyDown(event, index)}
@@ -345,55 +348,119 @@ function EditorPanel({ idPrefix }: { idPrefix: string }): ReactElement {
 
 function EditorActions({
   idPrefix,
+  meta,
   onResetFile,
   onAnnounce,
 }: {
   idPrefix: string;
+  meta: readonly PlaygroundFile[];
   onResetFile: (path: string) => void;
   onAnnounce: (message: string) => void;
 }): ReactElement {
   const { sandpack } = useSandpack();
   const path = sandpack.activeFile;
   const name = path.replace(/^\//, '');
-  const readOnly = sandpack.files[path]?.readOnly === true;
+  const file = sandpack.files[path];
+  const changed =
+    file?.code !== meta.find((candidate) => candidate.path === path)?.code;
+  const [copied, setCopied] = useState(false);
+  /** The file whose reset waits for a confirmation. */
+  const [resetting, setResetting] = useState<string | null>(null);
+  const confirming = resetting === path;
+  const copyRef = useRef<HTMLButtonElement>(null);
+  const resetRef = useRef<HTMLButtonElement>(null);
+  const discardRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  useEffect(() => {
+    if (confirming) discardRef.current?.focus();
+  }, [confirming]);
+
+  const cancel = (): void => {
+    setResetting(null);
+    requestAnimationFrame(() => resetRef.current?.focus());
+  };
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-t border-border px-3 py-2">
-      <Button
-        type="button"
-        variant="outline"
-        size="xs"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(
-              sandpack.files[path]?.code ?? '',
-            );
-            onAnnounce(`Copied ${name}.`);
-          } catch {
-            onAnnounce(
-              `Could not copy ${name}. Select the code and copy it manually.`,
-            );
-          }
-        }}
-      >
-        Copy {name}
-      </Button>
-      {readOnly ? null : (
-        <Button
-          type="button"
-          variant="outline"
-          size="xs"
-          onClick={() => {
-            onResetFile(path);
-            onAnnounce(`Reset ${name}.`);
+      {confirming ? (
+        <span
+          className="inline-flex flex-wrap items-center gap-2 text-xs"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') cancel();
           }}
         >
-          Reset {name}
-        </Button>
+          <span>Discard your edits in {name}?</span>
+          <Button
+            ref={discardRef}
+            type="button"
+            variant="destructive"
+            size="xs"
+            className={TOUCH_TARGET}
+            onClick={() => {
+              onResetFile(path);
+              onAnnounce(`Reset ${name}.`);
+              setResetting(null);
+              // "Reset" is disabled now, so focus the button next to it.
+              requestAnimationFrame(() => copyRef.current?.focus());
+            }}
+          >
+            Discard
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            className={TOUCH_TARGET}
+            onClick={cancel}
+          >
+            Cancel
+          </Button>
+        </span>
+      ) : (
+        <>
+          <Button
+            ref={copyRef}
+            type="button"
+            variant="outline"
+            size="xs"
+            className={TOUCH_TARGET}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(file?.code ?? '');
+                setCopied(true);
+                onAnnounce(`Copied ${name}.`);
+              } catch {
+                onAnnounce(
+                  `Could not copy ${name}. Select the code and copy it manually.`,
+                );
+              }
+            }}
+          >
+            {copied ? `Copied ${name}` : `Copy ${name}`}
+          </Button>
+          {file?.readOnly === true ? null : (
+            <Button
+              ref={resetRef}
+              type="button"
+              variant="outline"
+              size="xs"
+              className={TOUCH_TARGET}
+              disabled={!changed}
+              onClick={() => setResetting(path)}
+            >
+              Reset {name}
+            </Button>
+          )}
+        </>
       )}
       <p
         id={`${idPrefix}-editor-hint`}
-        className="ml-auto text-xs text-gray-600 dark:text-gray-400"
+        className="ml-auto text-xs text-gray-600 pointer-coarse:sr-only dark:text-gray-400"
       >
         <kbd>Tab</kbd> indents. Press <kbd>Esc</kbd>, then <kbd>Tab</kbd>, to
         leave the editor.
@@ -461,6 +528,7 @@ function PlaygroundEditor({
       <FileTabs idPrefix={idPrefix} paths={options.visibleFiles} />
       <EditorPanel idPrefix={idPrefix} />
       <EditorActions
+        meta={meta}
         idPrefix={idPrefix}
         onResetFile={onResetFile}
         onAnnounce={onAnnounce}

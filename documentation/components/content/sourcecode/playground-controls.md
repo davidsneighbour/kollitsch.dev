@@ -2,7 +2,7 @@
 title: PlaygroundControls
 tags: []
 created: 2026-11-06T10:00:00+07:00
-updated: 2027-01-01T20:45:00+07:00
+updated: 2027-01-01T21:30:00+07:00
 ---
 
 Renders the typed controls of a code playground from its `controls.json`, so readers can change an example without editing code.
@@ -24,6 +24,7 @@ Renders the typed controls of a code playground from its `controls.json`, so rea
 | `state` | `PlaygroundState` | required | Last valid state; the controls always show these values |
 | `disabled` | `boolean` | required | Disables the whole `<fieldset>` |
 | `onChange` | `(id: string, value: PlaygroundValue) => void` | required | Called with the control id and its new value |
+| `className` | `string` | none | Extra classes for the outer `<fieldset>` |
 
 ## Usage
 
@@ -51,4 +52,5 @@ import { PlaygroundControls } from './PlaygroundControls.tsx';
 - `switch`: a `button` with `role="switch"` and `aria-checked`.
 - `toggle`: a `button` with `aria-pressed`.
 - A control with `when` is shown only while that switch is on. Help texts are linked with `aria-describedby`.
+- Sliders, switches, and fields show the solid 3px `ring-ring` focus ring.
 - Field styling copies the canonical `Input` recipe from `src/components/forms/input.tsx`; selected states use `primary-700` (light) and `primary-500` (dark).

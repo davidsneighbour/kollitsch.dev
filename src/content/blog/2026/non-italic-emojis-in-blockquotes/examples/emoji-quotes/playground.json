@@ -23,7 +23,8 @@
       "path": "index.js"
     },
     {
-      "path": "playground-state.json"
+      "path": "playground-state.json",
+      "hidden": true
     }
   ]
 }

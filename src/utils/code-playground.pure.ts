@@ -456,6 +456,13 @@ export const PREVIEW_CSP = [
 export const PREVIEW_MESSAGE_SOURCE = 'code-playground-preview';
 export const HOST_MESSAGE_SOURCE = 'code-playground-host';
 
+/**
+ * Window event that carries changed settings into a running demo, as
+ * `event.detail`. A demo that applies them calls `preventDefault()`; otherwise
+ * the preview is rebuilt with the new state file.
+ */
+export const SETTINGS_EVENT = 'playgroundsettings';
+
 /** Upper bound for a single reported error message. */
 export const MAX_PREVIEW_MESSAGE_LENGTH = 500;
 
@@ -512,7 +519,8 @@ export interface PreviewDocumentOptions {
 
 export type PreviewMessage =
   | { kind: 'ready'; missing: string[] }
-  | { kind: 'error'; message: string }
+  | { kind: 'error'; message: string; file?: string; line?: number }
+  | { kind: 'unhandled' }
   | { kind: 'height'; height: number };
 
 /** Escapes text so it cannot close the surrounding raw-text element. */
@@ -551,6 +559,7 @@ function bridgeScript(options: PreviewDocumentOptions): string {
     maxHeight: MAX_PREVIEW_HEIGHT,
     origin: options.parentOrigin,
     revision: options.revision,
+    settings: SETTINGS_EVENT,
     source: PREVIEW_MESSAGE_SOURCE,
   };
   return `(() => {
@@ -561,12 +570,21 @@ function bridgeScript(options: PreviewDocumentOptions): string {
       parent.postMessage({ source: c.source, instance: c.instance, revision: c.revision, ...detail }, c.origin);
     } catch {}
   };
+  // Imported modules are data: URLs; the import map knows their file names.
+  const fileOf = (url) => {
+    if (!url || !url.startsWith('data:')) return undefined;
+    try {
+      const { imports } = JSON.parse(document.querySelector('script[type="importmap"]').textContent);
+      const name = Object.keys(imports).find((key) => imports[key] === url);
+      return name && name.slice(1);
+    } catch {}
+  };
   const text = (value) => String(value).slice(0, c.max);
   addEventListener('error', (event) => {
     // A browser notice about a postponed resize callback, not a fault in the code.
     if (/^ResizeObserver loop/.test(event.message || '')) return;
     if (event instanceof ErrorEvent) {
-      send({ kind: 'error', message: text(event.message || 'Unknown error') });
+      send({ kind: 'error', message: text(event.message || 'Unknown error'), file: fileOf(event.filename), line: event.lineno || undefined });
     } else if (event.target && event.target !== window) {
       const target = event.target;
       send({ kind: 'error', message: text('Failed to load <' + String(target.tagName || 'resource').toLowerCase() + '>') });
@@ -592,6 +610,13 @@ function bridgeScript(options: PreviewDocumentOptions): string {
       });
     }).observe(root);
   });
+  let settings;
+  const applySettings = () => {
+    if (!settings) return;
+    const detail = settings;
+    settings = undefined;
+    if (dispatchEvent(new CustomEvent(c.settings, { cancelable: true, detail }))) send({ kind: 'unhandled' });
+  };
   addEventListener('message', (event) => {
     const data = event.data;
     if (event.source !== parent || !data || data.source !== c.host || data.instance !== c.instance) return;
@@ -599,6 +624,14 @@ function bridgeScript(options: PreviewDocumentOptions): string {
       document.documentElement.toggleAttribute('data-playground-hidden', data.visible !== true);
     } else if (data.kind === 'theme' && (data.theme === 'light' || data.theme === 'dark')) {
       document.documentElement.setAttribute('data-playground-theme', data.theme);
+    } else if (data.kind === 'settings') {
+      // One update per frame, with the latest values. Browsers pause frames
+      // in a preview outside the window, so a timer stands in for them.
+      if (!settings) {
+        requestAnimationFrame(applySettings);
+        setTimeout(applySettings, 100);
+      }
+      settings = data.state;
     } else if (data.kind === 'font' && typeof data.url === 'string') {
       new FontFace('Exo 2 Variable', 'url("' + data.url + '")', { weight: '100 900' })
         .load().then((face) => document.fonts.add(face), () => {});
@@ -763,6 +796,28 @@ export function buildPreviewDocument(options: PreviewDocumentOptions): string {
 }
 
 /**
+ * Finds the example file behind a line of the preview document, for errors in
+ * inlined scripts. Returns `null` for lines outside an inlined file.
+ */
+export function locatePreviewLine(
+  html: string,
+  line: number,
+): { file: string; line: number } | null {
+  const lines = html.split('\n');
+  for (let index = Math.min(line, lines.length) - 1; index >= 0; index -= 1) {
+    const text = lines[index] ?? '';
+    // The closing tag of an inlined file stands at the start of its own line.
+    if (index < line - 1 && /^<\/(?:script|style)>/.test(text)) return null;
+    const file = text.match(
+      /<(?:script|style)[^>]* data-playground-file="([^"]+)">$/,
+    )?.[1];
+    if (file)
+      return index === line - 1 ? null : { file, line: line - 1 - index };
+  }
+  return null;
+}
+
+/**
  * Validates a message received from a preview iframe. Returns `null` for
  * anything that is not a well-formed message for this instance and revision.
  */
@@ -778,6 +833,8 @@ export function readPreviewMessage(
     revision?: unknown;
     kind?: unknown;
     height?: unknown;
+    file?: unknown;
+    line?: unknown;
     message?: unknown;
     missing?: unknown;
   };
@@ -792,8 +849,13 @@ export function readPreviewMessage(
     return {
       kind: 'error',
       message: message.message.slice(0, MAX_PREVIEW_MESSAGE_LENGTH),
+      ...(typeof message.file === 'string' && {
+        file: message.file.slice(0, MAX_PREVIEW_MESSAGE_LENGTH),
+      }),
+      ...(Number.isInteger(message.line) && { line: message.line as number }),
     };
   }
+  if (message.kind === 'unhandled') return { kind: 'unhandled' };
   // A hidden preview reports a height of 0; keep the last real height then.
   if (
     message.kind === 'height' &&

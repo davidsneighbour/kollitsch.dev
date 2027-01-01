@@ -2,7 +2,7 @@
 title: CodePlayground
 tags: []
 created: 2026-11-06T10:00:00+07:00
-updated: 2027-01-01T20:45:00+07:00
+updated: 2027-01-01T21:30:00+07:00
 ---
 
 Embeds an editable HTML, CSS, and JavaScript example in a blog post, with a live sandboxed preview, typed controls, and a static source fallback.
@@ -110,7 +110,23 @@ The example JavaScript reads the state with a JSON module import and applies it,
 
 ```js
 import state from './playground-state.json' with { type: 'json' };
+
+function show(settings) {
+  // Apply every setting here.
+}
+
+show(state);
+
+// Inside the playground, changed settings arrive here. Elsewhere this never runs.
+addEventListener('playgroundsettings', (event) => {
+  event.preventDefault();
+  show(event.detail);
+});
 ```
+
+Call `preventDefault()` only when the listener applies the complete state. Without the listener the example still works, but every change restarts it.
+
+Hide the state file (`"hidden": true`) unless the post explains it, and name its values in a comment of the script, so that readers who copy the code know what to put there.
 
 ### What the component supplies, and what the example supplies
 
@@ -129,7 +145,7 @@ The example styles only its subject:
 - Colours that are the topic of the example stay fixed. Put them on an element, not on the page, and set a fixed text colour there too.
 - Do not use viewport heights (`vh`). The preview takes its height from the content.
 
-Because the controls only change the visible state file, copying the files reproduces exactly what the preview shows.
+The controls only change the state file, so the example files together reproduce what the preview shows.
 
 ## Behaviour
 
@@ -148,21 +164,25 @@ In the browser:
 - Theme: the static HTML uses the default theme of the site (dark). In the light theme, CSS hides the static preview until the first themed preview has loaded, so the reader sees an empty pane in the right colour and no dark flash. Later the host sends a `theme` message for every `theme-changed` event, so the demo keeps its state. The colour values are in `PREVIEW_THEMES` (`code-playground.pure.ts`); a unit test compares them with `DESIGN.md`.
 - Font: the preview cannot load files, so the host reads the Latin Exo 2 file after hydration and embeds it as a `data:` URL. The first preview does not wait for it: a font that arrives later is sent with a `font` message. Without the font the preview uses the system font.
 - No request goes to CodeSandbox or any other third party. Sandpack provides only the editor, tabs, and file state; its hosted bundler is never started.
-- Edits rebuild the preview after a 200 ms pause. A small bridge reports runtime errors and missing hooks to the host with `postMessage`. It leaves out the `ResizeObserver loop` notice, which browsers send as an error although nothing failed; the host accepts only messages from its own iframe window, from the opaque origin, for its instance id and current preview revision.
+- Changed settings go to the running demo as a `playgroundsettings` event on its `window`, at most once per frame (or after 100 ms when the preview is outside the window, where browsers pause frames), with the complete state in `event.detail`. A demo that applies them calls `event.preventDefault()`, so it keeps its own state, such as a selected tab. When no listener does that, the preview is rebuilt with the new state file, after this change and every later one. "Reset all" always restarts the demo.
+- Code edits rebuild the preview after a 200 ms pause. A small bridge reports runtime errors and missing hooks to the host with `postMessage`. It leaves out the `ResizeObserver loop` notice, which browsers send as an error although nothing failed; the host accepts only messages from its own iframe window, from the opaque origin, for its instance id and current preview revision. Errors name the file and the line when the browser gives them, for example `index.js, line 3: ...`.
 - An invalid state file stays in the editor as typed. The controls are disabled, an error explains the problem, and the preview uses the last valid state until the file is fixed or reset.
-- Modified files are listed in the toolbar. "Reset all" asks for confirmation and restores every file and control value together. The editor has "Copy" and "Reset" actions for the active file.
-- Settings links: control values that differ from the authored state are written to the URL hash as URL search parameters named `<example>.<control>`, for example `#halftone.dotSpacing=14&stripes.angle=30` (colours without `#`, booleans as `1`/`0`). The hash is updated with `history.replaceState` 400 ms after the last change, holds every playground on the page, and is removed when all settings are back at their defaults. Code edits are not recorded. On load, each playground applies its own entries after hydration: unknown keys and invalid values are ignored, ranges are clamped, and dependent bounds hold. A small page script scrolls to the first playground named in the hash, which also hydrates it. Links in the post can use the same format, for example `[3 and 5](#chladni.n=3&chladni.m=5)`: a click scrolls smoothly to the playground (instantly with reduced motion) and applies the settings when the scroll has stopped, so that the reader sees the change. When the title, the toolbar, and the preview do not fit in the window together, the page scrolls to the preview instead of the title. The scroll uses the Lenis instance of `Site.astro` when there is one, because Lenis cancels a native scroll while the page still coasts after a wheel movement. Settings that the link does not name return to their defaults. `MD051` in `src/config/.markdownlint.jsonc` ignores fragments in this format. "Copy link" copies the current URL, or the playground's anchor when nothing is changed. The hash never reaches the server or analytics.
+- Modified files are listed in the toolbar. "Reset all" asks for confirmation and restores every file and control value together. The editor has "Copy" and "Reset" actions for the active file; "Reset" asks for confirmation. "Close editor" keeps the edits.
+- Code edits are kept in `sessionStorage` under `kdev-playground:<instance id>` and return after a reload in the same tab. They are dropped when the authored source has changed since, or when the edited preview never finished loading, so that code which locks the page does not start again.
+- Below `md`, a preview that takes at most 60% of the window height sticks below the site header while the controls scroll, except while the editor is open. A sticky element needs ancestors without `overflow: hidden`, which is why `Post.astro` uses `overflow-clip`.
+- Settings links: control values that differ from the authored state are written to the URL hash as URL search parameters named `<example>.<control>`, for example `#halftone.dotSpacing=14&stripes.angle=30` (colours without `#`, booleans as `1`/`0`). The hash is updated with `history.replaceState` 400 ms after the last change, holds every playground on the page, and is removed when all settings are back at their defaults. Code edits are not recorded. On load, each playground applies its own entries after hydration: unknown keys and invalid values are ignored, ranges are clamped, and dependent bounds hold. A small page script scrolls to the first playground named in the hash, which also hydrates it. Links in the post can use the same format, for example `[3 and 5](#chladni.n=3&chladni.m=5)`: a click scrolls smoothly to the playground (instantly with reduced motion) and applies the settings when the scroll has stopped, so that the reader sees the change. When the title, the toolbar, and the preview do not fit in the window together, the page scrolls to the preview instead of the title. The scroll uses the Lenis instance of `Site.astro` when there is one, because Lenis cancels a native scroll while the page still coasts after a wheel movement. Settings that the link does not name return to their defaults. `MD051` in `src/config/.markdownlint.jsonc` ignores fragments in this format. "Copy link" builds the link from the current settings, without waiting for the address bar, or copies the playground's anchor when nothing is changed. When code was edited, the status line says that the link does not include the edits. The hash never reaches the server or analytics.
 - Layout modes: split, code only, and preview only. Hidden panes use the `hidden` attribute and leave the focus order and the accessibility tree. In split mode at `md` and up, a `separator` resizes the panes by pointer or keyboard (arrow keys in 5 % steps, Shift for 10 %, Home and End for the 25 % and 75 % limits, Enter or two quick pointer presses to reset). Below `md` the panes stack.
 - Files are a `tablist` (one `tab` button per file, arrow keys, Home, and End). The editable CodeMirror element is the panel's single tab stop and is described by the hint below the editor: `Tab` indents, `Esc` followed by `Tab` leaves the editor. See [`PlaygroundEditor`](playground-editor.md) for how Sandpack's focus wrapper is adjusted.
 - A polite status region announces editor loading, resets, copy results, state file errors, preview errors, and missing hooks. It does not announce ordinary rebuilds.
 - While the preview is outside the viewport, the host sets `data-playground-hidden` on the preview's root element, so examples can pause animations.
 
-Limits of version 1: only the `vanilla` runtime exists; nested relative imports from imported JavaScript modules do not resolve (the entry script's imports do); code edits are not saved or shared, only control settings are. Reader code can still use a lot of CPU; reloading the page recovers. Arbitrary edits can produce inaccessible output, which the playground does not check.
+Limits of version 1: only the `vanilla` runtime exists; nested relative imports from imported JavaScript modules do not resolve (the entry script's imports do); code edits last for the browser session and are not shared, only control settings are. Reader code can still use a lot of CPU; reloading the page recovers. Arbitrary edits can produce inaccessible output, which the playground does not check.
 
 ## Testing
 
 - Unit tests cover validation, control changes, URL settings, the preview document builder, and the server-rendered island.
 - `src/test/content/code-playground/code-playground.spec.ts` runs against the dev server, because the test post is a draft. It scans both playgrounds with axe (WCAG 2.1 A and AA) in dark and light mode, closed and with the editor open, and tests independent state of two playgrounds, settings links (restore, clamping, invalid values, reset), state file edits, the editor focus model, and the separator.
+- `src/test/content/code-playground/playground-editing.spec.ts` tests live settings, the rebuild for demos without a listener, "Copy link", kept edits, confirmations, error locations, and the sticky preview on a phone.
 - Screen readers were not tested by a person. The accessibility tree (names, roles, states, and live region text) was reviewed in Chrome instead; a manual NVDA and VoiceOver pass is still open.
 
 ## Measured sizes

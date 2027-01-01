@@ -14,6 +14,6 @@
     { "path": "index.html" },
     { "path": "styles.css" },
     { "path": "index.js" },
-    { "path": "playground-state.json" }
+    { "path": "playground-state.json", "hidden": true }
   ]
 }

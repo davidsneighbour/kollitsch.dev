@@ -16,6 +16,7 @@ import {
   decodeSettings,
   encodeSettings,
   HOST_MESSAGE_SOURCE,
+  locatePreviewLine,
   type PlaygroundDescriptor,
   type PlaygroundState,
   type PlaygroundValue,
@@ -65,6 +66,8 @@ interface PlaygroundModel {
    * so its own edits are never echoed back while the reader types.
    */
   externalRevision: number;
+  /** Increases when a reset must also restart the demo. */
+  restarts: number;
 }
 
 type PlaygroundAction =
@@ -72,6 +75,7 @@ type PlaygroundAction =
   | { type: 'control'; id: string; value: PlaygroundValue }
   | { type: 'reset-file'; path: string }
   | { type: 'reset-all' }
+  | { type: 'restore'; files: Record<string, string> }
   | { type: 'apply-state'; state: PlaygroundState };
 
 const VIEW_MODES: ReadonlyArray<{ mode: ViewMode; label: string }> = [
@@ -90,6 +94,43 @@ const SETTLED_FRAMES = 8;
 const SETTLE_TIMEOUT_MS = 3000;
 /** Preview height before it is measured, for examples without an estimate. */
 const DEFAULT_PREVIEW_HEIGHT = 576;
+
+/** A preview may stay in view on a phone up to this share of the window. */
+const STICKY_SHARE = 0.6;
+
+/**
+ * Code edits of one example, kept for the browser session. `loaded` is false
+ * from the moment edited code starts until the preview has loaded, so code
+ * that locks the page is not started again after a reload.
+ */
+interface SavedEdits {
+  authored: Record<string, string>;
+  files: Record<string, string>;
+  loaded: boolean;
+}
+
+const editsKey = (instanceId: string): string =>
+  `kdev-playground:${instanceId}`;
+
+function readEdits(instanceId: string): SavedEdits | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(editsKey(instanceId)) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+function writeEdits(instanceId: string, edits: SavedEdits | null): void {
+  try {
+    if (edits) {
+      sessionStorage.setItem(editsKey(instanceId), JSON.stringify(edits));
+    } else {
+      sessionStorage.removeItem(editsKey(instanceId));
+    }
+  } catch {
+    // Without storage, edits last until the page is left.
+  }
+}
 
 /** Toolbar buttons are 32px high, and 44px on touch screens. */
 const TOUCH_TARGET = 'pointer-coarse:h-11';
@@ -154,6 +195,7 @@ function initialModel(descriptor: PlaygroundDescriptor): PlaygroundModel {
   return {
     externalRevision: 0,
     files,
+    restarts: 0,
     stateError: parsed.ok ? null : parsed.error,
     validState: parsed.ok ? parsed.value : {},
     validStateText: stateText,
@@ -213,7 +255,16 @@ function createReducer(descriptor: PlaygroundDescriptor) {
           withFile(model, action.path, authored.files[action.path] ?? ''),
         );
       case 'reset-all':
-        return { ...authored, externalRevision: model.externalRevision + 1 };
+        return {
+          ...authored,
+          externalRevision: model.externalRevision + 1,
+          restarts: model.restarts + 1,
+        };
+      case 'restore':
+        return external({
+          ...model,
+          files: { ...model.files, ...action.files },
+        });
       case 'apply-state':
         if (model.stateError) return model;
         return external(
@@ -247,9 +298,12 @@ export default function CodePlaygroundIsland({
   const [preview, setPreview] = useState(() => ({
     files: model.files,
     font: null as string | null,
+    restarts: 0,
     revision: 0,
     theme: DEFAULT_PREVIEW_THEME,
   }));
+  /** False after the demo ignored changed settings; then it is rebuilt. */
+  const [live, setLive] = useState(true);
   const [font, setFont] = useState<string | null>(null);
   const [themed, setThemed] = useState(false);
   const [runtime, setRuntime] = useState<RuntimeStatus>({
@@ -276,6 +330,8 @@ export default function CodePlaygroundIsland({
   );
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const sentStateRef = useRef('');
   const panesRef = useRef<HTMLDivElement>(null);
   const codePaneRef = useRef<HTMLDivElement>(null);
   const resetButtonRef = useRef<HTMLButtonElement>(null);
@@ -289,6 +345,19 @@ export default function CodePlaygroundIsland({
   const codePaneId = `${idPrefix}-code`;
   const statusId = `${idPrefix}-status`;
   const editorActive = editorState !== 'closed';
+
+  const changedSource = useMemo(
+    () =>
+      descriptor.files.filter(
+        (file) =>
+          file.path !== descriptor.stateFile &&
+          model.files[file.path] !== file.code,
+      ),
+    [descriptor, model.files],
+  );
+  const settingsChanged =
+    model.files[descriptor.stateFile] !==
+    descriptor.files.find((file) => file.path === descriptor.stateFile)?.code;
 
   // The bridge needs the host origin, which is only known in the browser.
   // Settings in the URL hash are applied after hydration, so the
@@ -319,14 +388,29 @@ export default function CodePlaygroundIsland({
       };
       // `CodePlayground.astro` scrolls to the playground. Change the settings
       // when it has arrived, so that the reader sees the change.
-      if (wait && iframeRef.current) {
-        cancelWait = afterScroll(iframeRef.current, apply);
+      if (wait && stageRef.current) {
+        cancelWait = afterScroll(stageRef.current, apply);
       } else {
         apply();
       }
     };
     const onPopState = (): void => applyHash(true);
     applyHash(false);
+    const saved = readEdits(descriptor.instanceId);
+    if (saved) {
+      const current = new Map(descriptor.files.map((f) => [f.path, f.code]));
+      const usable =
+        saved.loaded &&
+        Object.entries(saved.authored).every(
+          ([path, code]) => current.get(path) === code,
+        );
+      if (usable) {
+        dispatch({ files: saved.files, type: 'restore' });
+        setAnnouncement(`Your code edits in ${descriptor.title} are back.`);
+      } else {
+        writeEdits(descriptor.instanceId, null);
+      }
+    }
     window.addEventListener('popstate', onPopState);
     return () => {
       cancelWait?.();
@@ -356,20 +440,35 @@ export default function CodePlaygroundIsland({
     return () => window.clearTimeout(timer);
   }, [hydrated, model.validState, defaults, descriptor]);
 
+  const codeEdited = changedSource.length > 0;
   const copyLink = useCallback(async () => {
     const { origin, pathname, search, hash } = window.location;
-    const fragment = readHashParams(hash) ? hash : `#${descriptor.anchorId}`;
+    // The address bar follows with a delay, so read the settings themselves.
+    const settings = updateHash(
+      hash,
+      descriptor.exampleId,
+      encodeSettings(
+        descriptor.exampleId,
+        descriptor.controls,
+        defaults,
+        model.validState,
+      ),
+    );
     try {
       await navigator.clipboard.writeText(
-        `${origin}${pathname}${search}${fragment}`,
+        `${origin}${pathname}${search}${settings || `#${descriptor.anchorId}`}`,
       );
-      setAnnouncement('Link copied. It includes the settings you changed.');
+      setAnnouncement(
+        codeEdited
+          ? 'Link copied. It includes the settings, but not your code edits.'
+          : 'Link copied. It includes the settings you changed.',
+      );
       setCopyResult('copied');
     } catch {
       setAnnouncement('Could not copy the link. Copy it from the address bar.');
       setCopyResult('failed');
     }
-  }, [descriptor.anchorId]);
+  }, [descriptor, defaults, model.validState, codeEdited]);
   useEffect(() => {
     if (!copyResult) return;
     const timer = window.setTimeout(
@@ -390,31 +489,110 @@ export default function CodePlaygroundIsland({
   }, []);
   const fontRef = useLatest(font);
 
-  // Rebuild the preview after edits settle. The first run after hydration
-  // enables the bridge immediately.
+  const postToPreview = useCallback(
+    (
+      detail:
+        | { kind: 'visibility'; visible: boolean }
+        | { kind: 'theme'; theme: PreviewTheme }
+        | { kind: 'font'; url: string }
+        | { kind: 'settings'; state: PlaygroundState },
+    ) => {
+      iframeRef.current?.contentWindow?.postMessage(
+        {
+          ...detail,
+          instance: descriptor.instanceId,
+          source: HOST_MESSAGE_SOURCE,
+        },
+        '*',
+      );
+    },
+    [descriptor.instanceId],
+  );
+
+  // Settings go to the running demo as a message. Everything else, and demos
+  // that ignore the message, rebuild the preview after edits settle. The first
+  // run after hydration enables the bridge immediately.
+  const ready = runtime.kind === 'ready';
   useEffect(() => {
     if (!parentOrigin) return;
     const files = {
       ...model.files,
       [descriptor.stateFile]: model.validStateText,
     };
-    const delay = preview.revision === 0 ? 0 : PREVIEW_DEBOUNCE_MS;
-    const timer = window.setTimeout(() => {
-      setPreview((current) => ({
-        files,
-        font: fontRef.current,
-        revision: current.revision + 1,
-        theme: currentTheme(),
-      }));
-    }, delay);
+    const sameSource =
+      preview.revision > 0 &&
+      preview.restarts === model.restarts &&
+      Object.keys(files).every(
+        (path) =>
+          path === descriptor.stateFile || files[path] === preview.files[path],
+      );
+    if (sameSource) {
+      if (sentStateRef.current === model.validStateText) return;
+      if (runtime.kind === 'loading') return;
+      if (live && ready) {
+        sentStateRef.current = model.validStateText;
+        postToPreview({ kind: 'settings', state: model.validState });
+        return;
+      }
+    }
+    const timer = window.setTimeout(
+      () => {
+        sentStateRef.current = model.validStateText;
+        if (!sameSource) setLive(true);
+        setRuntime({ errors: [], kind: 'loading', missing: [] });
+        setPreview((current) => ({
+          files,
+          font: fontRef.current,
+          restarts: model.restarts,
+          revision: current.revision + 1,
+          theme: currentTheme(),
+        }));
+      },
+      preview.revision === 0 ? 0 : PREVIEW_DEBOUNCE_MS,
+    );
     return () => window.clearTimeout(timer);
-    // `preview.revision` is read once to pick the delay; it is not a trigger.
   }, [
     model.files,
+    model.validState,
     model.validStateText,
+    model.restarts,
     parentOrigin,
+    preview,
+    runtime.kind,
+    ready,
+    live,
     fontRef,
+    postToPreview,
     descriptor.stateFile,
+  ]);
+
+  // Keep code edits for the session, and note when the edited preview loaded.
+  useEffect(() => {
+    if (!hydrated || preview.revision === 0) return;
+    writeEdits(
+      descriptor.instanceId,
+      changedSource.length === 0
+        ? null
+        : {
+            authored: Object.fromEntries(
+              changedSource.map((file) => [file.path, file.code]),
+            ),
+            files: Object.fromEntries(
+              changedSource.map((file) => [
+                file.path,
+                model.files[file.path] ?? '',
+              ]),
+            ),
+            loaded: runtime.kind !== 'loading',
+          },
+    );
+  }, [
+    hydrated,
+    preview.revision,
+    runtime.kind,
+    changedSource,
+    model.files,
+    descriptor.instanceId,
   ]);
 
   const srcDoc = useMemo(
@@ -432,24 +610,7 @@ export default function CodePlaygroundIsland({
     [descriptor, preview, parentOrigin],
   );
 
-  const postToPreview = useCallback(
-    (
-      detail:
-        | { kind: 'visibility'; visible: boolean }
-        | { kind: 'theme'; theme: PreviewTheme }
-        | { kind: 'font'; url: string },
-    ) => {
-      iframeRef.current?.contentWindow?.postMessage(
-        {
-          ...detail,
-          instance: descriptor.instanceId,
-          source: HOST_MESSAGE_SOURCE,
-        },
-        '*',
-      );
-    },
-    [descriptor.instanceId],
-  );
+  const srcDocRef = useLatest(srcDoc);
 
   // A font that arrived after the preview was built.
   const builtWithFont = preview.font !== null;
@@ -482,9 +643,20 @@ export default function CodePlaygroundIsland({
       if (!message) return;
       if (message.kind === 'height') {
         setPreviewHeight(message.height);
+      } else if (message.kind === 'unhandled') {
+        sentStateRef.current = '';
+        setLive(false);
       } else if (message.kind === 'error') {
+        const place = message.file
+          ? { file: message.file, line: message.line }
+          : message.line
+            ? locatePreviewLine(srcDocRef.current, message.line)
+            : null;
+        const text = place
+          ? `${place.file.slice(1)}${place.line ? `, line ${place.line}` : ''}: ${message.message}`
+          : message.message;
         setRuntime((current) => ({
-          errors: [...current.errors, message.message].slice(-5),
+          errors: [...current.errors, text].slice(-5),
           kind: 'error',
           missing: current.missing,
         }));
@@ -502,14 +674,13 @@ export default function CodePlaygroundIsland({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [descriptor.instanceId, postToPreview, postLateFontRef, revisionRef]);
-
-  // Clear errors from earlier revisions when a new preview starts loading.
-  useEffect(() => {
-    if (preview.revision > 0) {
-      setRuntime({ errors: [], kind: 'loading', missing: [] });
-    }
-  }, [preview.revision]);
+  }, [
+    descriptor.instanceId,
+    postToPreview,
+    postLateFontRef,
+    revisionRef,
+    srcDocRef,
+  ]);
 
   // Pause preview animations while the preview is scrolled out of view.
   useEffect(() => {
@@ -556,6 +727,19 @@ export default function CodePlaygroundIsland({
     }
   }, []);
 
+  const closeEditor = (): void => {
+    setEditorState('closed');
+    setAnnouncement('Editor closed. Your edits are kept.');
+    requestAnimationFrame(() =>
+      toolbarRef.current?.querySelector<HTMLButtonElement>('button')?.focus(),
+    );
+  };
+
+  const cancelReset = (): void => {
+    setConfirmReset(false);
+    requestAnimationFrame(() => resetButtonRef.current?.focus());
+  };
+
   // Move focus into the editor region once it has loaded.
   useEffect(() => {
     if (editorState === 'ready') codePaneRef.current?.focus();
@@ -565,9 +749,10 @@ export default function CodePlaygroundIsland({
     if (confirmReset) discardButtonRef.current?.focus();
   }, [confirmReset]);
 
-  const changedFiles = descriptor.files
-    .filter((file) => model.files[file.path] !== file.code)
-    .map((file) => file.path.slice(1));
+  const changes = [
+    ...changedSource.map((file) => file.path.slice(1)),
+    ...(settingsChanged ? ['settings'] : []),
+  ];
 
   const onFileChange = useCallback(
     (path: string, code: string) => dispatch({ code, path, type: 'file' }),
@@ -614,6 +799,23 @@ export default function CodePlaygroundIsland({
   const showDivider = editorActive && view === 'split';
   const showDesktopSource = desktopSource && !editorActive;
 
+  // On a phone, keep a low preview in view while the controls scroll.
+  const [fitsWindow, setFitsWindow] = useState(false);
+  useEffect(() => {
+    if (previewHeight === null) return;
+    const needed = Math.ceil(previewHeight / STICKY_SHARE);
+    const query = window.matchMedia(`(min-height: ${needed}px)`);
+    const update = (): void => setFitsWindow(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, [previewHeight]);
+  const stickyPreview =
+    fitsWindow &&
+    !editorActive &&
+    !desktopSource &&
+    descriptor.controls.length > 0;
+
   const estimate = descriptor.previewHeight;
   // The preview pane uses `border-box`: add its top and bottom border.
   const paneHeight = (height: number): string => `${height + 2}px`;
@@ -633,13 +835,15 @@ export default function CodePlaygroundIsland({
   const statusText =
     copyResult === 'failed'
       ? 'Could not copy. Use the address bar.'
-      : model.stateError !== null
-        ? 'State file has an error'
-        : runtime.kind === 'error'
-          ? 'Preview error'
-          : changedFiles.length > 0
-            ? `Changed: ${changedFiles.join(', ')}`
-            : 'Original source';
+      : copyResult === 'copied' && codeEdited
+        ? 'Link copied without code edits'
+        : model.stateError !== null
+          ? 'State file has an error'
+          : runtime.kind === 'error'
+            ? 'Preview error'
+            : changes.length > 0
+              ? `Changed: ${changes.join(', ')}`
+              : 'Original source';
 
   return (
     <div
@@ -648,25 +852,36 @@ export default function CodePlaygroundIsland({
     >
       <div ref={toolbarRef} className="flex flex-wrap items-center gap-2">
         {editorActive ? (
-          <fieldset className="inline-flex rounded-md border border-input p-0.5">
-            <legend className="sr-only">Layout</legend>
-            {VIEW_MODES.map(({ label, mode }) => (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={view === mode}
-                className={cn(
-                  'h-7 pointer-coarse:h-10 rounded-sm px-2.5 text-sm outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none',
-                  view === mode
-                    ? 'bg-primary-700 text-white dark:bg-primary-500 dark:text-gray-950'
-                    : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5',
-                )}
-                onClick={() => setView(mode)}
-              >
-                {label}
-              </button>
-            ))}
-          </fieldset>
+          <>
+            <fieldset className="inline-flex rounded-md border border-input p-0.5">
+              <legend className="sr-only">Layout</legend>
+              {VIEW_MODES.map(({ label, mode }) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={view === mode}
+                  className={cn(
+                    'h-7 pointer-coarse:h-10 rounded-sm px-2.5 text-sm outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring motion-reduce:transition-none',
+                    view === mode
+                      ? 'bg-primary-700 text-white dark:bg-primary-500 dark:text-gray-950'
+                      : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5',
+                  )}
+                  onClick={() => setView(mode)}
+                >
+                  {label}
+                </button>
+              ))}
+            </fieldset>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className={TOUCH_TARGET}
+              onClick={closeEditor}
+            >
+              Close editor
+            </Button>
+          </>
         ) : (
           <Button
             type="button"
@@ -680,7 +895,12 @@ export default function CodePlaygroundIsland({
         )}
 
         {confirmReset ? (
-          <span className="inline-flex flex-wrap items-center gap-2 text-sm">
+          <span
+            className="inline-flex flex-wrap items-center gap-2 text-sm"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') cancelReset();
+            }}
+          >
             <span>Discard all edits and control changes?</span>
             <Button
               ref={discardButtonRef}
@@ -707,10 +927,7 @@ export default function CodePlaygroundIsland({
               size="sm"
               className={TOUCH_TARGET}
               variant="outline"
-              onClick={() => {
-                setConfirmReset(false);
-                requestAnimationFrame(() => resetButtonRef.current?.focus());
-              }}
+              onClick={cancelReset}
             >
               Cancel
             </Button>
@@ -722,7 +939,7 @@ export default function CodePlaygroundIsland({
             size="sm"
             className={TOUCH_TARGET}
             variant="outline"
-            disabled={!hydrated || changedFiles.length === 0}
+            disabled={!hydrated || changes.length === 0}
             onClick={() => setConfirmReset(true)}
           >
             Reset all
@@ -746,165 +963,182 @@ export default function CodePlaygroundIsland({
       </div>
 
       <div
-        ref={panesRef}
-        className={cn(
-          'grid min-w-0 gap-4',
-          showDivider &&
-            'md:grid-cols-[minmax(0,var(--code-pane))_auto_minmax(0,var(--preview-pane))] md:gap-0',
-          showDesktopSource && 'lg:grid-cols-2',
-        )}
+        ref={stageRef}
+        data-playground-stage
+        className="grid min-w-0 gap-4"
         style={paneStyle}
       >
-        {showDesktopSource ? (
-          <section
-            aria-label="Source files"
-            className="order-last h-96 min-w-0 lg:order-none lg:h-[max(28rem,var(--preview-wide))]"
-          >
-            {children}
-          </section>
-        ) : null}
+        <div
+          ref={panesRef}
+          className={cn(
+            'grid min-w-0 gap-4',
+            showDivider &&
+              'md:grid-cols-[minmax(0,var(--code-pane))_auto_minmax(0,var(--preview-pane))] md:gap-0',
+            showDesktopSource && 'lg:grid-cols-2',
+            stickyPreview &&
+              'max-md:sticky max-md:top-16 max-md:z-10 max-md:bg-card',
+          )}
+        >
+          {showDesktopSource ? (
+            <section
+              aria-label="Source files"
+              className="order-last h-96 min-w-0 lg:order-none lg:h-[max(28rem,var(--preview-wide))]"
+            >
+              {children}
+            </section>
+          ) : null}
 
-        {editorActive ? (
-          <section
-            ref={codePaneRef}
-            id={codePaneId}
-            tabIndex={-1}
-            hidden={!showCode}
-            aria-label={`${descriptor.title} source`}
-            className={cn(
-              'h-96 min-w-0 overflow-hidden rounded-md border border-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-              showDivider && 'md:h-[max(28rem,var(--preview-wide))]',
-            )}
-          >
-            {editorState === 'loading' ? (
-              <p className="p-4 text-sm">Loading the editor...</p>
-            ) : null}
-            {editorState === 'failed' ? (
-              <div className="grid gap-2 p-4 text-sm">
-                <p>
-                  The editor could not be loaded.
-                  {!desktopSource &&
-                    ' The source files below the preview are still available.'}
-                </p>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className={cn(TOUCH_TARGET, 'w-fit')}
-                  onClick={loadEditor}
-                >
-                  Try again
-                </Button>
-              </div>
-            ) : null}
-            {Editor ? (
-              <Editor
-                idPrefix={idPrefix}
-                filesRef={filesRef}
-                externalRevision={model.externalRevision}
-                meta={descriptor.files}
-                activeFile={descriptor.activeFile}
-                onFileChange={onFileChange}
-                onResetFile={onResetFile}
-                onAnnounce={setAnnouncement}
-              />
-            ) : null}
-          </section>
-        ) : null}
-
-        {showDivider ? (
-          <div
-            role="separator"
-            tabIndex={0}
-            aria-orientation="vertical"
-            aria-label="Resize source and preview"
-            aria-controls={codePaneId}
-            aria-valuemin={SPLIT_MIN}
-            aria-valuemax={SPLIT_MAX}
-            aria-valuenow={split}
-            aria-valuetext={`Source ${split}%, preview ${100 - split}%`}
-            title="Drag, or use the arrow keys. Home and End jump to the limits, Enter or a double-click resets."
-            className="group hidden w-4 cursor-col-resize touch-none items-center justify-center outline-none md:flex"
-            onPointerDown={onDividerPointerDown}
-            onPointerMove={onDividerPointerMove}
-            onDoubleClick={() => setSplit(SPLIT_DEFAULT)}
-            onKeyDown={onDividerKeyDown}
-          >
-            <span className="h-12 w-1 rounded-full bg-gray-300 transition-colors duration-150 group-hover:bg-primary-700 group-focus-visible:bg-primary-700 group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50 motion-reduce:transition-none dark:bg-gray-600 dark:group-hover:bg-primary-500 dark:group-focus-visible:bg-primary-500" />
-          </div>
-        ) : null}
-
-        <div hidden={!showPreview} className="grid min-w-0 content-start gap-2">
-          <div className="h-[var(--preview-narrow)] overflow-hidden rounded-md border border-border bg-background md:h-[var(--preview-wide)]">
-            <iframe
-              ref={iframeRef}
-              title={`${descriptor.title} preview`}
-              sandbox="allow-scripts"
-              referrerPolicy="no-referrer"
-              srcDoc={srcDoc}
-              // The static preview uses the default (dark) theme. In the light
-              // theme, hide it until the first themed preview has loaded.
+          {editorActive ? (
+            <section
+              ref={codePaneRef}
+              id={codePaneId}
+              tabIndex={-1}
+              hidden={!showCode}
+              aria-label={`${descriptor.title} source`}
               className={cn(
-                'block size-full',
-                !themed && 'in-data-[theme=light]:invisible',
+                'h-96 min-w-0 overflow-hidden rounded-md border border-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
+                showDivider && 'md:h-[max(28rem,var(--preview-wide))]',
               )}
-              onLoad={() => {
-                if (revisionRef.current > 0) setThemed(true);
-              }}
-            />
-          </div>
-          {runtime.kind === 'error' ? (
-            <div className="rounded-md border border-red-600/40 bg-red-600/5 p-3 text-sm text-red-700 dark:border-red-500/40 dark:text-red-400">
-              <p className="font-normal">The preview reported an error:</p>
-              <ul className="mt-1 list-disc pl-5 font-mono text-xs">
-                {runtime.errors.map((error, index) => (
-                  <li key={`${index}-${error}`}>{error}</li>
-                ))}
-              </ul>
-              <p className="mt-1">
-                Fix the source, or reset the file to its original version.
-              </p>
+            >
+              {editorState === 'loading' ? (
+                <p className="p-4 text-sm">Loading the editor...</p>
+              ) : null}
+              {editorState === 'failed' ? (
+                <div className="grid gap-2 p-4 text-sm">
+                  <p>
+                    The editor could not be loaded.
+                    {!desktopSource &&
+                      ' The source files below the preview are still available.'}
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className={cn(TOUCH_TARGET, 'w-fit')}
+                    onClick={loadEditor}
+                  >
+                    Try again
+                  </Button>
+                </div>
+              ) : null}
+              {Editor ? (
+                <Editor
+                  idPrefix={idPrefix}
+                  filesRef={filesRef}
+                  externalRevision={model.externalRevision}
+                  meta={descriptor.files}
+                  activeFile={descriptor.activeFile}
+                  onFileChange={onFileChange}
+                  onResetFile={onResetFile}
+                  onAnnounce={setAnnouncement}
+                />
+              ) : null}
+            </section>
+          ) : null}
+
+          {showDivider ? (
+            <div
+              role="separator"
+              tabIndex={0}
+              aria-orientation="vertical"
+              aria-label="Resize source and preview"
+              aria-controls={codePaneId}
+              aria-valuemin={SPLIT_MIN}
+              aria-valuemax={SPLIT_MAX}
+              aria-valuenow={split}
+              aria-valuetext={`Source ${split}%, preview ${100 - split}%`}
+              title="Drag, or use the arrow keys. Home and End jump to the limits, Enter or a double-click resets."
+              className="group hidden w-4 cursor-col-resize touch-none items-center justify-center outline-none md:flex"
+              onPointerDown={onDividerPointerDown}
+              onPointerMove={onDividerPointerMove}
+              onDoubleClick={() => setSplit(SPLIT_DEFAULT)}
+              onKeyDown={onDividerKeyDown}
+            >
+              <span className="h-12 w-1 rounded-full bg-gray-500 transition-colors duration-150 group-hover:bg-primary-700 group-focus-visible:bg-primary-700 group-focus-visible:ring-[3px] group-focus-visible:ring-ring motion-reduce:transition-none dark:bg-gray-500 dark:group-hover:bg-primary-500 dark:group-focus-visible:bg-primary-500" />
             </div>
           ) : null}
-          {runtime.kind !== 'error' && runtime.missing.length > 0 ? (
-            <p className="rounded-md border border-amber-600/40 bg-amber-600/5 p-3 text-sm text-amber-800 dark:border-amber-400/40 dark:text-amber-300">
-              The preview has no element matching{' '}
-              <code>{runtime.missing.join(', ')}</code>, so some controls may
-              have no effect. Reset all files to restore the original markup.
-            </p>
-          ) : null}
-        </div>
-      </div>
 
-      {model.stateError ? (
-        <div className="rounded-md border border-red-600/40 bg-red-600/5 p-3 text-sm text-red-700 dark:border-red-500/40 dark:text-red-400">
-          <p>
-            <code>{descriptor.stateFile.slice(1)}</code> is not valid:{' '}
-            {model.stateError}
-          </p>
-          <p className="mt-1">
-            The controls are paused and the preview uses the last valid state
-            until the file is fixed.
-          </p>
-          <Button
-            type="button"
-            size="xs"
-            variant="outline"
-            className="mt-2"
-            onClick={() => onResetFile(descriptor.stateFile)}
+          <div
+            hidden={!showPreview}
+            className="grid min-w-0 content-start gap-2"
           >
-            Reset {descriptor.stateFile.slice(1)}
-          </Button>
+            <div className="h-[var(--preview-narrow)] overflow-hidden rounded-md border border-border bg-background md:h-[var(--preview-wide)]">
+              <iframe
+                ref={iframeRef}
+                title={`${descriptor.title} preview`}
+                sandbox="allow-scripts"
+                referrerPolicy="no-referrer"
+                srcDoc={srcDoc}
+                // The static preview uses the default (dark) theme. In the light
+                // theme, hide it until the first themed preview has loaded.
+                className={cn(
+                  'block size-full',
+                  !themed && 'in-data-[theme=light]:invisible',
+                )}
+                onLoad={() => {
+                  if (revisionRef.current > 0) setThemed(true);
+                }}
+              />
+            </div>
+            {runtime.kind !== 'error' && runtime.missing.length > 0 ? (
+              <p className="rounded-md border border-amber-600/40 bg-amber-600/5 p-3 text-sm text-amber-800 dark:border-amber-400/40 dark:text-amber-300">
+                The preview has no element matching{' '}
+                <code>{runtime.missing.join(', ')}</code>, so some controls may
+                have no effect. Reset all files to restore the original markup.
+              </p>
+            ) : null}
+          </div>
         </div>
-      ) : null}
 
-      <PlaygroundControls
-        idPrefix={idPrefix}
-        controls={descriptor.controls}
-        state={model.validState}
-        disabled={!hydrated || model.stateError !== null}
-        onChange={(id, value) => dispatch({ id, type: 'control', value })}
-      />
+        {runtime.kind === 'error' ? (
+          <div className="rounded-md border border-red-600/40 bg-red-600/5 p-3 text-sm text-red-700 dark:border-red-500/40 dark:text-red-400">
+            <p className="font-normal">The preview reported an error:</p>
+            <ul className="mt-1 list-disc pl-5 font-mono text-xs">
+              {runtime.errors.map((error, index) => (
+                <li key={`${index}-${error}`}>{error}</li>
+              ))}
+            </ul>
+            <p className="mt-1">
+              Fix the source, or reset the file to its original version.
+            </p>
+          </div>
+        ) : null}
+
+        {model.stateError ? (
+          <div className="rounded-md border border-red-600/40 bg-red-600/5 p-3 text-sm text-red-700 dark:border-red-500/40 dark:text-red-400">
+            <p>
+              <code>{descriptor.stateFile.slice(1)}</code> is not valid:{' '}
+              {model.stateError}
+            </p>
+            <p className="mt-1">
+              The controls are paused and the preview uses the last valid state
+              until the file is fixed.
+            </p>
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              className="mt-2"
+              onClick={() => onResetFile(descriptor.stateFile)}
+            >
+              Reset {descriptor.stateFile.slice(1)}
+            </Button>
+          </div>
+        ) : null}
+
+        <PlaygroundControls
+          className={
+            stickyPreview
+              ? 'max-md:[&_:is(input,button)]:scroll-mt-(--preview-narrow)'
+              : undefined
+          }
+          idPrefix={idPrefix}
+          controls={descriptor.controls}
+          state={model.validState}
+          disabled={!hydrated || model.stateError !== null}
+          onChange={(id, value) => dispatch({ id, type: 'control', value })}
+        />
+      </div>
 
       <p id={statusId} role="status" aria-live="polite" className="sr-only">
         {announcement}

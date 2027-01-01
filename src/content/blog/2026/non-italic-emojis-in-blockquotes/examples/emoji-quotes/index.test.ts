@@ -23,7 +23,7 @@ function run(state: unknown, supported = true, missing = false) {
   const document = {
     querySelector: (selector: string) => selector === '#status' ? status : missing ? null : comparison,
   };
-  runInNewContext(script, { state, document, CSS: { supports: () => supported }, console: { error: report } });
+  runInNewContext(script, { addEventListener: () => undefined, state, document, CSS: { supports: () => supported }, console: { error: report } });
   return { comparison, quotations, status, report };
 }
 

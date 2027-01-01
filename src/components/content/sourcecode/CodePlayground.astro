@@ -35,7 +35,7 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const titleId = `${descriptor.anchorId}-title`;
 const SourceContainer = desktopSource ? 'div' : 'details';
 const sourceScrollClass =
-  'min-h-0 overflow-auto focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset';
+  'min-h-0 overflow-auto focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset';
 
 const languages: Record<string, string> = {
   css: 'css',
@@ -110,7 +110,7 @@ const sourceFiles = descriptor.files
             <>
               <label
                 class:list={[
-                  'cursor-pointer break-all border-b-2 border-transparent px-3 py-2 font-mono text-xs has-checked:border-primary-700 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-inset dark:has-checked:border-primary-500',
+                  'cursor-pointer break-all border-b-2 border-transparent px-3 py-2 font-mono text-xs pointer-coarse:py-3.5 has-checked:border-primary-700 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-inset dark:has-checked:border-primary-500',
                   desktopSource && 'row-start-1',
                 ]}
               >
@@ -186,6 +186,8 @@ const sourceFiles = descriptor.files
       examples.has(section.dataset['playgroundExample'] ?? ''),
     );
     if (!target) return;
+    // The stage does not move while the preview inside it sticks.
+    const stage = target.querySelector('[data-playground-stage]');
     const preview = target.querySelector('iframe');
     const padding =
       Number.parseFloat(
@@ -193,11 +195,12 @@ const sourceFiles = descriptor.files
       ) || 0;
     const space = window.innerHeight - padding;
     let { top } = target.getBoundingClientRect();
-    const rect = preview?.getBoundingClientRect();
+    const stageTop = stage?.getBoundingClientRect().top;
+    const height = preview?.getBoundingClientRect().height ?? 0;
     // On a low screen, the title and the toolbar would push the preview out of
     // view. Show the preview itself then, centred if it fits.
-    if (rect && rect.bottom - top > space) {
-      top = rect.top - Math.max(0, (space - rect.height) / 2);
+    if (stageTop !== undefined && stageTop + height - top > space) {
+      top = stageTop - Math.max(0, (space - height) / 2);
     }
     const position = Math.max(0, window.scrollY + top - padding);
 

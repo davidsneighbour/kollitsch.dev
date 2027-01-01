@@ -2,7 +2,7 @@
 title: PlaygroundEditor
 tags: []
 created: 2026-11-06T10:00:00+07:00
-updated: 2026-11-06T10:00:00+07:00
+updated: 2027-01-01T21:30:00+07:00
 ---
 
 Sandpack-based source editor of the code playground, loaded only after a reader selects "Edit code".
@@ -59,4 +59,4 @@ const PlaygroundEditor = module.default;
 - Host files are copied into Sandpack only when `externalRevision` changes. Editor changes reach the host 120 ms after typing pauses, or at once when focus leaves the editor. Reporting them in the same input event chain as CodeMirror's own synchronous update caused a "Maximum update depth exceeded" loop during fast typing.
 - The component is wrapped in `memo` and receives host files by reference, so host updates do not re-render the Sandpack tree while the reader types.
 - Syntax colours mirror the Expressive Code themes: `dracula` when `data-code-theme="dracula"`, otherwise `light-plus`. A `MutationObserver` follows theme changes. Comment and inactive-tab colours are raised to at least 4.5:1 contrast.
-- Below the editor: "Copy" and "Reset" actions for the active file, and the hint that `Tab` indents and `Esc` then `Tab` leaves the editor.
+- Below the editor: "Copy" and "Reset" actions for the active file. "Copy" confirms on the button for two seconds. "Reset" is disabled while the file is unchanged, and asks before it discards edits; Escape or "Cancel" returns to it. Buttons are 44px high on touch screens. Next to them is the hint that `Tab` indents and `Esc` then `Tab` leaves the editor.

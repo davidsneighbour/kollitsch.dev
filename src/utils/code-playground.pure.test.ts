@@ -12,6 +12,7 @@ import {
   escapeRawText,
   groupControls,
   HOST_MESSAGE_SOURCE,
+  locatePreviewLine,
   MAX_PREVIEW_HEIGHT,
   type PlaygroundControl,
   type PlaygroundRangeControl,
@@ -486,6 +487,31 @@ describe('readPreviewMessage', () => {
     }
   });
 
+  it('keeps the file and line of an error, and drops invalid ones', () => {
+    const read = (extra: object) =>
+      readPreviewMessage(
+        { ...base, kind: 'error', message: 'Boom', ...extra },
+        base.instance,
+        2,
+      );
+    expect(read({ file: '/field.js', line: 4 })).toEqual({
+      file: '/field.js',
+      kind: 'error',
+      line: 4,
+      message: 'Boom',
+    });
+    expect(read({ file: 7, line: '4' })).toEqual({
+      kind: 'error',
+      message: 'Boom',
+    });
+  });
+
+  it('accepts the reply of a demo that ignored changed settings', () => {
+    expect(
+      readPreviewMessage({ ...base, kind: 'unhandled' }, base.instance, 2),
+    ).toEqual({ kind: 'unhandled' });
+  });
+
   it('bounds error text length', () => {
     const result = readPreviewMessage(
       { ...base, kind: 'error', message: 'x'.repeat(2000) },
@@ -493,6 +519,40 @@ describe('readPreviewMessage', () => {
       2,
     );
     expect(result?.kind === 'error' && result.message.length).toBe(500);
+  });
+});
+
+describe('locatePreviewLine', () => {
+  const html = buildPreviewDocument({
+    entry: '/index.html',
+    files: {
+      '/a.css': 'p {\n  color: red;\n}',
+      '/a.js': 'const a = 1;\nthrow a;',
+      '/index.html':
+        '<head><link rel="stylesheet" href="a.css"></head><body><p>Text</p>\n<script src="a.js"></script>\n<p>End</p></body>',
+    },
+    hooks: [],
+    instanceId: 'x#y',
+    parentOrigin: null,
+    revision: 0,
+  });
+  const lineOf = (text: string) =>
+    html.split('\n').findIndex((line) => line.includes(text)) + 1;
+
+  it('maps a line to the inlined file it came from', () => {
+    expect(locatePreviewLine(html, lineOf('throw a;'))).toEqual({
+      file: '/a.js',
+      line: 2,
+    });
+    expect(locatePreviewLine(html, lineOf('color: red;'))).toEqual({
+      file: '/a.css',
+      line: 2,
+    });
+  });
+
+  it('returns null outside inlined files', () => {
+    expect(locatePreviewLine(html, lineOf('<p>End</p>'))).toBeNull();
+    expect(locatePreviewLine(html, 1)).toBeNull();
   });
 });
 

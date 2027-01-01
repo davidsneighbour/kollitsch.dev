@@ -1,6 +1,9 @@
 import state from './playground-state.json' with { type: 'json' };
 import { amplitude, coordinateToPixel, pixelToCoordinate, validateState } from './field.js';
 
+// The state file holds the settings of the controls: n, m, x, y, extent,
+// thickness (numbers), invert, and signed (true or false).
+
 const canvas = document.querySelector('#plate');
 const readout = document.querySelector('#readout');
 const notice = document.querySelector('#notice');
@@ -61,14 +64,24 @@ function draw(settings) {
   }
 }
 
-try {
-  if (!(canvas instanceof HTMLCanvasElement) || !readout || !notice) {
-    throw new Error('The required preview elements are missing.');
+function show(settings) {
+  try {
+    if (!(canvas instanceof HTMLCanvasElement) || !readout || !notice) {
+      throw new Error('The required preview elements are missing.');
+    }
+    draw(settings);
+  } catch (error) {
+    if (notice) {
+      notice.textContent = error instanceof Error ? error.message : String(error);
+    }
+    throw error;
   }
-  draw(state);
-} catch (error) {
-  if (notice) {
-    notice.textContent = error instanceof Error ? error.message : String(error);
-  }
-  throw error;
 }
+
+show(state);
+
+// Inside the playground, changed settings arrive here. Elsewhere this never runs.
+addEventListener('playgroundsettings', (event) => {
+  event.preventDefault();
+  show(event.detail);
+});

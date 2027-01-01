@@ -591,7 +591,7 @@
     "he": "2.0.0",
     "pagefind": "1.6.0",
     "sirv": "3.0.2",
-    "@huggingface/transformers": "4.3.2",
+    "@huggingface/transformers": "4.4.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "shadcn": "4.24.1",

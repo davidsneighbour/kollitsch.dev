@@ -516,7 +516,7 @@
     "@commitlint/config-conventional": "21.3.0",
     "@humanwhocodes/social-changelog": "0.6.3",
     "@release-it/conventional-changelog": "12.0.2",
-    "cz-git": "1.14.1",
+    "cz-git": "1.14.2",
     "release-it": "21.3.0",
     "@dnbhq/release-config": "2.0.3",
     "@vitejs/plugin-basic-ssl": "2.3.0",

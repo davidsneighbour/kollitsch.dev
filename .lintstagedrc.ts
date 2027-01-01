@@ -60,33 +60,48 @@ export default {
     markdownCommand('typos --config src/config/typos.toml'),
   ],
 
-  // Fetches (and stages) local poster images for any YouTube/Vimeo video
-  // ids referenced in staged blog content, so a new/edited post never ships
-  // without a local thumbnail. Already-downloaded thumbnails are skipped —
-  // see src/scripts/content/fetch-youtube-thumbnails.ts.
-  //
-  // Also (re)generates the staged posts' social/OG images and stages the
-  // result — additions, updates, and deletions from a rename/removal — so
-  // the image always ships in the same commit as the content change. See
-  // src/scripts/build/build-og-images.ts and
-  // scratch/og-image-generation.plan.md.
-  //
-  // lint-staged runs commands without a shell and splits them with
-  // `string-argv`, which strips quotes only when they wrap a whole token.
-  // Quote the complete `--file=<path>` token, never only the path, or the
-  // quote characters reach the script and no post matches. Refs #2108.
-  'src/content/blog/**/*.{md,mdx}': (files) => [
-    'node src/scripts/content/fetch-youtube-thumbnails.ts',
-    [
-      'node src/scripts/build/build-og-images.ts',
-      ...files.map((file) => shellQuote(`--file=${file}`)),
-    ].join(' '),
-    'git add public/images/social',
-    // Updates the related posts when a published post changed. Stops before it
-    // loads the model when nothing relevant changed.
-    'node src/scripts/build/build-related-posts.ts',
-    'git add src/data/related-posts.json',
-  ],
+  // Run optimisation and generation in sequence. A shared cover can affect
+  // several posts, and a portrait can affect a standalone page. Do one
+  // incremental scan for those changes, even when a post is staged too.
+  '{src/content/blog/**/*.{md,mdx},{**/,}*.{png,jpeg,jpg,gif,svg,webp,avif}}': (files: string[]) => {
+    const commands: string[] = [];
+    const posts = files.filter((file) => /\.mdx?$/i.test(file));
+    const images = files.filter((file) => !/\.mdx?$/i.test(file));
+    // Brand artwork, template layers and the favicon depend on SVG details
+    // that the optimiser removes. Keep the same set of optimised formats.
+    const optimisable = images.filter((file) => {
+      const key = file.replaceAll('\\', '/');
+      return /\.(png|jpeg|jpg|gif|svg)$/i.test(key) &&
+        !key.includes('/src/brand/') &&
+        !key.includes('/src/templates/') &&
+        !key.endsWith('/src/assets/favicon/favicon.svg');
+    });
+    if (optimisable.length > 0) {
+      commands.push(`imagemin-lint-staged ${optimisable.map(shellQuote).join(' ')}`);
+    }
+
+    const sourceImage = images.some((file) =>
+      /(?:^|\/)src\/(?:assets\/images|content\/blog)\//.test(file.replaceAll('\\', '/')),
+    );
+    if (!sourceImage && posts.length === 0) return commands;
+
+    if (posts.length > 0) {
+      commands.push('node src/scripts/content/fetch-youtube-thumbnails.ts');
+    }
+    // string-argv needs quotes around the complete token. Refs #2108.
+    const args = sourceImage ? [] : posts.map((file) => shellQuote(`--file=${file}`));
+    commands.push(
+      ['node src/scripts/build/build-og-images.ts', ...args].join(' '),
+      'git add public/images/social',
+    );
+    if (posts.length > 0) {
+      commands.push(
+        'node src/scripts/build/build-related-posts.ts',
+        'git add src/data/related-posts.json',
+      );
+    }
+    return commands;
+  },
 
   '*': [
     'secretlint --no-glob --secretlintrc node_modules/@dnbhq/secretlint-config/config/secretlintrc.json --secretlintignore src/config/secretlint/.secretlintignore',
@@ -108,21 +123,4 @@ export default {
   '*.jsonnet': ['jsonnetfmt --in-place'],
 
   '*.y(aml|ml)': ['yamllint --config-file ./src/config/yamllint.yaml'],
-
-  // Brand artwork and the favicon generated from it are not optimised:
-  // SVGO rounds the master geometry and inlines the favicon's CSS custom
-  // properties, which breaks its light-mode palette switch. It would also
-  // remove the ids and layers of the social image templates.
-  '*.{png,jpeg,jpg,gif,svg}': (files: string[]) => {
-    const optimisable = files.filter(
-      (file) =>
-        !file.includes('/src/brand/') &&
-        !file.includes('/src/templates/') &&
-        !file.endsWith('/src/assets/favicon/favicon.svg'),
-    );
-    return optimisable.length === 0
-      ? []
-      : `imagemin-lint-staged ${optimisable.map(shellQuote).join(' ')}`;
-  },
-
 };

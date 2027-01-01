@@ -597,7 +597,7 @@
     "shadcn": "4.24.1",
     "@fontsource-variable/exo-2": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
-    "@fontsource/changa-one": "5.3.1",
+    "@fontsource/changa-one": "6.0.0",
     "chrome-launcher": "1.2.3",
     "lighthouse": "13.9.1",
     "fast-xml-parser": "5.12.1",

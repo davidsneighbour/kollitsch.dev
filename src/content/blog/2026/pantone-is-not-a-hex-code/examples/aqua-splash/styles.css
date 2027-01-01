@@ -1,13 +1,4 @@
-/* The preview has its own colours, independent of the article theme. */
-body {
-  margin: 0;
-  background: #ffffff;
-  color: #171717;
-  font: 1rem / 1.6 system-ui, sans-serif;
-}
-
-main { padding: 1rem; }
-
+/* The swatches have fixed colours. Everything around them follows the page. */
 h1 {
   margin: 0 0 1rem;
   font-size: 1.25rem;
@@ -26,7 +17,7 @@ figure {
 
 .swatch {
   height: 4rem;
-  border: 1px solid #171717;
+  border: 1px solid currentcolor;
 }
 
 .hex { background: #85ced1; }
@@ -42,13 +33,6 @@ code, output { font: 0.875rem / 1.6 ui-monospace, monospace; }
 p { margin: 1rem 0 0; }
 
 @media (max-width: 599px) {
-  main { padding: 0.5rem; }
-
-  h1 {
-    margin-bottom: 0.5rem;
-    font-size: 1rem;
-  }
-
   .swatch { height: 2rem; }
 }
 

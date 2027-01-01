@@ -8,6 +8,7 @@
   "activeFile": "styles.css",
   "state": "playground-state.json",
   "controls": "controls.json",
+  "previewHeight": { "narrow": 829, "wide": 499 },
   "files": [
     {
       "path": "index.html"

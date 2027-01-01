@@ -19,7 +19,7 @@ Three fixed swatches show HEX, RGB, and rounded HSL notation. A fourth shows an 
 
 The example does not model spectra, cotton, or colour temperature in kelvin. The warning appears in the article, the playground description, and the preview itself. Captions sit outside the coloured swatches, so the adjustable colour is never used as a text background. The example has no animation.
 
-The preview has its own styles inside the existing sandboxed iframe. Article prose inherits the reading typography. No shared component, schema, dependency, or site colour token is changed. The existing playground provides editable source, keyboard controls, settings links, reset, and the static source fallback.
+The swatches have fixed colours in both themes. The page around them follows the site theme. Article prose inherits the reading typography. No shared component, schema, dependency, or site colour token is changed. The existing playground provides editable source, keyboard controls, settings links, reset, and the static source fallback.
 
 ## Checks
 

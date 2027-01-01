@@ -2,7 +2,7 @@
 title: PlaygroundControls
 tags: []
 created: 2026-11-06T10:00:00+07:00
-updated: 2026-11-06T10:00:00+07:00
+updated: 2027-01-01T20:45:00+07:00
 ---
 
 Renders the typed controls of a code playground from its `controls.json`, so readers can change an example without editing code.
@@ -43,8 +43,10 @@ import { PlaygroundControls } from './PlaygroundControls.tsx';
 
 ## Behaviour
 
+- Neighbouring controls with the same `group` share a `<fieldset>` with a visible legend (`groupControls()`). Groups that contain only colour fields use narrower columns. Without controls the component renders nothing.
+- Fields are 32 px high, and 44 px on touch screens.
 - `text`: a labelled text field with `maxLength`.
-- `range`: a slider (named after the control label, with `aria-valuetext` including the unit) plus a number field labelled with the unit, for example "Dot spacing in px". The number field keeps an editable draft and commits only valid values; on blur it clamps the draft. With `below`, the maximum follows the related control.
+- `range`: a slider (named after the control label, with `aria-valuetext` including the unit) plus a number field labelled with the unit, for example "Dot spacing in px". Controls with an empty `unit` show and announce no unit. The number field keeps an editable draft and commits only valid values; on blur it clamps the draft. With `below`, the maximum follows the related control.
 - `colour`: a native colour input plus a labelled hex text field that commits only six-digit hex values.
 - `switch`: a `button` with `role="switch"` and `aria-checked`.
 - `toggle`: a `button` with `aria-pressed`.

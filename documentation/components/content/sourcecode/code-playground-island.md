@@ -2,7 +2,7 @@
 title: CodePlaygroundIsland
 tags: []
 created: 2026-11-06T10:00:00+07:00
-updated: 2026-11-14T14:35:00+07:00
+updated: 2027-01-01T20:45:00+07:00
 ---
 
 React island behind [`CodePlayground`](code-playground.md) that owns an example's files and control state and renders the sandboxed preview, the controls, the layout modes, and the reset flow.
@@ -20,8 +20,7 @@ React island behind [`CodePlayground`](code-playground.md) that owns an example'
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `descriptor` | `PlaygroundDescriptor` | required | Validated example: files, controls, entry, state file, hooks, and ids |
-| `desktopSource` | `boolean` | `false` | Show the fixed-height static source pane to the left of the preview from `lg` while the editor is closed |
-| `fitPreview` | `boolean` | `false` | Use the content height reported by the preview instead of a fixed height |
+| `desktopSource` | `boolean` | `false` | Show the static source pane while the editor is closed: left of the preview from `lg`, below it on smaller screens |
 | `children` | `ReactNode` | none | Static source fallback from Astro; removed while the editor is open |
 
 ## Usage
@@ -49,5 +48,7 @@ The shared preview builder uses `parse5` in both server rendering and the browse
 - An `IntersectionObserver` tells the preview when it leaves or enters the viewport.
 - After "Discard edits", focus moves to the first enabled toolbar button, because "Reset all" is disabled once nothing is changed.
 - After hydration, and on every `popstate` event (a settings link on the same page; Astro's client router fires no `hashchange` for it), it applies its own entries from the URL hash (`decodeSettings()`). It writes non-default settings back with `history.replaceState` 400 ms after each change (`encodeSettings()`, `updateHash()`). Other playgrounds' entries in the hash are kept.
+- Theme, font, and visibility reach the preview as messages (`postToPreview()`); they never rebuild it. A rebuild uses the theme and font known at that moment.
+- When the link cannot be copied, the status line in the toolbar says so for six seconds.
 - "Copy link" copies the current URL, or the playground's anchor when no setting differs from the defaults.
 - Layout buttons ("Split", "Code", "Preview") are `aria-pressed` buttons in a `fieldset` labelled "Layout".

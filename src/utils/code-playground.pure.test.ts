@@ -1,19 +1,23 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   applyControlChange,
   buildPreviewDocument,
   clampRange,
+  DEFAULT_PREVIEW_THEME,
   decodeSettings,
   effectiveMax,
   encodeSettings,
   escapeRawText,
+  groupControls,
   HOST_MESSAGE_SOURCE,
   MAX_PREVIEW_HEIGHT,
   type PlaygroundControl,
   type PlaygroundRangeControl,
   PREVIEW_BASE_URL,
   PREVIEW_MESSAGE_SOURCE,
+  PREVIEW_THEMES,
   parseStateText,
   readHashParams,
   readPreviewMessage,
@@ -79,6 +83,32 @@ describe('effectiveMax and clampRange', () => {
     expect(clampRange(radius, 1.3, { dotSpacing: 8 })).toBe(1.5);
     expect(clampRange(radius, 9, { dotSpacing: 8 })).toBe(3.5);
     expect(clampRange(spacing, 2, {})).toBe(4);
+  });
+});
+
+describe('groupControls', () => {
+  const field = (id: string, group?: string, when?: string) =>
+    ({ group, id, label: id, type: 'switch', when }) as const;
+
+  it('splits controls into runs and leaves out hidden controls', () => {
+    const groups = groupControls(
+      [
+        field('a'),
+        field('b', 'One'),
+        field('c', 'One'),
+        field('d', 'Two', 'a'),
+      ],
+      { a: false },
+    );
+    expect(
+      groups.map(({ controls, label }) => [
+        label,
+        controls.map(({ id }) => id),
+      ]),
+    ).toEqual([
+      [undefined, ['a']],
+      ['One', ['b', 'c']],
+    ]);
   });
 });
 
@@ -312,19 +342,65 @@ describe('buildPreviewDocument', () => {
     expect(build(null)).toContain('"origin":null');
   });
 
-  it('reports the content height only when asked to', () => {
-    const options = {
+  it('reports the content height', () => {
+    expect(build('https://kollitsch.dev')).toContain("kind: 'height'");
+  });
+
+  it('does not report resize notices of the browser as errors', () => {
+    expect(build('https://kollitsch.dev')).toContain(
+      "if (/^ResizeObserver loop/.test(event.message || '')) return;",
+    );
+  });
+
+  it('puts themed base styles in a layer before the example styles', () => {
+    const html = build();
+    const base = html.indexOf('<style data-playground-base>');
+    expect(base).toBeGreaterThan(-1);
+    expect(base).toBeLessThan(
+      html.indexOf('data-playground-file="/styles.css"'),
+    );
+    expect(html).toContain('@layer playground {');
+    expect(html).toContain(
+      `:root {\n    color-scheme: ${DEFAULT_PREVIEW_THEME} !important;`,
+    );
+    expect(html).not.toContain('@font-face');
+  });
+
+  it('starts in the given theme with the given font', () => {
+    const html = buildPreviewDocument({
       entry: '/index.html',
-      files: { '/index.html': '<p>hi</p>' },
+      files,
+      fontUrl: 'data:font/woff2;base64,AAAA',
       hooks: [],
       instanceId: 'x#y',
-      parentOrigin: 'https://kollitsch.dev',
-      revision: 1,
-    };
-    expect(buildPreviewDocument(options)).toContain('"fit":false');
-    expect(buildPreviewDocument({ ...options, fitHeight: true })).toContain(
-      '"fit":true',
+      parentOrigin: null,
+      revision: 0,
+      theme: 'light',
+    });
+    expect(html).toContain(
+      `:root {\n    color-scheme: light !important;\n    --playground-surface: ${PREVIEW_THEMES.light.surface};`,
     );
+    expect(html).toContain('src: url("data:font/woff2;base64,AAAA")');
+  });
+
+  it('uses the colour tokens from DESIGN.md', () => {
+    const design = readFileSync('DESIGN.md', 'utf8');
+    const token = (name: string): string | undefined =>
+      design.match(new RegExp(`^  ${name}: "([^"]+)"`, 'm'))?.[1];
+    expect(PREVIEW_THEMES).toEqual({
+      dark: {
+        accent: token('primary'),
+        border: token('border-dark'),
+        surface: token('surface-dark'),
+        text: token('on-surface-dark'),
+      },
+      light: {
+        accent: token('primary-hover'),
+        border: token('border'),
+        surface: token('surface'),
+        text: token('on-surface'),
+      },
+    });
   });
 
   it('escapes closing tags in inlined code', () => {

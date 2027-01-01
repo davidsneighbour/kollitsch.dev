@@ -192,6 +192,31 @@ describe('createDescriptor', () => {
     ).toThrow(/not a switch control/);
   });
 
+  it('rejects a control group that is split up', () => {
+    const field = (id: string, group?: string) => ({
+      group,
+      id,
+      label: id,
+      type: 'switch',
+    });
+    const create = (controls: unknown[]) =>
+      createDescriptor({
+        example: 'demo',
+        files: {
+          ...baseFiles(),
+          'controls.json': JSON.stringify({ controls, version: 1 }),
+          'state.json': '{ "a": true, "b": true, "c": true }',
+        },
+        leaf: '2026/a',
+      });
+    expect(() =>
+      create([field('a', 'One'), field('b', 'Two'), field('c', 'One')]),
+    ).toThrow(/apart from the other controls of its group/);
+    expect(
+      create([field('a', 'One'), field('b', 'One'), field('c')]).controls,
+    ).toHaveLength(3);
+  });
+
   it('validates every authored example of the test post', () => {
     const leaf = '2027/draft-halftone-typography-with-css';
     const root = path.resolve('src/content/blog', leaf, 'examples');

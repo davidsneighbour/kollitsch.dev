@@ -11,6 +11,7 @@
   "hooks": [
     "#comparison"
   ],
+  "previewHeight": { "narrow": 218, "wide": 280 },
   "files": [
     {
       "path": "index.html"

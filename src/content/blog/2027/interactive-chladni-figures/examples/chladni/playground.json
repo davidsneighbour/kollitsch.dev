@@ -9,6 +9,7 @@
   "state": "playground-state.json",
   "controls": "controls.json",
   "hooks": ["#plate", "#readout", "#notice"],
+  "previewHeight": { "narrow": 374, "wide": 570 },
   "files": [
     { "path": "index.html" },
     { "path": "styles.css" },

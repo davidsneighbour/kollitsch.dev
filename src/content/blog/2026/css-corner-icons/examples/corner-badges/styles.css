@@ -1,12 +1,5 @@
 :root {
-  color-scheme: dark;
-  background: #111619;
-  color: #eaf2ff;
-  font: 1rem / 1.5 system-ui, sans-serif;
-}
-
-body {
-  margin: 0;
+  color-scheme: light dark;
 }
 
 .examples {
@@ -15,7 +8,6 @@ body {
   gap: 1.75rem 1.25rem;
   max-width: 42rem;
   margin-inline: auto;
-  padding: 1.5rem;
 }
 
 .fallback {
@@ -33,7 +25,7 @@ h2 {
   --gap: 0.25rem;
   --r: calc(var(--check) / 2 + var(--gap));
   --centre: 0px;
-  --outline: #72a8ff;
+  --outline: light-dark(#1f5fc4, #72a8ff);
 
   position: relative;
   display: grid;
@@ -42,7 +34,7 @@ h2 {
   padding: 0.75rem;
   border: 2px solid var(--outline);
   border-radius: 0.75rem;
-  background: #1f2b3d;
+  background: light-dark(#e6eefb, #1f2b3d);
 }
 
 .card p {
@@ -61,7 +53,7 @@ h2 {
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--outline);
-  color: #111619;
+  color: light-dark(#ffffff, #111619);
 }
 
 .badge::before {

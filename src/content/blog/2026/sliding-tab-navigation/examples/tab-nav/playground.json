@@ -13,6 +13,7 @@
     ".navbar",
     ".nav-button"
   ],
+  "previewHeight": { "narrow": 252, "wide": 457 },
   "files": [
     {
       "path": "index.html"

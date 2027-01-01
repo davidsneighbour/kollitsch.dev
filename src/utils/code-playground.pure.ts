@@ -23,6 +23,8 @@ interface PlaygroundControlBase {
   id: string;
   label: string;
   help?: string | undefined;
+  /** Heading shared with the neighbouring controls of the same group. */
+  group?: string | undefined;
   /** Show the control only while this boolean state key is `true`. */
   when?: string | undefined;
 }
@@ -70,6 +72,14 @@ export interface PlaygroundFile {
   hidden: boolean;
 }
 
+/** Estimated preview heights in CSS pixels, used until the real one is known. */
+export interface PreviewHeightEstimate {
+  /** On viewports below `md`. */
+  narrow: number;
+  /** From `md`. */
+  wide: number;
+}
+
 /** Serialisable description of one example, passed from Astro to React. */
 export interface PlaygroundDescriptor {
   /** Unique per page: `<leaf>#<example>`. */
@@ -85,6 +95,7 @@ export interface PlaygroundDescriptor {
   stateFile: string;
   files: PlaygroundFile[];
   controls: PlaygroundControl[];
+  previewHeight?: PreviewHeightEstimate | undefined;
   /** CSS selectors the preview reports as missing after it loads. */
   hooks: string[];
 }
@@ -125,6 +136,30 @@ export function effectiveMax(
     stepDecimals(control.step),
   );
   return Math.max(control.min, Math.min(control.max, bound));
+}
+
+/** Neighbouring controls that share a group heading. */
+export interface PlaygroundControlGroup {
+  label: string | undefined;
+  controls: PlaygroundControl[];
+}
+
+/**
+ * Splits controls into runs with the same `group`, in authored order. Controls
+ * that are switched off with `when` are left out, and so are empty groups.
+ */
+export function groupControls(
+  controls: readonly PlaygroundControl[],
+  state: PlaygroundState,
+): PlaygroundControlGroup[] {
+  const groups: PlaygroundControlGroup[] = [];
+  for (const control of controls) {
+    if (control.when && state[control.when] !== true) continue;
+    const last = groups[groups.length - 1];
+    if (last && last.label === control.group) last.controls.push(control);
+    else groups.push({ controls: [control], label: control.group });
+  }
+  return groups;
 }
 
 /** Snaps a number to the control's step grid and clamps it to its bounds. */
@@ -430,6 +465,37 @@ export const MAX_PREVIEW_MESSAGE_LENGTH = 500;
  */
 export const MAX_PREVIEW_HEIGHT = 1600;
 
+export type PreviewTheme = 'light' | 'dark';
+
+/**
+ * Site colours for the page around a demo. The preview cannot read the site's
+ * custom properties, so the values are repeated here. They are the tokens
+ * `surface`, `on-surface`, `border`, `primary-hover`, and `primary` from
+ * `DESIGN.md`; a unit test compares them.
+ */
+export const PREVIEW_THEMES: Readonly<
+  Record<
+    PreviewTheme,
+    { surface: string; text: string; border: string; accent: string }
+  >
+> = {
+  dark: {
+    accent: 'oklch(72.3% 0.219 149.579deg)',
+    border: 'oklch(37.8% 0.015 216deg)',
+    surface: 'oklch(15.3% 0.006 107.1deg)',
+    text: 'oklch(92.5% 0.005 214.3deg)',
+  },
+  light: {
+    accent: 'oklch(52.7% 0.154 150.069deg)',
+    border: 'oklch(92.5% 0.005 214.3deg)',
+    surface: 'oklch(98.8% 0.003 106.5deg)',
+    text: 'oklch(45% 0.017 213.2deg)',
+  },
+};
+
+/** Theme of the static HTML; the default of `ThemeSelector.astro`. */
+export const DEFAULT_PREVIEW_THEME: PreviewTheme = 'dark';
+
 export interface PreviewDocumentOptions {
   files: Readonly<Record<string, string>>;
   entry: string;
@@ -438,8 +504,10 @@ export interface PreviewDocumentOptions {
   /** Origin of the host page. `null` disables the bridge (server rendering). */
   parentOrigin: string | null;
   hooks: readonly string[];
-  /** Report the content height, so the host can show it without scrolling. */
-  fitHeight?: boolean;
+  /** Site theme to start with. A `theme` message changes it later. */
+  theme?: PreviewTheme;
+  /** `data:` URL of the site's body font (WOFF2). */
+  fontUrl?: string | null;
 }
 
 export type PreviewMessage =
@@ -476,7 +544,6 @@ function dataUrl(mime: string, code: string): string {
 
 function bridgeScript(options: PreviewDocumentOptions): string {
   const config = {
-    fit: options.fitHeight === true,
     hooks: options.hooks,
     host: HOST_MESSAGE_SOURCE,
     instance: options.instanceId,
@@ -496,6 +563,8 @@ function bridgeScript(options: PreviewDocumentOptions): string {
   };
   const text = (value) => String(value).slice(0, c.max);
   addEventListener('error', (event) => {
+    // A browser notice about a postponed resize callback, not a fault in the code.
+    if (/^ResizeObserver loop/.test(event.message || '')) return;
     if (event instanceof ErrorEvent) {
       send({ kind: 'error', message: text(event.message || 'Unknown error') });
     } else if (event.target && event.target !== window) {
@@ -509,13 +578,18 @@ function bridgeScript(options: PreviewDocumentOptions): string {
   });
   addEventListener('load', () => {
     send({ kind: 'ready', missing: c.hooks.filter((selector) => !document.querySelector(selector)) });
-    if (!c.fit || !c.origin) return;
+    if (!c.origin) return;
     const root = document.documentElement;
+    // A scrollbar would narrow the content and change the measured height.
+    root.style.overflowY = 'hidden';
     new ResizeObserver(() => {
-      const height = Math.ceil(root.getBoundingClientRect().height);
-      // A scrollbar would narrow the content and change the measured height.
-      root.style.overflowY = height > c.maxHeight ? '' : 'hidden';
-      send({ kind: 'height', height });
+      // Wait for the next frame: a style change in the callback can resize the
+      // page again, which the browser reports as an error.
+      requestAnimationFrame(() => {
+        const height = Math.ceil(root.getBoundingClientRect().height);
+        root.style.overflowY = height > c.maxHeight ? '' : 'hidden';
+        send({ kind: 'height', height });
+      });
     }).observe(root);
   });
   addEventListener('message', (event) => {
@@ -523,9 +597,71 @@ function bridgeScript(options: PreviewDocumentOptions): string {
     if (event.source !== parent || !data || data.source !== c.host || data.instance !== c.instance) return;
     if (data.kind === 'visibility') {
       document.documentElement.toggleAttribute('data-playground-hidden', data.visible !== true);
+    } else if (data.kind === 'theme' && (data.theme === 'light' || data.theme === 'dark')) {
+      document.documentElement.setAttribute('data-playground-theme', data.theme);
+    } else if (data.kind === 'font' && typeof data.url === 'string') {
+      new FontFace('Exo 2 Variable', 'url("' + data.url + '")', { weight: '100 900' })
+        .load().then((face) => document.fonts.add(face), () => {});
     }
   });
 })();`;
+}
+
+/**
+ * Page styles that the playground supplies to every example: theme, font, and
+ * gutter. They sit in a cascade layer, so any rule of the example wins. Only
+ * `color-scheme` is `!important`: an example that declares `light dark` would
+ * otherwise follow the operating system instead of the site's theme switch.
+ */
+function baseStyles(
+  theme: PreviewTheme,
+  fontUrl: string | null | undefined,
+): string {
+  const tokens = (name: PreviewTheme): string => {
+    const { accent, border, surface, text } = PREVIEW_THEMES[name];
+    return `color-scheme: ${name} !important;
+    --playground-surface: ${surface};
+    --playground-text: ${text};
+    --playground-border: ${border};
+    --playground-accent: ${accent};`;
+  };
+  const font = fontUrl
+    ? `@font-face {
+  font-family: "Exo 2 Variable";
+  src: url("${fontUrl}") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+`
+    : '';
+  return `${font}@layer playground {
+  :root {
+    ${tokens(theme)}
+  }
+  :root[data-playground-theme="light"] {
+    ${tokens('light')}
+  }
+  :root[data-playground-theme="dark"] {
+    ${tokens('dark')}
+  }
+  :root {
+    background: var(--playground-surface);
+    color: var(--playground-text);
+    accent-color: var(--playground-accent);
+    font: 1rem / 1.5 "Exo 2 Variable", system-ui, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 1rem;
+  }
+  button, input, select, textarea {
+    font: inherit;
+  }
+  ::selection {
+    background: var(--playground-accent);
+    color: var(--playground-surface);
+  }
+}`;
 }
 
 /**
@@ -533,8 +669,8 @@ function bridgeScript(options: PreviewDocumentOptions): string {
  *
  * Stylesheet links and script tags that reference declared files are inlined,
  * JSON and JavaScript files are exposed to module imports through an import
- * map of `data:` URLs, and a policy, base URL, and error bridge are injected at
- * the start of `<head>`. The result runs in an opaque origin
+ * map of `data:` URLs, and a policy, base URL, base styles, and error bridge
+ * are injected at the start of `<head>`. The result runs in an opaque origin
  * (`sandbox="allow-scripts"`), so reader code can neither reach the article
  * nor make network requests.
  */
@@ -608,6 +744,7 @@ export function buildPreviewDocument(options: PreviewDocumentOptions): string {
   const injected = [
     `<meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">`,
     `<base href="${PREVIEW_BASE_URL}">`,
+    `<style data-playground-base>${baseStyles(options.theme ?? DEFAULT_PREVIEW_THEME, options.fontUrl)}</style>`,
     `<script>${escapeRawText(bridgeScript(options), 'script')}</script>`,
     `<script type="importmap">${escapeRawText(inlineJson({ imports }), 'script')}</script>`,
   ].join('\n');

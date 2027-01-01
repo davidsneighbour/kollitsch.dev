@@ -10,18 +10,14 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: system-ui, sans-serif;
-}
-
 .stage {
   display: grid;
   place-items: center;
-  min-height: 100vh;
+  min-height: 16rem;
   padding: 1rem;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .halftone {

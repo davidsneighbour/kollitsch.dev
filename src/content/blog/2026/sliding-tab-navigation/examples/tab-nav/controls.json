@@ -3,6 +3,7 @@
   "controls": [
     {
       "id": "duration",
+      "group": "Motion and shape",
       "type": "range",
       "label": "Motion duration",
       "min": 0,
@@ -12,6 +13,7 @@
     },
     {
       "id": "tabWidth",
+      "group": "Motion and shape",
       "type": "range",
       "label": "Tab width",
       "min": 72,
@@ -21,6 +23,7 @@
     },
     {
       "id": "tabRise",
+      "group": "Motion and shape",
       "type": "range",
       "label": "Tab rise",
       "min": 36,
@@ -30,37 +33,44 @@
     },
     {
       "id": "surface",
+      "group": "Bar colours",
       "type": "colour",
       "label": "Navigation surface"
     },
     {
       "id": "iconMuted",
+      "group": "Bar colours",
       "type": "colour",
       "label": "Inactive icon",
       "help": "The default has low contrast against white. The text labels carry the names."
     },
     {
       "id": "iconActive",
+      "group": "Bar colours",
       "type": "colour",
       "label": "Active icon"
     },
     {
       "id": "home",
+      "group": "Panel colours",
       "type": "colour",
       "label": "Home panel"
     },
     {
       "id": "explore",
+      "group": "Panel colours",
       "type": "colour",
       "label": "Explore panel"
     },
     {
       "id": "notifications",
+      "group": "Panel colours",
       "type": "colour",
       "label": "Notifications panel"
     },
     {
       "id": "profile",
+      "group": "Panel colours",
       "type": "colour",
       "label": "Profile panel"
     }

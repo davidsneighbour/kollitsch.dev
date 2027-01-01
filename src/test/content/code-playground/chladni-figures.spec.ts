@@ -17,7 +17,7 @@ for (const width of [375, 1440]) {
         .locator('html')
         .evaluate((root) => root.scrollHeight - root.clientHeight);
 
-    await expect(section.locator('[style*="--preview-height"]')).toBeVisible();
+    await expect(section.getByRole('button', { name: 'Copy link' })).toBeEnabled();
     await expect.poll(overflow).toBe(0);
 
     await section.getByRole('button', { name: 'Edit code' }).click();
@@ -53,7 +53,7 @@ test('a mode link works while the page still coasts after a wheel scroll', async
   await page.goto(POST);
   const section = page.locator(SECTION);
   await section.scrollIntoViewIfNeeded();
-  await expect(section.locator('[style*="--preview-height"]')).toBeVisible();
+  await expect(section.getByRole('button', { name: 'Copy link' })).toBeEnabled();
 
   const link = page.getByRole('link', { exact: true, name: '1 and 2' });
   await link.evaluate((element) =>

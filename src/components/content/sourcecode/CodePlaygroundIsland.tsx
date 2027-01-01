@@ -6,16 +6,20 @@
  * and loads the Sandpack editor (`PlaygroundEditor.tsx`) only after the reader
  * asks for it.
  */
+
 import { Button } from '@components/shared/elements/button.tsx';
+import exoFontFile from '@fontsource-variable/exo-2/files/exo-2-latin-wght-normal.woff2?url';
 import {
   applyControlChange,
   buildPreviewDocument,
+  DEFAULT_PREVIEW_THEME,
   decodeSettings,
   encodeSettings,
   HOST_MESSAGE_SOURCE,
   type PlaygroundDescriptor,
   type PlaygroundState,
   type PlaygroundValue,
+  type PreviewTheme,
   parseStateText,
   readHashParams,
   readPreviewMessage,
@@ -43,8 +47,6 @@ import type { PlaygroundEditorProps } from './PlaygroundEditor.tsx';
 export interface CodePlaygroundIslandProps {
   descriptor: PlaygroundDescriptor;
   desktopSource?: boolean;
-  /** Size the preview to its content instead of a fixed height. */
-  fitPreview?: boolean;
   /** Static source fallback rendered by Astro; hidden while editing. */
   children?: ReactNode;
 }
@@ -86,6 +88,40 @@ const URL_DEBOUNCE_MS = 400;
 /** The page counts as still after this many frames without movement. */
 const SETTLED_FRAMES = 8;
 const SETTLE_TIMEOUT_MS = 3000;
+/** Preview height before it is measured, for examples without an estimate. */
+const DEFAULT_PREVIEW_HEIGHT = 576;
+
+/** Toolbar buttons are 32px high, and 44px on touch screens. */
+const TOUCH_TARGET = 'pointer-coarse:h-11';
+
+function currentTheme(): PreviewTheme {
+  return document.documentElement.dataset['theme'] === 'light'
+    ? 'light'
+    : 'dark';
+}
+
+let fontUrl: Promise<string | null> | undefined;
+
+/**
+ * The site's body font as a `data:` URL, because the preview has no network
+ * access. The page already uses the same file, so it comes from the cache.
+ * `null` when it cannot be loaded; the preview then uses the system font.
+ */
+function loadPreviewFont(): Promise<string | null> {
+  fontUrl ??= (async () => {
+    try {
+      const response = await fetch(exoFontFile);
+      if (!response.ok) return null;
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      let binary = '';
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      return `data:font/woff2;base64,${btoa(binary)}`;
+    } catch {
+      return null;
+    }
+  })();
+  return fontUrl;
+}
 
 /**
  * Calls `done` when the element has stopped moving in the viewport, or after
@@ -202,7 +238,6 @@ interface RuntimeStatus {
 export default function CodePlaygroundIsland({
   descriptor,
   desktopSource = false,
-  fitPreview = false,
   children,
 }: CodePlaygroundIslandProps): ReactElement {
   const reducer = useMemo(() => createReducer(descriptor), [descriptor]);
@@ -211,8 +246,12 @@ export default function CodePlaygroundIsland({
   const [parentOrigin, setParentOrigin] = useState<string | null>(null);
   const [preview, setPreview] = useState(() => ({
     files: model.files,
+    font: null as string | null,
     revision: 0,
+    theme: DEFAULT_PREVIEW_THEME,
   }));
+  const [font, setFont] = useState<string | null>(null);
+  const [themed, setThemed] = useState(false);
   const [runtime, setRuntime] = useState<RuntimeStatus>({
     errors: [],
     kind: 'loading',
@@ -228,7 +267,9 @@ export default function CodePlaygroundIsland({
   const [view, setView] = useState<ViewMode>('split');
   const [split, setSplit] = useState(SPLIT_DEFAULT);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [linkCopied, setLinkCopied] = useState(false);
+  const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(
+    null,
+  );
   const defaults = useMemo(
     () => initialModel(descriptor).validState,
     [descriptor],
@@ -323,16 +364,31 @@ export default function CodePlaygroundIsland({
         `${origin}${pathname}${search}${fragment}`,
       );
       setAnnouncement('Link copied. It includes the settings you changed.');
-      setLinkCopied(true);
+      setCopyResult('copied');
     } catch {
       setAnnouncement('Could not copy the link. Copy it from the address bar.');
+      setCopyResult('failed');
     }
   }, [descriptor.anchorId]);
   useEffect(() => {
-    if (!linkCopied) return;
-    const timer = window.setTimeout(() => setLinkCopied(false), 2000);
+    if (!copyResult) return;
+    const timer = window.setTimeout(
+      () => setCopyResult(null),
+      copyResult === 'copied' ? 2000 : 6000,
+    );
     return () => window.clearTimeout(timer);
-  }, [linkCopied]);
+  }, [copyResult]);
+
+  useEffect(() => {
+    let active = true;
+    void loadPreviewFont().then((value) => {
+      if (active) setFont(value);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const fontRef = useLatest(font);
 
   // Rebuild the preview after edits settle. The first run after hydration
   // enables the bridge immediately.
@@ -344,37 +400,73 @@ export default function CodePlaygroundIsland({
     };
     const delay = preview.revision === 0 ? 0 : PREVIEW_DEBOUNCE_MS;
     const timer = window.setTimeout(() => {
-      setPreview((current) => ({ files, revision: current.revision + 1 }));
+      setPreview((current) => ({
+        files,
+        font: fontRef.current,
+        revision: current.revision + 1,
+        theme: currentTheme(),
+      }));
     }, delay);
     return () => window.clearTimeout(timer);
     // `preview.revision` is read once to pick the delay; it is not a trigger.
-  }, [model.files, model.validStateText, parentOrigin, descriptor.stateFile]);
+  }, [
+    model.files,
+    model.validStateText,
+    parentOrigin,
+    fontRef,
+    descriptor.stateFile,
+  ]);
 
   const srcDoc = useMemo(
     () =>
       buildPreviewDocument({
         entry: descriptor.entry,
         files: preview.files,
-        fitHeight: fitPreview,
+        fontUrl: preview.font,
         hooks: descriptor.hooks,
         instanceId: descriptor.instanceId,
         parentOrigin: preview.revision === 0 ? null : parentOrigin,
         revision: preview.revision,
+        theme: preview.theme,
       }),
-    [descriptor, preview, parentOrigin, fitPreview],
+    [descriptor, preview, parentOrigin],
   );
 
-  const postVisibility = useCallback(() => {
-    iframeRef.current?.contentWindow?.postMessage(
-      {
-        instance: descriptor.instanceId,
-        kind: 'visibility',
-        source: HOST_MESSAGE_SOURCE,
-        visible: visibleRef.current,
-      },
-      '*',
-    );
-  }, [descriptor.instanceId]);
+  const postToPreview = useCallback(
+    (
+      detail:
+        | { kind: 'visibility'; visible: boolean }
+        | { kind: 'theme'; theme: PreviewTheme }
+        | { kind: 'font'; url: string },
+    ) => {
+      iframeRef.current?.contentWindow?.postMessage(
+        {
+          ...detail,
+          instance: descriptor.instanceId,
+          source: HOST_MESSAGE_SOURCE,
+        },
+        '*',
+      );
+    },
+    [descriptor.instanceId],
+  );
+
+  // A font that arrived after the preview was built.
+  const builtWithFont = preview.font !== null;
+  const postLateFont = useCallback(() => {
+    if (font && !builtWithFont) postToPreview({ kind: 'font', url: font });
+  }, [font, builtWithFont, postToPreview]);
+  const postLateFontRef = useLatest(postLateFont);
+  useEffect(() => postLateFont(), [postLateFont]);
+
+  // Follow the site's theme switch with a message: a rebuild would reset what
+  // the reader did in the demo.
+  useEffect(() => {
+    const onThemeChange = (): void =>
+      postToPreview({ kind: 'theme', theme: currentTheme() });
+    document.addEventListener('theme-changed', onThemeChange);
+    return () => document.removeEventListener('theme-changed', onThemeChange);
+  }, [postToPreview]);
 
   // Messages from the preview: same iframe window, opaque origin, schema,
   // instance, and current revision only.
@@ -397,7 +489,10 @@ export default function CodePlaygroundIsland({
           missing: current.missing,
         }));
       } else {
-        postVisibility();
+        // The theme may have changed while this revision was loading.
+        postToPreview({ kind: 'theme', theme: currentTheme() });
+        postToPreview({ kind: 'visibility', visible: visibleRef.current });
+        postLateFontRef.current();
         setRuntime((current) => ({
           errors: current.kind === 'error' ? current.errors : [],
           kind: current.kind === 'error' ? 'error' : 'ready',
@@ -407,7 +502,7 @@ export default function CodePlaygroundIsland({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [descriptor.instanceId, postVisibility, revisionRef]);
+  }, [descriptor.instanceId, postToPreview, postLateFontRef, revisionRef]);
 
   // Clear errors from earlier revisions when a new preview starts loading.
   useEffect(() => {
@@ -423,11 +518,11 @@ export default function CodePlaygroundIsland({
     const observer = new IntersectionObserver((entries) => {
       const entry = entries[entries.length - 1];
       visibleRef.current = entry?.isIntersecting ?? true;
-      postVisibility();
+      postToPreview({ kind: 'visibility', visible: visibleRef.current });
     });
     observer.observe(frame);
     return () => observer.disconnect();
-  }, [postVisibility]);
+  }, [postToPreview]);
 
   // Announce meaningful status changes only, never every rebuild.
   const runtimeSummary =
@@ -519,26 +614,32 @@ export default function CodePlaygroundIsland({
   const showDivider = editorActive && view === 'split';
   const showDesktopSource = desktopSource && !editorActive;
 
+  const estimate = descriptor.previewHeight;
+  // The preview pane uses `border-box`: add its top and bottom border.
+  const paneHeight = (height: number): string => `${height + 2}px`;
   const paneStyle = {
+    '--preview-narrow': paneHeight(
+      previewHeight ?? estimate?.narrow ?? DEFAULT_PREVIEW_HEIGHT,
+    ),
+    '--preview-wide': paneHeight(
+      previewHeight ?? estimate?.wide ?? DEFAULT_PREVIEW_HEIGHT,
+    ),
     ...(showDivider && {
       '--code-pane': `${split}fr`,
       '--preview-pane': `${100 - split}fr`,
     }),
-    // The iframe uses `border-box`: add its top and bottom border.
-    ...(fitPreview &&
-      previewHeight !== null && {
-        '--preview-height': `${previewHeight + 2}px`,
-      }),
   } as CSSProperties;
 
   const statusText =
-    model.stateError !== null
-      ? 'State file has an error'
-      : runtime.kind === 'error'
-        ? 'Preview error'
-        : changedFiles.length > 0
-          ? `Changed: ${changedFiles.join(', ')}`
-          : 'Original source';
+    copyResult === 'failed'
+      ? 'Could not copy. Use the address bar.'
+      : model.stateError !== null
+        ? 'State file has an error'
+        : runtime.kind === 'error'
+          ? 'Preview error'
+          : changedFiles.length > 0
+            ? `Changed: ${changedFiles.join(', ')}`
+            : 'Original source';
 
   return (
     <div
@@ -555,7 +656,7 @@ export default function CodePlaygroundIsland({
                 type="button"
                 aria-pressed={view === mode}
                 className={cn(
-                  'h-7 rounded-sm px-2.5 text-sm outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none',
+                  'h-7 pointer-coarse:h-10 rounded-sm px-2.5 text-sm outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none',
                   view === mode
                     ? 'bg-primary-700 text-white dark:bg-primary-500 dark:text-gray-950'
                     : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5',
@@ -570,6 +671,7 @@ export default function CodePlaygroundIsland({
           <Button
             type="button"
             size="sm"
+            className={TOUCH_TARGET}
             disabled={!hydrated}
             onClick={loadEditor}
           >
@@ -584,6 +686,7 @@ export default function CodePlaygroundIsland({
               ref={discardButtonRef}
               type="button"
               size="sm"
+              className={TOUCH_TARGET}
               variant="destructive"
               onClick={() => {
                 dispatch({ type: 'reset-all' });
@@ -602,6 +705,7 @@ export default function CodePlaygroundIsland({
             <Button
               type="button"
               size="sm"
+              className={TOUCH_TARGET}
               variant="outline"
               onClick={() => {
                 setConfirmReset(false);
@@ -616,6 +720,7 @@ export default function CodePlaygroundIsland({
             ref={resetButtonRef}
             type="button"
             size="sm"
+            className={TOUCH_TARGET}
             variant="outline"
             disabled={!hydrated || changedFiles.length === 0}
             onClick={() => setConfirmReset(true)}
@@ -627,11 +732,12 @@ export default function CodePlaygroundIsland({
         <Button
           type="button"
           size="sm"
+          className={TOUCH_TARGET}
           variant="outline"
           disabled={!hydrated}
           onClick={copyLink}
         >
-          {linkCopied ? 'Link copied' : 'Copy link'}
+          {copyResult === 'copied' ? 'Link copied' : 'Copy link'}
         </Button>
 
         <p className="ml-auto text-sm text-gray-600 dark:text-gray-400">
@@ -652,7 +758,7 @@ export default function CodePlaygroundIsland({
         {showDesktopSource ? (
           <section
             aria-label="Source files"
-            className="hidden h-[28rem] min-w-0 lg:block"
+            className="order-last h-96 min-w-0 lg:order-none lg:h-[max(28rem,var(--preview-wide))]"
           >
             {children}
           </section>
@@ -667,10 +773,7 @@ export default function CodePlaygroundIsland({
             aria-label={`${descriptor.title} source`}
             className={cn(
               'h-96 min-w-0 overflow-hidden rounded-md border border-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-              showDivider &&
-                (fitPreview
-                  ? 'md:h-[max(28rem,var(--preview-height,36rem))]'
-                  : 'md:h-[28rem]'),
+              showDivider && 'md:h-[max(28rem,var(--preview-wide))]',
             )}
           >
             {editorState === 'loading' ? (
@@ -687,7 +790,7 @@ export default function CodePlaygroundIsland({
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="w-fit"
+                  className={cn(TOUCH_TARGET, 'w-fit')}
                   onClick={loadEditor}
                 >
                   Try again
@@ -732,24 +835,24 @@ export default function CodePlaygroundIsland({
         ) : null}
 
         <div hidden={!showPreview} className="grid min-w-0 content-start gap-2">
-          <iframe
-            ref={iframeRef}
-            title={`${descriptor.title} preview`}
-            sandbox="allow-scripts"
-            referrerPolicy="no-referrer"
-            srcDoc={srcDoc}
-            className={cn(
-              'block w-full rounded-md border border-border bg-white',
-              fitPreview
-                ? 'h-[var(--preview-height,36rem)]'
-                : [
-                    'h-72',
-                    showDivider && 'md:h-[28rem]',
-                    showDesktopSource && 'lg:h-[28rem]',
-                    editorActive && view === 'preview' && 'h-96',
-                  ],
-            )}
-          />
+          <div className="h-[var(--preview-narrow)] overflow-hidden rounded-md border border-border bg-background md:h-[var(--preview-wide)]">
+            <iframe
+              ref={iframeRef}
+              title={`${descriptor.title} preview`}
+              sandbox="allow-scripts"
+              referrerPolicy="no-referrer"
+              srcDoc={srcDoc}
+              // The static preview uses the default (dark) theme. In the light
+              // theme, hide it until the first themed preview has loaded.
+              className={cn(
+                'block size-full',
+                !themed && 'in-data-[theme=light]:invisible',
+              )}
+              onLoad={() => {
+                if (revisionRef.current > 0) setThemed(true);
+              }}
+            />
+          </div>
           {runtime.kind === 'error' ? (
             <div className="rounded-md border border-red-600/40 bg-red-600/5 p-3 text-sm text-red-700 dark:border-red-500/40 dark:text-red-400">
               <p className="font-normal">The preview reported an error:</p>

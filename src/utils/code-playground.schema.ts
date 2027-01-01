@@ -49,6 +49,12 @@ export const manifestSchema = z.strictObject({
     .min(1),
   hooks: z.array(z.string().min(1)).default([]),
   id: z.string().regex(EXAMPLE_PATTERN),
+  previewHeight: z
+    .strictObject({
+      narrow: z.number().int().positive(),
+      wide: z.number().int().positive(),
+    })
+    .optional(),
   runtime: z.literal('vanilla'),
   state: filePath,
   title: z.string().min(1),
@@ -58,6 +64,7 @@ export const manifestSchema = z.strictObject({
 export type PlaygroundManifest = z.infer<typeof manifestSchema>;
 
 const controlBase = {
+  group: z.string().min(1).optional(),
   help: z.string().optional(),
   id: z.string().regex(/^[a-zA-Z][a-zA-Z0-9]*$/),
   label: z.string().min(1),
@@ -119,7 +126,15 @@ export function checkControlReferences(
     if (byId.has(control.id)) return `Duplicate control id "${control.id}".`;
     byId.set(control.id, control);
   }
-  for (const control of controls) {
+  const closedGroups = new Set<string | undefined>();
+  for (const [index, control] of controls.entries()) {
+    const previous = controls[index - 1];
+    if (previous && previous.group !== control.group) {
+      closedGroups.add(previous.group);
+    }
+    if (closedGroups.has(control.group)) {
+      return `Control "${control.id}" is apart from the other controls of its group. Keep the controls of a group together, and controls without a group first or last.`;
+    }
     if (control.when) {
       const target = byId.get(control.when);
       if (!target || target.type !== 'switch') {
@@ -248,6 +263,7 @@ export function createDescriptor(
     files,
     hooks: manifest.hooks,
     instanceId: `${input.leaf}#${input.example}`,
+    previewHeight: manifest.previewHeight,
     stateFile: `/${manifest.state}`,
     title: manifest.title,
   };

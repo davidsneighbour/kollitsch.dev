@@ -16,10 +16,8 @@ export interface Props {
   example: string;
   /** Heading level of the playground title. */
   headingLevel?: 2 | 3 | 4;
-  /** Show the static source beside the preview on large screens. */
+  /** Show the static source beside the preview, or below it on small screens. */
   desktopSource?: boolean;
-  /** Size the preview to its content, so that it never scrolls. */
-  fitPreview?: boolean;
   /** Extra CSS classes on the outer `<section>`. */
   class?: string;
 }
@@ -29,7 +27,6 @@ const {
   example,
   headingLevel = 3,
   desktopSource = false,
-  fitPreview = false,
   class: className,
 } = Astro.props;
 
@@ -60,7 +57,7 @@ const sourceFiles = descriptor.files
   data-playground-example={descriptor.exampleId}
   aria-labelledby={titleId}
   class:list={[
-    'not-prose my-8 grid grid-cols-1 gap-4 rounded-lg bg-card p-4 text-sm text-card-foreground ring-1 ring-gray-900/10 sm:p-6 md:text-base dark:bg-black/20 dark:text-gray-200 dark:ring-gray-100/10',
+    'not-prose my-8 grid grid-cols-1 gap-4 rounded-lg bg-card p-4 text-sm text-card-foreground ring-1 ring-gray-900/10 sm:p-6 dark:bg-black/20 dark:text-gray-200 dark:ring-gray-100/10',
     className,
   ]}
 >
@@ -82,7 +79,6 @@ const sourceFiles = descriptor.files
     client:visible
     descriptor={descriptor}
     desktopSource={desktopSource}
-    fitPreview={fitPreview}
   >
     <SourceContainer
       class:list={[
@@ -91,7 +87,9 @@ const sourceFiles = descriptor.files
       ]}
     >
       {!desktopSource && (
-        <summary class="cursor-pointer text-sm">Source files</summary>
+        <summary class="w-fit cursor-pointer rounded-md py-1.5 text-sm pointer-coarse:py-3">
+          Source files
+        </summary>
       )}
       {sourceFiles.length > 1 ? (
         <fieldset

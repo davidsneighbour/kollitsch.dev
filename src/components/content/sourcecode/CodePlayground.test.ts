@@ -94,8 +94,9 @@ describe('CodePlayground component', () => {
     const { document } = new JSDOM(html).window;
     const source = document.querySelector('section[aria-label="Source files"]');
     const preview = document.querySelector('iframe');
-    expect(source?.classList).toContain('hidden');
-    expect(source?.classList).toContain('lg:block');
+    expect(source?.classList).not.toContain('hidden');
+    expect(source?.classList).toContain('order-last');
+    expect(source?.classList).toContain('lg:order-none');
     expect(
       source
         ?.querySelector<HTMLInputElement>('input:checked')
@@ -131,13 +132,40 @@ describe('CodePlayground component', () => {
     expect(html).toContain('&quot;origin&quot;:null');
   });
 
-  it('uses a fixed preview height unless the preview is fitted', () => {
-    const fitted = renderToString(
-      createElement(CodePlaygroundIsland, { descriptor, fitPreview: true }),
+  it('reserves the estimated preview height until the content is measured', () => {
+    const withEstimate = (previewHeight: typeof descriptor.previewHeight) =>
+      renderToString(
+        createElement(CodePlaygroundIsland, {
+          descriptor: { ...descriptor, previewHeight },
+        }),
+      );
+    expect(withEstimate({ narrow: 400, wide: 300 })).toContain(
+      '--preview-narrow:402px;--preview-wide:302px',
     );
-    expect(render()).toMatch(/<iframe[^>]*class="[^"]*\bh-72\b/);
-    expect(fitted).not.toMatch(/<iframe[^>]*class="[^"]*\bh-72\b/);
-    expect(fitted).toMatch(/<iframe[^>]*class="[^"]*--preview-height/);
+    expect(withEstimate(undefined)).toContain(
+      '--preview-narrow:578px;--preview-wide:578px',
+    );
+  });
+
+  it('hides the static dark preview in the light theme', () => {
+    expect(render()).toMatch(
+      /<iframe[^>]*class="[^"]*in-data-\[theme=light\]:invisible/,
+    );
+  });
+
+  it('shows a legend for each control group and no empty unit', () => {
+    const grouped = renderToString(
+      createElement(CodePlaygroundIsland, {
+        descriptor: {
+          ...descriptor,
+          controls: descriptor.controls
+            .filter((control) => control.type === 'range')
+            .map((control) => ({ ...control, group: 'Dots', unit: '' })),
+        },
+      }),
+    );
+    expect(grouped.match(/<legend[^>]*>Dots<\/legend>/g)).toHaveLength(1);
+    expect(grouped).not.toContain('> in ');
   });
 
   it('renders disabled controls and the static source before hydration', () => {

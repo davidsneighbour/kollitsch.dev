@@ -31,6 +31,9 @@ test('navigation controls update the preview and reset restores all defaults', {
   await expect(frame.locator('.navbar')).toHaveCSS('--tab-rise', '50px');
   await expect(frame.locator('.demo')).toHaveCSS('--move-duration', '900ms');
   // A changed setting rebuilds the preview, so select the item afterwards.
+  await expect(
+    frame.getByRole('button', { name: 'Profile', exact: true }),
+  ).toHaveAttribute('data-colour', '#112233');
   await frame.getByRole('button', { name: 'Profile', exact: true }).click();
   await expect(frame.locator('.demo')).toHaveCSS('--panel-color', '#112233');
 

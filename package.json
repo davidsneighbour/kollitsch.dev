@@ -567,7 +567,7 @@
     "astro-expressive-code": "0.44.4",
     "fast-glob": "3.3.3",
     "gray-matter": "4.0.3",
-    "js-yaml": "5.6.1",
+    "js-yaml": "5.6.2",
     "remark-definition-list": "2.0.1",
     "remark-kbd-nested": "0.6.1",
     "remark-math": "6.0.0",

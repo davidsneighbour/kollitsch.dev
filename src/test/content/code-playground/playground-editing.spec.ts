@@ -19,7 +19,7 @@ async function replaceFile(
   code: string,
 ): Promise<void> {
   await section.getByRole('tab', { name }).click();
-  await section.locator('.cm-content').click();
+  await section.locator('.cm-content:visible').click();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.insertText(code);
 }
@@ -128,7 +128,7 @@ test('edits survive closing the editor and a reload, and a reset asks first', as
   await page.reload();
   section = await openPlayground(page);
   await expect(heading()).toHaveText('Aqua Splash: screen approximation');
-  await expect(section.getByText('Original source')).toBeVisible();
+  await expect(section.getByText('No changes')).toBeVisible();
 });
 
 test('a script error names the file and the line in every view', async ({
@@ -170,6 +170,129 @@ test('the preview stays in view while the controls scroll on a phone', {
       .poll(async () => {
         const frame = await section.locator('iframe').boundingBox();
         const field = await section.locator('fieldset input').first().boundingBox();
+        return (field?.y ?? 0) - (frame?.y ?? 0) - (frame?.height ?? 0);
+      })
+      .toBeGreaterThanOrEqual(0);
+  }
+});
+
+test('undo works for a file after another file was open', async ({ page }) => {
+  await page.goto(PANTONE);
+  const section = await openPlayground(page);
+  await section.getByRole('button', { name: 'Edit code' }).click();
+  const code = section.locator('.cm-content:visible');
+  await section.getByRole('tab', { name: 'styles.css' }).click();
+  await replaceFile(page, section, 'styles.css', 'h1 { color: red; }');
+  await replaceFile(page, section, 'index.html', '<h1>Edited</h1>');
+  await section.getByRole('tab', { name: 'styles.css' }).click();
+  await expect(code).toHaveText('h1 { color: red; }');
+  await code.click();
+  await page.keyboard.press('ControlOrMeta+z');
+  // The status compares with the original, so `styles.css` is as it was.
+  await expect(
+    section.getByText('Changed: index.html', { exact: true }),
+  ).toBeVisible();
+
+  // The static source says that it does not contain the other edit.
+  await section.getByRole('button', { name: 'Close editor' }).click();
+  await expect(
+    section.getByText('Original source files, without your edits'),
+  ).toBeVisible();
+});
+
+test('number and colour fields explain invalid values and keep the last one', async ({
+  page,
+}) => {
+  await page.goto(TABS);
+  const section = await openPlayground(page);
+  const duration = section.getByLabel('Motion duration in ms');
+  await duration.fill('');
+  await expect(duration).toHaveAccessibleDescription(
+    /Enter a number from \d+ to \d+\./,
+  );
+  await duration.blur();
+  await expect(duration).toHaveValue('560');
+
+  const hex = section.getByLabel('Home panel hex value');
+  await hex.fill('#12');
+  await expect(hex).toHaveAccessibleDescription(/Use a hex colour/);
+  await hex.fill('#abc');
+  await hex.blur();
+  await expect(hex).toHaveValue('#aabbcc');
+  await hex.fill('85CED1');
+  await expect(hex).toHaveValue('#85ced1');
+  await hex.fill('nope');
+  await hex.blur();
+  await expect(hex).toHaveValue('#85ced1');
+});
+
+test('Back returns to the settings from before a settings link', async ({
+  page,
+}) => {
+  await page.goto(CHLADNI);
+  const section = await openPlayground(page);
+  const n = section.getByRole('slider', { name: 'Mode n' });
+  const m = section.getByRole('slider', { name: 'Mode m' });
+  await n.fill('2');
+  await expect(page).toHaveURL(/#chladni\.n=2$/);
+  await page.getByRole('link', { exact: true, name: '3 and 5' }).click();
+  await expect(n).toHaveValue('3');
+  await expect(m).toHaveValue('5');
+  await page.goBack();
+  await expect(n).toHaveValue('2');
+  await expect(m).toHaveValue('4');
+  await page.goForward();
+  await expect(n).toHaveValue('3');
+  await expect(m).toHaveValue('5');
+
+  // A link to a heading is not a settings link and keeps the settings.
+  await section.locator('a.heading-link').click();
+  await expect(page).toHaveURL(/#playground-/);
+  await page.waitForTimeout(1000);
+  await expect(n).toHaveValue('3');
+});
+
+test('the error status leads to the message', async ({ page }) => {
+  await page.setViewportSize({ height: 844, width: 390 });
+  await page.goto(CHLADNI);
+  const section = await openPlayground(page);
+  await section.getByRole('button', { name: 'Edit code' }).click();
+  await replaceFile(page, section, 'index.js', "throw new Error('Broken');");
+  await section
+    .getByRole('button', { name: 'Preview error: show message' })
+    .click();
+  await expect(
+    section.getByText('index.js, line 1: Uncaught Error: Broken', {
+      exact: true,
+    }),
+  ).toBeInViewport();
+});
+
+test('a field reached backwards is not behind the sticky preview', {
+  tag: '@details',
+}, async ({ page }) => {
+  await page.setViewportSize({ height: 844, width: 390 });
+  await page.goto(PANTONE);
+  const section = await openPlayground(page);
+  await expect
+    .poll(() =>
+      section
+        .locator('[data-playground-stage] > div')
+        .first()
+        .evaluate((element) => getComputedStyle(element).position),
+    )
+    .toBe('sticky');
+  const summary = section.locator('summary');
+  await summary.evaluate((element) =>
+    element.scrollIntoView({ behavior: 'instant', block: 'center' }),
+  );
+  await summary.focus();
+  for (let index = 0; index < 4; index += 1) {
+    await page.keyboard.press('Shift+Tab');
+    await expect
+      .poll(async () => {
+        const frame = await section.locator('iframe').boundingBox();
+        const field = await section.locator('input:focus').boundingBox();
         return (field?.y ?? 0) - (frame?.y ?? 0) - (frame?.height ?? 0);
       })
       .toBeGreaterThanOrEqual(0);

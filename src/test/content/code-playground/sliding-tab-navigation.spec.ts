@@ -45,7 +45,7 @@ test('navigation controls update the preview and reset restores all defaults', {
   }).toPass();
 
   await section.getByRole('button', { name: 'Reset all' }).click();
-  await section.getByRole('button', { name: 'Discard edits' }).click();
+  await section.getByRole('button', { name: 'Reset settings' }).click();
   await expect(
     section.getByRole('slider', { name: 'Motion duration', exact: true }),
   ).toHaveValue('560');

@@ -31,6 +31,7 @@ import { cn } from '@utils/shadcn-utils';
 import {
   type ComponentType,
   type CSSProperties,
+  type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
   type ReactElement,
@@ -94,6 +95,9 @@ const SETTLED_FRAMES = 8;
 const SETTLE_TIMEOUT_MS = 3000;
 /** Preview height before it is measured, for examples without an estimate. */
 const DEFAULT_PREVIEW_HEIGHT = 576;
+
+/** Space above a revealed control, enough for its label. */
+const REVEAL_MARGIN = 32;
 
 /** A preview may stay in view on a phone up to this share of the window. */
 const STICKY_SHARE = 0.6;
@@ -185,6 +189,10 @@ function afterScroll(element: Element, done: () => void): () => void {
   });
   return () => cancelAnimationFrame(frame);
 }
+
+/** Identifies the current history entry; it stays the same after Back. */
+const historyKey = (): string | undefined =>
+  window.navigation?.currentEntry?.key;
 
 function initialModel(descriptor: PlaygroundDescriptor): PlaygroundModel {
   const files = Object.fromEntries(
@@ -330,6 +338,7 @@ export default function CodePlaygroundIsland({
   );
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const sentStateRef = useRef('');
   const panesRef = useRef<HTMLDivElement>(null);
@@ -340,6 +349,7 @@ export default function CodePlaygroundIsland({
   const visibleRef = useRef(true);
   const revisionRef = useLatest(preview.revision);
   const filesRef = useLatest(model.files);
+  const validStateRef = useLatest(model.validState);
 
   const idPrefix = descriptor.anchorId;
   const codePaneId = `${idPrefix}-code`;
@@ -365,30 +375,49 @@ export default function CodePlaygroundIsland({
   // again when the reader follows a settings link on the same page. Astro's
   // client router fires `popstate` for such links, but no `hashchange`. The
   // hash updates below use `replaceState`, which fires neither.
+  //
+  // The settings of every history entry are kept when the reader leaves it, so
+  // that Back returns to the settings from before the link. An entry without
+  // kept settings and without settings in its hash, such as a link to a
+  // heading, changes nothing.
   useEffect(() => {
     setHydrated(true);
     setParentOrigin(window.location.origin);
     let cancelWait: (() => void) | undefined;
+    let entry = historyKey();
+    let waiting = false;
+    const kept = new Map<string, PlaygroundState>();
     const applyHash = (wait: boolean): void => {
       cancelWait?.();
+      // Settings that still wait for the scroll are not on the page yet.
+      if (wait && entry && !waiting) kept.set(entry, validStateRef.current);
+      waiting = false;
+      entry = historyKey();
+      const earlier = entry ? kept.get(entry) : undefined;
       const params = readHashParams(window.location.hash);
-      if (!params) return;
-      const state = decodeSettings(
-        descriptor.exampleId,
-        descriptor.controls,
-        defaults,
-        params,
-      );
+      const state =
+        earlier ??
+        (params &&
+          decodeSettings(
+            descriptor.exampleId,
+            descriptor.controls,
+            defaults,
+            params,
+          ));
       if (!state) return;
       const apply = (): void => {
+        waiting = false;
         dispatch({ state, type: 'apply-state' });
         setAnnouncement(
-          `Settings from the link were applied to ${descriptor.title}.`,
+          earlier
+            ? `The earlier settings of ${descriptor.title} are back.`
+            : `Settings from the link were applied to ${descriptor.title}.`,
         );
       };
       // `CodePlayground.astro` scrolls to the playground. Change the settings
       // when it has arrived, so that the reader sees the change.
       if (wait && stageRef.current) {
+        waiting = true;
         cancelWait = afterScroll(stageRef.current, apply);
       } else {
         apply();
@@ -416,7 +445,7 @@ export default function CodePlaygroundIsland({
       cancelWait?.();
       window.removeEventListener('popstate', onPopState);
     };
-  }, [descriptor, defaults]);
+  }, [descriptor, defaults, validStateRef]);
 
   // Record non-default settings in the URL hash. Debounced, because browsers
   // limit how often history entries may be replaced.
@@ -816,6 +845,25 @@ export default function CodePlaygroundIsland({
     !desktopSource &&
     descriptor.controls.length > 0;
 
+  // The browser scrolls a focused control into the window, but not out from
+  // under the sticky preview when that is pushed up by the end of the stage.
+  const cancelRevealRef = useRef<() => void>(undefined);
+  useEffect(() => () => cancelRevealRef.current?.(), []);
+  const revealControl = (event: FocusEvent<HTMLFieldSetElement>): void => {
+    cancelRevealRef.current?.();
+    const control = event.target;
+    const panes = panesRef.current;
+    if (!panes || getComputedStyle(panes).position !== 'sticky') return;
+    cancelRevealRef.current = afterScroll(control, () => {
+      const top = Number.parseFloat(getComputedStyle(panes).top) || 0;
+      const clear = top + panes.offsetHeight + REVEAL_MARGIN;
+      const hidden = clear - control.getBoundingClientRect().top;
+      if (document.activeElement === control && hidden > 0) {
+        window.scrollBy({ behavior: 'instant', top: -hidden });
+      }
+    });
+  };
+
   const estimate = descriptor.previewHeight;
   // The preview pane uses `border-box`: add its top and bottom border.
   const paneHeight = (height: number): string => `${height + 2}px`;
@@ -843,17 +891,20 @@ export default function CodePlaygroundIsland({
             ? 'Preview error'
             : changes.length > 0
               ? `Changed: ${changes.join(', ')}`
-              : 'Original source';
+              : 'No changes';
+  const failed =
+    !copyResult && (model.stateError !== null || runtime.kind === 'error');
 
   return (
     <div
       className="grid gap-4"
+      data-code-edited={codeEdited || undefined}
       data-playground-instance={descriptor.instanceId}
     >
       <div ref={toolbarRef} className="flex flex-wrap items-center gap-2">
         {editorActive ? (
           <>
-            <fieldset className="inline-flex rounded-md border border-input p-0.5">
+            <fieldset className="inline-flex rounded-md border border-input p-0.5 pointer-coarse:p-0">
               <legend className="sr-only">Layout</legend>
               {VIEW_MODES.map(({ label, mode }) => (
                 <button
@@ -861,7 +912,7 @@ export default function CodePlaygroundIsland({
                   type="button"
                   aria-pressed={view === mode}
                   className={cn(
-                    'h-7 pointer-coarse:h-10 rounded-sm px-2.5 text-sm outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring motion-reduce:transition-none',
+                    'h-7 pointer-coarse:h-11 rounded-sm px-2.5 text-sm outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring motion-reduce:transition-none',
                     view === mode
                       ? 'bg-primary-700 text-white dark:bg-primary-500 dark:text-gray-950'
                       : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5',
@@ -901,7 +952,11 @@ export default function CodePlaygroundIsland({
               if (event.key === 'Escape') cancelReset();
             }}
           >
-            <span>Discard all edits and control changes?</span>
+            <span>
+              {codeEdited
+                ? 'Discard all code edits and settings?'
+                : 'Reset all settings?'}
+            </span>
             <Button
               ref={discardButtonRef}
               type="button"
@@ -920,7 +975,7 @@ export default function CodePlaygroundIsland({
                 );
               }}
             >
-              Discard edits
+              {codeEdited ? 'Discard edits' : 'Reset settings'}
             </Button>
             <Button
               type="button"
@@ -957,10 +1012,26 @@ export default function CodePlaygroundIsland({
           {copyResult === 'copied' ? 'Link copied' : 'Copy link'}
         </Button>
 
-        <p className="ml-auto text-sm text-gray-600 dark:text-gray-400">
-          {statusText}
-        </p>
+        {failed ? (
+          <button
+            type="button"
+            className="ml-auto rounded-md text-sm text-red-700 underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring pointer-coarse:min-h-11 dark:text-red-400"
+            onClick={() => errorRef.current?.focus()}
+          >
+            {statusText}: show message
+          </button>
+        ) : (
+          <p className="ml-auto text-sm text-gray-600 dark:text-gray-400">
+            {statusText}
+          </p>
+        )}
       </div>
+
+      {desktopSource && !editorActive && codeEdited ? (
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          The source shows the original files. Your edits are in "Edit code".
+        </p>
+      ) : null}
 
       <div
         ref={stageRef}
@@ -1090,43 +1161,51 @@ export default function CodePlaygroundIsland({
           </div>
         </div>
 
-        {runtime.kind === 'error' ? (
-          <div className="rounded-md border border-red-600/40 bg-red-600/5 p-3 text-sm text-red-700 dark:border-red-500/40 dark:text-red-400">
-            <p className="font-normal">The preview reported an error:</p>
-            <ul className="mt-1 list-disc pl-5 font-mono text-xs">
-              {runtime.errors.map((error, index) => (
-                <li key={`${index}-${error}`}>{error}</li>
-              ))}
-            </ul>
-            <p className="mt-1">
-              Fix the source, or reset the file to its original version.
-            </p>
-          </div>
-        ) : null}
+        <div
+          ref={errorRef}
+          tabIndex={-1}
+          hidden={runtime.kind !== 'error' && model.stateError === null}
+          className="grid gap-4 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
+          {runtime.kind === 'error' ? (
+            <div className="rounded-md border border-red-600/40 bg-red-600/5 p-3 text-sm text-red-700 dark:border-red-500/40 dark:text-red-400">
+              <p className="font-normal">The preview reported an error:</p>
+              <ul className="mt-1 list-disc pl-5 font-mono text-xs">
+                {runtime.errors.map((error, index) => (
+                  <li key={`${index}-${error}`}>{error}</li>
+                ))}
+              </ul>
+              <p className="mt-1">
+                Fix the source, or reset the file to its original version.
+              </p>
+            </div>
+          ) : null}
 
-        {model.stateError ? (
-          <div className="rounded-md border border-red-600/40 bg-red-600/5 p-3 text-sm text-red-700 dark:border-red-500/40 dark:text-red-400">
-            <p>
-              <code>{descriptor.stateFile.slice(1)}</code> is not valid:{' '}
-              {model.stateError}
-            </p>
-            <p className="mt-1">
-              The controls are paused and the preview uses the last valid state
-              until the file is fixed.
-            </p>
-            <Button
-              type="button"
-              size="xs"
-              variant="outline"
-              className="mt-2"
-              onClick={() => onResetFile(descriptor.stateFile)}
-            >
-              Reset {descriptor.stateFile.slice(1)}
-            </Button>
-          </div>
-        ) : null}
+          {model.stateError ? (
+            <div className="rounded-md border border-red-600/40 bg-red-600/5 p-3 text-sm text-red-700 dark:border-red-500/40 dark:text-red-400">
+              <p>
+                <code>{descriptor.stateFile.slice(1)}</code> is not valid:{' '}
+                {model.stateError}
+              </p>
+              <p className="mt-1">
+                The controls are paused and the preview uses the last valid
+                state until the file is fixed.
+              </p>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                className="mt-2"
+                onClick={() => onResetFile(descriptor.stateFile)}
+              >
+                Reset {descriptor.stateFile.slice(1)}
+              </Button>
+            </div>
+          ) : null}
+        </div>
 
         <PlaygroundControls
+          onFocus={revealControl}
           className={
             stickyPreview
               ? 'max-md:[&_:is(input,button)]:scroll-mt-(--preview-narrow)'

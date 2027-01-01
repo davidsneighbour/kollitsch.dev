@@ -65,6 +65,8 @@ for (const path of POSTS) {
 
     for (const width of [390, 1440]) {
       await page.setViewportSize({ height: 900, width });
+      // Browsers pause a preview outside the window, also its height reports.
+      await section.locator('iframe').scrollIntoViewIfNeeded();
       await expect
         .poll(() =>
           section

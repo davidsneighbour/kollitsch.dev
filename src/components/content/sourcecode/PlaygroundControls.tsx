@@ -6,9 +6,15 @@ import {
   type PlaygroundRangeControl,
   type PlaygroundState,
   type PlaygroundValue,
+  parseHexColour,
 } from '@utils/code-playground.pure.ts';
 import { cn } from '@utils/shadcn-utils';
-import { type ReactElement, useEffect, useState } from 'react';
+import {
+  type FocusEventHandler,
+  type ReactElement,
+  useEffect,
+  useState,
+} from 'react';
 
 export interface PlaygroundControlsProps {
   /** Prefix for element ids, unique per playground on the page. */
@@ -20,9 +26,8 @@ export interface PlaygroundControlsProps {
   disabled: boolean;
   onChange: (id: string, value: PlaygroundValue) => void;
   className?: string | undefined;
+  onFocus?: FocusEventHandler<HTMLFieldSetElement> | undefined;
 }
-
-const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
 
 /** Fields are 32px high, and 44px on touch screens. */
 const fieldHeight = 'h-8 pointer-coarse:h-11';
@@ -44,6 +49,19 @@ function Help({
     </p>
   );
 }
+
+/** What is wrong with a typed value; the field refers to it by id. */
+function FieldError({ id, text }: { id: string; text: string }): ReactElement {
+  return (
+    <p id={id} className="basis-full text-xs text-red-700 dark:text-red-400">
+      {text}
+    </p>
+  );
+}
+
+const describedByIds = (
+  ...ids: Array<string | undefined>
+): string | undefined => ids.filter(Boolean).join(' ') || undefined;
 
 /** Number field that keeps an editable draft until the value is valid. */
 function NumberField({
@@ -72,50 +90,64 @@ function NumberField({
     parsed < control.min ||
     parsed > max;
 
+  const errorId = `${id}-error`;
+
   return (
-    <div className="flex items-center gap-1.5">
-      <Input
-        id={id}
-        type="number"
-        inputMode="decimal"
-        min={control.min}
-        max={max}
-        step={control.step}
-        value={draft}
-        disabled={disabled}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
-        className={cn(fieldHeight, 'w-22 tabular-nums')}
-        onChange={(event) => {
-          const next = event.target.value;
-          setDraft(next);
-          const number = Number(next);
-          if (
-            next.trim() !== '' &&
-            Number.isFinite(number) &&
-            number >= control.min &&
-            number <= max
-          ) {
-            onCommit(number);
-          }
-        }}
-        onBlur={() => {
-          if (invalid) {
-            const number = Number.isFinite(parsed) ? parsed : value;
-            onCommit(Math.min(max, Math.max(control.min, number)));
+    <>
+      <div className="flex items-center gap-1.5">
+        <Input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          min={control.min}
+          max={max}
+          step={control.step}
+          value={draft}
+          disabled={disabled}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedByIds(
+            describedBy,
+            invalid ? errorId : undefined,
+          )}
+          className={cn(fieldHeight, 'w-22 tabular-nums')}
+          onChange={(event) => {
+            const next = event.target.value;
+            setDraft(next);
+            const number = Number(next);
+            if (
+              next.trim() !== '' &&
+              Number.isFinite(number) &&
+              number >= control.min &&
+              number <= max
+            ) {
+              onCommit(number);
+            }
+          }}
+          onBlur={() => {
+            if (!invalid) return;
+            // An empty field says nothing about the wanted value: keep the last.
+            if (draft.trim() !== '' && Number.isFinite(parsed)) {
+              onCommit(Math.min(max, Math.max(control.min, parsed)));
+            }
             setDraft(String(value));
-          }
-        }}
-      />
-      {control.unit ? (
-        <span
-          className="text-sm text-gray-600 dark:text-gray-400"
-          aria-hidden="true"
-        >
-          {control.unit}
-        </span>
+          }}
+        />
+        {control.unit ? (
+          <span
+            className="text-sm text-gray-600 dark:text-gray-400"
+            aria-hidden="true"
+          >
+            {control.unit}
+          </span>
+        ) : null}
+      </div>
+      {invalid ? (
+        <FieldError
+          id={errorId}
+          text={`Enter a number from ${control.min} to ${max}.`}
+        />
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -137,10 +169,11 @@ function ColourField({
 }): ReactElement {
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
-  const invalid = !HEX_COLOUR.test(draft);
+  const invalid = parseHexColour(draft) === null;
+  const errorId = `${id}-error`;
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <input
         id={id}
         type="color"
@@ -149,7 +182,7 @@ function ColourField({
         aria-describedby={describedBy}
         className={cn(
           fieldHeight,
-          'w-10 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-0.5 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+          'w-10 pointer-coarse:w-11 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-0.5 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
         )}
         onChange={(event) => onCommit(event.target.value.toLowerCase())}
       />
@@ -161,15 +194,27 @@ function ColourField({
         value={draft}
         disabled={disabled}
         aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
+        aria-describedby={describedByIds(
+          describedBy,
+          invalid ? errorId : undefined,
+        )}
         className={cn(fieldHeight, 'w-24 font-mono')}
         onChange={(event) => {
           const next = event.target.value.trim();
           setDraft(next);
-          if (HEX_COLOUR.test(next)) onCommit(next.toLowerCase());
+          // Three digits can be the start of six, so they wait for the blur.
+          const colour = parseHexColour(next);
+          if (colour && next.length >= 6) onCommit(colour);
         }}
-        onBlur={() => setDraft(value)}
+        onBlur={() => {
+          const colour = parseHexColour(draft);
+          if (colour) onCommit(colour);
+          setDraft(colour ?? value);
+        }}
       />
+      {invalid ? (
+        <FieldError id={errorId} text="Use a hex colour, such as #85ced1." />
+      ) : null}
     </div>
   );
 }
@@ -187,6 +232,7 @@ export function PlaygroundControls({
   disabled,
   onChange,
   className,
+  onFocus,
 }: PlaygroundControlsProps): ReactElement | null {
   const renderControl = (control: PlaygroundControl): ReactElement => {
     const id = `${idPrefix}-${control.id}`;
@@ -223,7 +269,7 @@ export function PlaygroundControls({
                 <span className="sr-only"> in {control.unit}</span>
               ) : null}
             </label>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <input
                 type="range"
                 aria-label={control.label}
@@ -337,6 +383,7 @@ export function PlaygroundControls({
   return (
     <fieldset
       disabled={disabled}
+      onFocus={onFocus}
       className={cn('grid min-w-0 gap-6', className)}
     >
       <legend className="sr-only">Example controls</legend>

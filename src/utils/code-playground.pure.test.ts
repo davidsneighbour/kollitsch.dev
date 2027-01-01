@@ -19,6 +19,7 @@ import {
   PREVIEW_BASE_URL,
   PREVIEW_MESSAGE_SOURCE,
   PREVIEW_THEMES,
+  parseHexColour,
   parseStateText,
   readHashParams,
   readPreviewMessage,
@@ -520,6 +521,24 @@ describe('readPreviewMessage', () => {
     );
     expect(result?.kind === 'error' && result.message.length).toBe(500);
   });
+});
+
+describe('parseHexColour', () => {
+  it.each([
+    ['#85ced1', '#85ced1'],
+    ['85CED1', '#85ced1'],
+    ['#abc', '#aabbcc'],
+    [' f0f ', '#ff00ff'],
+  ])('reads %s as %s', (text, colour) => {
+    expect(parseHexColour(text)).toBe(colour);
+  });
+
+  it.each(['', '#', '#12', '#1234', 'red', '#12345g'])(
+    'rejects "%s"',
+    (text) => {
+      expect(parseHexColour(text)).toBeNull();
+    },
+  );
 });
 
 describe('locatePreviewLine', () => {

@@ -796,6 +796,20 @@ export function buildPreviewDocument(options: PreviewDocumentOptions): string {
 }
 
 /**
+ * Reads a hex colour as people type it: with or without `#`, and with three
+ * or six digits. Returns the six-digit form in lower case, or `null`.
+ */
+export function parseHexColour(text: string): string | null {
+  const digits = text.trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i)?.[1];
+  if (!digits) return null;
+  const long =
+    digits.length === 3
+      ? digits.replace(/./g, (digit) => digit + digit)
+      : digits;
+  return `#${long.toLowerCase()}`;
+}
+
+/**
  * Finds the example file behind a line of the preview document, for errors in
  * inlined scripts. Returns `null` for lines outside an inlined file.
  */

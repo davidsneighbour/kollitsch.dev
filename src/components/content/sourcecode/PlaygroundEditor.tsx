@@ -12,7 +12,6 @@ import {
   type SandpackFiles,
   SandpackProvider,
   type SandpackTheme,
-  useActiveCode,
   useSandpack,
 } from '@codesandbox/sandpack-react';
 import { Button } from '@components/shared/elements/button.tsx';
@@ -280,7 +279,7 @@ function FileTabs({
 }
 
 /**
- * The tab panel: one CodeMirror instance for the active file.
+ * CodeMirror for one file.
  *
  * Sandpack wraps CodeMirror in a focusable `role="textbox"` element and takes
  * the real editable element out of the tab order (Enter moves focus into it).
@@ -289,17 +288,24 @@ function FileTabs({
  * element becomes the single tab stop and the wrapper a labelled group that
  * still receives focus from Escape, so Escape then Tab leaves the editor.
  */
-function EditorPanel({ idPrefix }: { idPrefix: string }): ReactElement {
+function FileEditor({
+  path,
+  active,
+  hintId,
+}: {
+  path: string;
+  active: boolean;
+  hintId: string;
+}): ReactElement {
   const { sandpack } = useSandpack();
-  const { code, updateCode, readOnly } = useActiveCode();
-  const path = sandpack.activeFile;
-  const panelRef = useRef<HTMLDivElement>(null);
-  const hintId = `${idPrefix}-editor-hint`;
+  const file = sandpack.files[path];
+  const readOnly = file?.readOnly ?? false;
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const panel = panelRef.current;
-    const wrapper = panel?.querySelector<HTMLElement>('.sp-cm');
-    const content = panel?.querySelector<HTMLElement>('.cm-content');
+    const root = rootRef.current;
+    const wrapper = root?.querySelector<HTMLElement>('.sp-cm');
+    const content = root?.querySelector<HTMLElement>('.cm-content');
     if (!wrapper || !content) return;
     wrapper.setAttribute('role', 'group');
     wrapper.removeAttribute('aria-autocomplete');
@@ -322,26 +328,48 @@ function EditorPanel({ idPrefix }: { idPrefix: string }): ReactElement {
       wrapper.removeEventListener('focus', onWrapperFocus);
       wrapper.removeEventListener('blur', onWrapperBlur);
     };
-  }, [path, readOnly, hintId]);
+  }, [readOnly, hintId]);
 
   return (
-    <div
-      ref={panelRef}
-      id={`${idPrefix}-panel`}
-      role="tabpanel"
-      aria-labelledby={tabId(idPrefix, path)}
-      className="min-h-0 flex-1 overflow-hidden bg-(--sp-colors-surface1) [&_.cm-editor]:h-full [&_.sp-code-editor]:h-full"
-    >
+    <div ref={rootRef} hidden={!active} className="h-full">
       <CodeEditor
-        key={path}
-        code={code}
+        code={file?.code ?? ''}
         filePath={path}
         initMode="immediate"
         readOnly={readOnly}
         showLineNumbers
         showReadOnly
-        onCodeUpdate={(next) => updateCode(next, false)}
+        onCodeUpdate={(next) => sandpack.updateFile(path, next, false)}
       />
+    </div>
+  );
+}
+
+/**
+ * The tab panel. Every file that was opened keeps its own CodeMirror, hidden
+ * while another file is active, because CodeMirror holds the undo history.
+ */
+function EditorPanel({ idPrefix }: { idPrefix: string }): ReactElement {
+  const { sandpack } = useSandpack();
+  const path = sandpack.activeFile;
+  const [opened, setOpened] = useState<readonly string[]>([path]);
+  if (!opened.includes(path)) setOpened([...opened, path]);
+
+  return (
+    <div
+      id={`${idPrefix}-panel`}
+      role="tabpanel"
+      aria-labelledby={tabId(idPrefix, path)}
+      className="min-h-0 flex-1 overflow-hidden bg-(--sp-colors-surface1) [&_.cm-editor]:h-full [&_.sp-code-editor]:h-full"
+    >
+      {opened.map((file) => (
+        <FileEditor
+          key={file}
+          path={file}
+          active={file === path}
+          hintId={`${idPrefix}-editor-hint`}
+        />
+      ))}
     </div>
   );
 }

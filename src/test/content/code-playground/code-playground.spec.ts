@@ -70,7 +70,7 @@ for (const colorScheme of ['dark', 'light'] as const) {
       await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
       const section = await openPlayground(page, HALFTONE);
       await section.getByRole('button', { name: 'Edit code' }).click();
-      await expect(section.locator('.cm-content')).toBeVisible();
+      await expect(section.locator('.cm-content:visible')).toBeVisible();
 
       const results = await makeAxeBuilder().include(HALFTONE).analyze();
       expect(results.violations).toEqual([]);
@@ -137,7 +137,7 @@ test.describe('code playground behaviour', { tag: '@details' }, () => {
     await expect(halftone.getByLabel('Type size in px')).toHaveValue('120');
 
     await halftone.getByRole('button', { name: 'Reset all' }).click();
-    await halftone.getByRole('button', { name: 'Discard edits' }).click();
+    await halftone.getByRole('button', { name: 'Reset settings' }).click();
 
     await expect(halftone.getByLabel('Type size in px')).toHaveValue('96');
     await expect(page).toHaveURL(/#stripes\.angle=10$/);
@@ -152,7 +152,7 @@ test.describe('code playground behaviour', { tag: '@details' }, () => {
     await halftone.getByRole('button', { name: 'Edit code' }).click();
     await halftone.getByRole('tab', { name: 'playground-state.json' }).click();
 
-    const editor = halftone.locator('.cm-content');
+    const editor = halftone.locator('.cm-content:visible');
     await editor.click();
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.insertText(
@@ -181,7 +181,7 @@ test.describe('code playground behaviour', { tag: '@details' }, () => {
     );
 
     await page.keyboard.press('Tab');
-    const content = halftone.locator('.cm-content');
+    const content = halftone.locator('.cm-content:visible');
     await expect(content).toBeFocused();
     await expect(content).toHaveAccessibleName('Code Editor for index.js');
 

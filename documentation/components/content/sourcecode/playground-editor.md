@@ -2,7 +2,7 @@
 title: PlaygroundEditor
 tags: []
 created: 2026-11-06T10:00:00+07:00
-updated: 2027-01-01T21:30:00+07:00
+updated: 2027-01-01T22:45:00+07:00
 ---
 
 Sandpack-based source editor of the code playground, loaded only after a reader selects "Edit code".
@@ -54,6 +54,7 @@ const PlaygroundEditor = module.default;
 
 - Renders `SandpackProvider` with `autorun: false` and no `SandpackPreview`, so Sandpack's hosted bundler is never contacted. Only Sandpack's file state and its `CodeEditor` (CodeMirror with line numbers) are used.
 - File tabs are the playground's own: a `tablist` of `tab` buttons with roving `tabindex`, arrow keys, Home, and End. Sandpack's tab strip puts `role="tab"` on a wrapper around a button, which axe reports as `nested-interactive`.
+- Every file that was opened keeps its own mounted CodeMirror, hidden while another file is active, so that undo and redo work after a change of file. Closing the editor ends the undo history.
 - The editor fills the source pane. CodeMirror scrolls the file while the filename tabs stay above it and the file actions stay below it.
 - Focus model: Sandpack wraps CodeMirror in a focusable `role="textbox"` element and removes the editable element from the tab order (Enter moves into it). That nests two textboxes for screen readers and makes axe report the scroller (`scrollable-region-focusable`). After each mount the panel turns the wrapper into a labelled `group` (without `aria-autocomplete` and `aria-multiline`), makes the editable element the single tab stop, and links it to the hint with `aria-describedby`. Escape focuses the wrapper; while it has focus, the editable element leaves the tab order, so the next Tab moves on to "Copy".
 - Host files are copied into Sandpack only when `externalRevision` changes. Editor changes reach the host 120 ms after typing pauses, or at once when focus leaves the editor. Reporting them in the same input event chain as CodeMirror's own synchronous update caused a "Maximum update depth exceeded" loop during fast typing.

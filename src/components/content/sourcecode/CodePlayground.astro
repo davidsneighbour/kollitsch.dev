@@ -88,7 +88,10 @@ const sourceFiles = descriptor.files
     >
       {!desktopSource && (
         <summary class="w-fit cursor-pointer rounded-md py-1.5 text-sm pointer-coarse:py-3">
-          Source files
+          <span class="in-data-code-edited:hidden">Source files</span>
+          <span class="hidden in-data-code-edited:inline">
+            Original source files, without your edits
+          </span>
         </summary>
       )}
       {sourceFiles.length > 1 ? (

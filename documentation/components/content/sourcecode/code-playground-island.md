@@ -2,7 +2,7 @@
 title: CodePlaygroundIsland
 tags: []
 created: 2026-11-06T10:00:00+07:00
-updated: 2027-01-01T21:30:00+07:00
+updated: 2027-01-01T22:45:00+07:00
 ---
 
 React island behind [`CodePlayground`](code-playground.md) that owns an example's files and control state and renders the sandboxed preview, the controls, the layout modes, and the reset flow.
@@ -54,4 +54,8 @@ The shared preview builder uses `parse5` in both server rendering and the browse
 - When the link cannot be copied, the status line in the toolbar says so for six seconds.
 - "Copy link" builds the URL from the last valid settings, or uses the playground's anchor when no setting differs from the defaults.
 - "Close editor" returns focus to "Edit code". Escape cancels the "Reset all" question and returns focus to its button.
+- The settings of each history entry are kept in memory, with the key from the Navigation API, when the reader leaves the entry. Back and Forward restore them and keep code edits. In browsers without that API, Back changes only the address. A link to a heading changes no settings.
+- `revealControl()` scrolls a focused control out from under the sticky preview after the browser's own scroll has ended.
+- While the preview or the state file has an error, the toolbar status is a button that moves focus to the message.
+- `data-code-edited` on the root switches the label of the static source to "Original source files, without your edits". With `desktopSource`, a line above the panes says so.
 - Layout buttons ("Split", "Code", "Preview") are `aria-pressed` buttons in a `fieldset` labelled "Layout".

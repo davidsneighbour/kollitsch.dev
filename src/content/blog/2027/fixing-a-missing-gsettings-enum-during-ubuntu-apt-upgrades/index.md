@@ -3,7 +3,6 @@ fmContentType: blog
 title: "Fixing a missing GSettings enum during Ubuntu APT upgrades"
 description: "APT kept reporting an undefined GSettings enum in Font Viewer's schema. How I traced it to a packaging bug, fixed it, and where the real fix landed."
 date: 2027-01-02
-draft: true
 tags:
   - linux
   - ubuntu
@@ -18,7 +17,7 @@ cover:
 
 Every now and then, an Ubuntu update prints an error that looks concerning but doesn't stop anything. The packages install, the dependencies are fine, and the system keeps working. Then the same error returns with the next upgrade.
 
-I recently had one of those, involving Font Manager and GLib. One installed package referred to a GSettings enumeration that only another package, which I didn't have, defines.
+I recently had one of those, involving Font Manager and GLib. One installed package referred to a GSettings enumeration that is defined in another package, and I didn't have that one.
 
 ## The recurring error
 
@@ -28,14 +27,16 @@ During an otherwise uneventful `apt upgrade`, this message kept appearing:
 
 ```text
 Processing triggers for libglib2.0-0t64:amd64 (2.88.0-1ubuntu0.1)…
-/usr/share/glib-2.0/schemas/com.github.FontManager.FontViewer.gschema.xml:82:1  Error on line 82 char 1: <enum id='com.github.FontManager.FontManager.PreviewPageMode'> not (yet) defined..  This entire file has been ignored.
+/usr/share/glib-2.0/schemas/com.github.FontManager.FontViewer.gschema.xml:82:1  
+Error on line 82 char 1: <enum id='com.github.FontManager.FontManager.PreviewPageMode'> not (yet) defined..  
+This entire file has been ignored.
 ```
 
 <!-- vale DNBWriting.proselint-SentenceSpacingMixed = YES -->
 
 The upgrade itself completed. There were no broken dependencies, no failed installations, and no obvious problems with any application.
 
-The error appeared while APT was processing the package triggers of GLib, not while it was installing anything related to Font Manager. The package being updated wasn't the one responsible for the error.
+The error appeared while APT was processing GLib's package triggers. Nothing related to Font Manager was being installed at that point, so the updated package wasn't the one responsible.
 
 ## Understanding the error
 
@@ -59,13 +60,13 @@ I searched all installed schemas for the enumeration:
 grep -Rn 'PreviewPageMode' /usr/share/glib-2.0/schemas/
 ```
 
-The result was short:
+That returned a single line:
 
 ```text
 /usr/share/glib-2.0/schemas/com.github.FontManager.FontViewer.gschema.xml:81:        <key name="preview-mode" enum="com.github.FontManager.FontManager.PreviewPageMode">
 ```
 
-There was only the reference that caused the error, and no definition.
+That's the reference that caused the error. Nothing on my system defined the enumeration.
 
 The setting itself looked perfectly reasonable:
 
@@ -77,7 +78,7 @@ The setting itself looked perfectly reasonable:
 </key>
 ```
 
-The name contains a hint, though. The file belongs to `FontManager.FontViewer`, but the enumeration belongs to `FontManager.FontManager`.
+The name gives a hint, though: the file belongs to `FontManager.FontViewer`, but the enumeration belongs to `FontManager.FontManager`.
 
 ## Checking the installed packages
 
@@ -105,7 +106,7 @@ ii  nautilus-font-manager:amd64 0.9.4-3build1
 
 `ii` marks an installed package, and `un` one that isn't installed. The shared files and the extension for the Nautilus file manager were there, and so was Font Viewer, as `dpkg -S` had just confirmed. The main Font Manager application wasn't.
 
-That made the missing application the likely home of the missing enumeration.
+So the enumeration was probably defined in the application I didn't have.
 
 ## Installing the missing package
 
@@ -117,7 +118,7 @@ sudo apt install font-manager
 
 The installation completed, and this time GLib processed its triggers without complaint.
 
-To be sure, I compiled the schemas again by hand. The trigger had already done this, so it's a check and not a part of the fix:
+To be sure, I compiled the schemas again by hand. The trigger had already done this, so you can skip it:
 
 ```bash
 sudo glib-compile-schemas /usr/share/glib-2.0/schemas/
@@ -131,13 +132,11 @@ No errors. Then I repeated the original search:
 /usr/share/glib-2.0/schemas/com.github.FontManager.FontManager.gschema.xml:184:        <key name="preview-mode" enum="com.github.FontManager.FontManager.PreviewPageMode">
 ```
 
-There it was. Font Manager had added `com.github.FontManager.FontManager.gschema.xml`, and line 43 of that file defines the enumeration.
+Font Manager had added `com.github.FontManager.FontManager.gschema.xml`, and line 43 of that file defines the enumeration.
 
 ## What was actually wrong?
 
-This is a bug in the packages.
-
-The dependencies of the packages show how it happens:
+This is a packaging bug. The dependencies show how it happens:
 
 ```bash
 apt-cache depends font-viewer nautilus-font-manager
@@ -145,7 +144,7 @@ apt-cache depends font-viewer nautilus-font-manager
 
 In version `0.9.4-3build1`, the version in Ubuntu 26.04, `nautilus-font-manager` depends on `font-viewer`, and `font-viewer` depends on `font-manager-common`. None of them depends on `font-manager`, the only package that contains the definition. Anyone who installs the Nautilus extension or Font Viewer without the main application gets an incomplete schema, and APT considers everything to be in order.
 
-The problem was reported in September 2025 as [Debian bug #1115163](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1115163), with the same error. Version `0.9.4-5` fixed it in October 2026 by moving the Font Manager schema into `font-manager-common`, which Font Viewer already requires.
+The same error was reported in September 2025 as [Debian bug #1115163](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1115163). Version `0.9.4-5` fixed it in October 2026 by moving the Font Manager schema into `font-manager-common`, which Font Viewer already requires.
 
 As of January 2027, that fix has reached [the development version of Ubuntu 27.04](https://launchpad.net/ubuntu/+source/font-manager), but not 26.04 or 26.10. On those releases, you have two options:
 
@@ -167,4 +166,4 @@ The steps that led to the cause work for similar schema errors:
 5. Check that the error is gone.
 6. Search the bug tracker of the distribution for the message.
 
-If the bug is already known, the last step can answer the question on its own.
+If the bug is already known, starting with the last step can save you the other five.

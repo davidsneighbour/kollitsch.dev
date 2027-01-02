@@ -1,5 +1,5 @@
 {
-  "fingerprint": "7c947d709bcca6a1510a5f4a9cf5dcab57a9229896684df3b6346d9246f6b851",
+  "fingerprint": "1762ff28150a3a5585a7d7588d2ebcadc3b933e0593d2dc90442918b6a3add12",
   "posts": {
     "2021/another-new-beginning": [
       "2022/just-another-new-year"
@@ -635,9 +635,9 @@
       "2026/first-release-of-an-npm-package-with-staged-publishing"
     ],
     "2026/enpass-612-on-linux-fixing-the-x11-installation": [
+      "2027/fixing-a-missing-gsettings-enum-during-ubuntu-apt-upgrades",
       "2023/how-to-handle-key-issues-on-ubuntu",
-      "2024/switching-from-ubuntu-to-windows-with-wsl",
-      "2026/fixing-apt-i386-architecture-notices"
+      "2024/switching-from-ubuntu-to-windows-with-wsl"
     ],
     "2026/find-out-which-gitignore-rule-is-ignoring-a-file": [
       "2026/stop-tracking-files-ignored-by-gitignore",
@@ -704,6 +704,10 @@
       "2024/howto-delete-all-files-ignored-by-git",
       "2026/find-out-which-gitignore-rule-is-ignoring-a-file",
       "2023/removing-all-local-and-remote-tags-in-git"
+    ],
+    "2027/fixing-a-missing-gsettings-enum-during-ubuntu-apt-upgrades": [
+      "2026/enpass-612-on-linux-fixing-the-x11-installation",
+      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt"
     ],
     "2027/interactive-chladni-figures": [
       "2026/sliding-tab-navigation",

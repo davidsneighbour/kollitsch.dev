@@ -45,6 +45,16 @@ Consecutive `Term`/`: Definition` pairs separated by a single blank line stay in
 
 Write mathematical formulas in LaTeX between `$$` delimiters (see `documentation/content/formulas.md`). A single `$` is plain text.
 
+## Commands and their output
+
+When a post shows a command and its output, write the command fence (for example `bash`) and directly after it a `text` fence with the output. The page then shows both in one **Command** and **Output** box (see `documentation/content/command-transcripts.md`).
+
+- Put nothing but a blank line between the two fences. Prose such as "This printed:" and HTML comments, including Vale comments, keep the boxes separate. Move the prose before the command or after the output, and put Vale comments around the whole pair.
+- When the post shows output without its command, add the command if the post or its author gives it. Do not invent commands or output.
+- Keep a `text` fence that is not output, such as a path or a file excerpt, away from a command fence: put prose between them.
+
+Apply this to new posts and to drafts that you prepare for publication. Do not rework published posts for it unless the user asks.
+
 ## Embeds
 
 Before adding or changing a YouTube video, read `.agents/references/youtube-embed.md`.

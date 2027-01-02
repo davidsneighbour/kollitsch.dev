@@ -17,7 +17,13 @@ cover:
 
 Every now and then, an Ubuntu update prints an error that looks concerning but doesn't stop anything. The packages install, the dependencies are fine, and the system keeps working. Then the same error returns with the next upgrade.
 
-I recently had one of those, involving Font Manager and GLib. One installed package referred to a GSettings enumeration that is defined in another package, and I didn't have that one.
+I recently had one of those on Ubuntu 26.04, involving Font Manager and GLib. Font Viewer referred to a GSettings enumeration that is defined in the `font-manager` package, and I didn't have that one. Installing it fixes the error:
+
+```bash
+sudo apt install font-manager
+```
+
+The rest of this post shows how I found the cause, and why it's a bug in the packages.
 
 ## The recurring error
 
@@ -30,17 +36,15 @@ sudo apt upgrade
 ```
 
 ```text
-Processing triggers for libglib2.0-0t64:amd64 (2.88.0-1ubuntu0.1)…
-/usr/share/glib-2.0/schemas/com.github.FontManager.FontViewer.gschema.xml:82:1  
-Error on line 82 char 1: <enum id='com.github.FontManager.FontManager.PreviewPageMode'> not (yet) defined..  
-This entire file has been ignored.
+Processing triggers for libglib2.0-0t64:amd64 (2.88.0-1ubuntu0.1) ...
+/usr/share/glib-2.0/schemas/com.github.FontManager.FontViewer.gschema.xml:82:1  Error on line 82 char 1: <enum id='com.github.FontManager.FontManager.PreviewPageMode'> not (yet) defined..  This entire file has been ignored.
 ```
 
 <!-- vale DNBWriting.proselint-SentenceSpacingMixed = YES -->
 
 The upgrade itself completed. There were no broken dependencies, no failed installations, and no obvious problems with any application.
 
-The error appeared while APT was processing GLib's package triggers. Nothing related to Font Manager was being installed at that point, so the updated package wasn't the one responsible.
+The error appeared while APT was processing GLib's package triggers. Nothing related to Font Manager was being installed at that point, so the updated package wasn't the cause.
 
 ## Understanding the error
 
@@ -120,13 +124,7 @@ sudo apt install font-manager
 
 The installation completed, and this time GLib processed its triggers without complaint.
 
-To be sure, I compiled the schemas again by hand. The trigger had already done this, so you can skip it:
-
-```bash
-sudo glib-compile-schemas /usr/share/glib-2.0/schemas/
-```
-
-No errors. Then I repeated the original search:
+Then I repeated the original search:
 
 ```bash
 grep -Rn 'PreviewPageMode' /usr/share/glib-2.0/schemas/
@@ -140,7 +138,7 @@ grep -Rn 'PreviewPageMode' /usr/share/glib-2.0/schemas/
 
 Font Manager had added `com.github.FontManager.FontManager.gschema.xml`, and line 43 of that file defines the enumeration.
 
-## What was actually wrong?
+## The cause
 
 This is a packaging bug. The dependencies show how it happens:
 
@@ -163,13 +161,4 @@ Ignoring the message is mostly harmless. Version 0.9.4 of Font Viewer still star
 
 An error while APT processes triggers doesn't necessarily come from the package that is being updated. Here, unrelated updates kept exposing an old problem in another application's schema.
 
-The steps that led to the cause work for similar schema errors:
-
-1. Search the installed schemas for the missing name.
-2. Find out which package owns the file with the error.
-3. Check which related packages are installed, and which aren't.
-4. Install the package with the missing definition.
-5. Check that the error is gone.
-6. Search the bug tracker of the distribution for the message.
-
-If the bug is already known, starting with the last step can save you the other five.
+For similar errors, search the bug tracker of the distribution for the message first. If the bug is already known, that can save you the investigation.

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "1762ff28150a3a5585a7d7588d2ebcadc3b933e0593d2dc90442918b6a3add12",
+  "fingerprint": "0264f368e81cb7c8a4c0c1f572517c042ba620e396904a0734fee3aefe53545d",
   "posts": {
     "2021/another-new-beginning": [
       "2022/just-another-new-year"
@@ -707,7 +707,8 @@
     ],
     "2027/fixing-a-missing-gsettings-enum-during-ubuntu-apt-upgrades": [
       "2026/enpass-612-on-linux-fixing-the-x11-installation",
-      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt"
+      "2023/fixing-package-dependency-issues-on-ubuntu-with-apt",
+      "2023/how-to-handle-key-issues-on-ubuntu"
     ],
     "2027/interactive-chladni-figures": [
       "2026/sliding-tab-navigation",

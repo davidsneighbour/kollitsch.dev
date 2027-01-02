@@ -68,7 +68,7 @@ grep -Rn 'PreviewPageMode' /usr/share/glib-2.0/schemas/
 /usr/share/glib-2.0/schemas/com.github.FontManager.FontViewer.gschema.xml:81:        <key name="preview-mode" enum="com.github.FontManager.FontManager.PreviewPageMode">
 ```
 
-That's the reference that caused the error. Nothing on my system defined the enumeration.
+That's the reference that caused the error. None of the installed schemas defined the enumeration.
 
 The setting itself looked perfectly reasonable:
 
@@ -150,14 +150,14 @@ apt-cache depends font-viewer nautilus-font-manager
 
 In version `0.9.4-3build1`, the version in Ubuntu 26.04, `nautilus-font-manager` depends on `font-viewer`, and `font-viewer` depends on `font-manager-common`. None of them depends on `font-manager`, the only package that contains the definition. Anyone who installs the Nautilus extension or Font Viewer without the main application gets an incomplete schema, and APT considers everything to be in order.
 
-The same error was reported in September 2025 as [Debian bug #1115163](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1115163). Version `0.9.4-5` fixed it in October 2026 by moving the Font Manager schema into `font-manager-common`, which Font Viewer already requires.
+The same error was reported in September 2025 as [Debian bug #1115163](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1115163). Debian's version `0.9.4-5` fixed it in October 2026 by moving the Font Manager schema into `font-manager-common`, which Font Viewer already requires.
 
 As of January 2027, that fix has reached [the development version of Ubuntu 27.04](https://launchpad.net/ubuntu/+source/font-manager), but not 26.04 or 26.10. On those releases, you have two options:
 
 1. Install `font-manager`, as I did.
 2. Remove `font-viewer` if you don't need it. This also removes `nautilus-font-manager`, which depends on it.
 
-Ignoring the message is mostly harmless. Going by the source code of version 0.9.4, Font Viewer still starts without its schema, but it can't save its settings.
+Ignoring the message is mostly harmless. Version 0.9.4 of Font Viewer still starts without its schema, but it doesn't save its settings.
 
 ## The takeaway
 

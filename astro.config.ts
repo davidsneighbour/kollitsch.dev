@@ -26,6 +26,7 @@ import {
 import { rehypeFormulas, remarkFormulas } from './src/utils/markdown-math.ts';
 import { remarkDnbTypography } from './src/utils/markdown-typography.ts';
 import { rehypeArchiveLinks } from './src/utils/rehype-archive-links.ts';
+import { rehypeCodeTranscripts } from './src/utils/rehype-code-transcripts.ts';
 import { rehypeHeadingAnchors } from './src/utils/rehype-heading-anchors.ts';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -150,6 +151,7 @@ export default defineConfig({
       rehypePlugins: [
         rehypeFormulas,
         rehypeArchiveLinks,
+        rehypeCodeTranscripts,
         rehypeHeadingIds,
         rehypeHeadingAnchors,
       ],

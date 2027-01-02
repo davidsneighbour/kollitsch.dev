@@ -1,0 +1,64 @@
+/* Keep these unlayered so they can override Expressive Code's frame reset. */
+/* stylelint-disable custom-property-pattern -- Expressive Code supplies these theme variables. */
+.code-transcript.expressive-code {
+  border: var(--ec-brdWd) solid var(--ec-brdCol);
+  border-radius: var(--ec-brdRad);
+}
+
+.code-transcript > .code-transcript-command,
+.code-transcript > details > summary {
+  background: var(--ec-frm-trmTtbBg);
+  color: var(--ec-frm-trmTtbFg);
+  font: 500 var(--ec-uiFontSize) / var(--ec-uiLineHt) var(--font-jetbrainsmono);
+  padding: --spacing(2) var(--ec-codePadInl);
+}
+
+.code-transcript > .code-transcript-command {
+  border-block-end: var(--ec-brdWd) solid var(--ec-brdCol);
+  border-start-end-radius: var(--ec-brdRad);
+  border-start-start-radius: var(--ec-brdRad);
+}
+
+.code-transcript > details > summary {
+  align-content: center;
+  border-block-start: var(--ec-brdWd) solid var(--ec-brdCol);
+  cursor: pointer;
+  display: list-item;
+  list-style-position: inside;
+  min-block-size: --spacing(11);
+}
+
+.code-transcript > details[open] > summary {
+  border-block-end: var(--ec-brdWd) solid var(--ec-brdCol);
+}
+
+.code-transcript > details:not([open]) > summary {
+  border-end-end-radius: var(--ec-brdRad);
+  border-end-start-radius: var(--ec-brdRad);
+}
+
+.code-transcript > details > summary:focus-visible {
+  outline: 3px solid light-dark(var(--color-primary-700), var(--color-primary-400));
+  outline-offset: -3px;
+}
+
+div.code-transcript.expressive-code .frame > :is(figcaption, pre) {
+  border-radius: 0;
+  border-width: 0;
+}
+
+.code-transcript.expressive-code .frame.is-terminal:not(.has-title) {
+  /* Use Expressive Code's standard copy offset once its empty title bar is removed. */
+  --button-spacing: 0.4rem;
+}
+
+.code-transcript.expressive-code .frame.is-terminal:not(.has-title) > .header {
+  display: none;
+}
+
+.code-transcript.expressive-code > details pre[data-language] {
+  background: var(--background);
+  border-end-end-radius: var(--ec-brdRad);
+  border-end-start-radius: var(--ec-brdRad);
+}
+/* stylelint-enable custom-property-pattern */

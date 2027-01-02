@@ -19,6 +19,7 @@
 /* Animations
  * @see https://github.com/Wombosvideo/tw-animate-css */
 @import "tw-animate-css";
+@import "./code-transcript.css";
 
 /* add forms plugin
  * @see https://github.com/tailwindlabs/tailwindcss-forms */

@@ -595,6 +595,10 @@ Block mode (standalone): bordered chip with icon + mono filename label, `rounded
 
 Inline mode: underline-on-hover pattern, no border, fits within prose text
 
+### Command transcripts
+
+An adjacent command and output pair uses one Expressive Code outline. The Command label and the native Output disclosure use the terminal header colours and monospace interface type, with horizontal padding aligned to the code. The disclosure starts open and has a 44px minimum target height, a native marker, and an inset 3px focus ring in `primary-700` or `primary-400` in dark mode. The result uses the article surface and retains the code font, line spacing, and horizontal scrolling. Code titles and copy controls use their existing Expressive Code treatment.
+
 ### Code Playground
 
 `CodePlayground.astro` (with `CodePlaygroundIsland.tsx`) uses the card treatment: `code-playground` is `bg-card` with `rounded-lg`, `ring-1 ring-gray-900/10` in light mode and the `dark:bg-black/20 dark:ring-gray-100/10` overlay in dark mode, `p-4 sm:p-6`. Its chrome, including the description, is set in `text-sm` regardless of the article's responsive body size. The editor and preview panes (`code-playground-pane`) are `rounded-md` with a `border-border` outline (`border` in light mode, `border-dark` in dark mode), inside the `rounded-lg` card, so the radii never match on nested containers.

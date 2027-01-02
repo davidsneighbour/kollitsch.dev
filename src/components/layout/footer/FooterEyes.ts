@@ -1,6 +1,19 @@
+/** Pupil travel from the centre of the eye white, in 400-pixel coordinates. */
+const TRAVEL_X = 8;
+const TRAVEL_Y = 7;
+
+/** Start before the portrait scrolls into view, so its first frame is right. */
+const ACTIVATION_MARGIN = '200px';
+
+/**
+ * Last known pointer position in the viewport. It outlives a single portrait,
+ * because the pointer can rest while Astro swaps the page.
+ */
+let point: { x: number; y: number } | null = null;
+
 /** Bound pupil travel to an ellipse, in the portrait's 400-pixel coordinates. */
 export function pupilOffset(dx: number, dy: number): { x: number; y: number } {
-  const divisor = Math.max(1, Math.hypot(dx / 8, dy / 4.5));
+  const divisor = Math.max(1, Math.hypot(dx / TRAVEL_X, dy / TRAVEL_Y));
   return { x: dx / divisor, y: dy / divisor };
 }
 
@@ -17,7 +30,6 @@ export function initFooterEyes(): () => void {
   const controller = new AbortController();
   const { signal } = controller;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let point: { x: number; y: number } | null = null;
   let visible = false;
   let frame = 0;
   const render = (): void => {
@@ -36,29 +48,36 @@ export function initFooterEyes(): () => void {
               (point.x - box.left) / scale - x,
               (point.y - box.top) / scale - y,
             )
-          : { x: 0, y: 0 };
+          : {
+              x: Number(pupil.dataset['restX']) - x,
+              y: Number(pupil.dataset['restY']) - y,
+            };
       pupil.style.transform = `translate(-50%, -50%) translate(${offset.x * scale}px, ${offset.y * scale}px)`;
     }
   };
   const schedule = (): void => {
-    if (!frame) frame = requestAnimationFrame(render);
+    if (visible && !frame) frame = requestAnimationFrame(render);
   };
   const reset = (): void => {
     point = null;
     schedule();
   };
-  const track = (event: PointerEvent): void => {
-    if (
-      !visible ||
-      motion.matches ||
-      (event.pointerType === 'touch' && !event.buttons)
-    )
-      return;
+  const lookAt = (event: MouseEvent): void => {
     point = { x: event.clientX, y: event.clientY };
     schedule();
   };
-  document.addEventListener('pointermove', track, { passive: true, signal });
-  document.addEventListener('pointerdown', track, { passive: true, signal });
+  // Track even while the portrait is off screen: it must know where the
+  // pointer is when it scrolls into view.
+  const track = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch' && !event.buttons) return;
+    lookAt(event);
+  };
+  const passive = { capture: true, passive: true, signal };
+  document.addEventListener('pointermove', track, passive);
+  document.addEventListener('pointerdown', track, passive);
+  // These two reveal a pointer that has not moved since the page loaded.
+  document.addEventListener('pointerover', track, passive);
+  document.addEventListener('wheel', lookAt, passive);
   document.addEventListener(
     'pointerup',
     (event) => {
@@ -68,20 +87,22 @@ export function initFooterEyes(): () => void {
   );
   document.addEventListener('pointercancel', reset, { signal });
   document.documentElement.addEventListener('pointerleave', reset, { signal });
-  window.addEventListener('blur', reset, { signal });
-  window.addEventListener('scroll', schedule, {
-    capture: true,
-    passive: true,
-    signal,
-  });
-  document.addEventListener('visibilitychange', reset, { signal });
-  motion.addEventListener('change', reset, { signal });
+  window.addEventListener('scroll', schedule, passive);
+  window.addEventListener('resize', schedule, passive);
+  document.addEventListener('visibilitychange', schedule, { signal });
+  motion.addEventListener('change', schedule, { signal });
   const resize = new ResizeObserver(schedule);
   resize.observe(portrait);
-  const intersection = new IntersectionObserver(([entry]) => {
-    visible = entry?.isIntersecting ?? false;
-    reset();
-  });
+  // Content that loads above the footer moves the portrait without a scroll.
+  resize.observe(document.body);
+  const intersection = new IntersectionObserver(
+    (entries) => {
+      visible = entries.at(-1)?.isIntersecting ?? false;
+      if (visible) schedule();
+      else portrait.removeAttribute('data-eyes-active');
+    },
+    { rootMargin: ACTIVATION_MARGIN },
+  );
   intersection.observe(portrait);
   return () => {
     controller.abort();

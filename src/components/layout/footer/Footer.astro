@@ -211,20 +211,22 @@ const networkColourStyle = (fill: string): string | undefined => {
                   class="footer-eyes-base footer-fetch-avatar-image"
                 />
                 {[
-                  { image: pupilLeft, x: 144 },
-                  { image: pupilRight, x: 220 },
-                ].map(({ image, x }) => (
+                  { image: pupilLeft, restX: 144, restY: 154, x: 138 },
+                  { image: pupilRight, restX: 220, restY: 155, x: 222 },
+                ].map(({ image, x, restX, restY }) => (
                   <img
                     src={image.src}
-                    width={16}
-                    height={16}
+                    width={18}
+                    height={18}
                     alt=""
                     aria-hidden="true"
                     class="footer-eye-pupil"
                     data-footer-pupil
                     data-x={x}
-                    data-y="154"
-                    style={`left: ${x / 4}%; top: 38.5%;`}
+                    data-y="158"
+                    data-rest-x={restX}
+                    data-rest-y={restY}
+                    style={`left: ${x / 4}%; top: 39.5%;`}
                   />
                 ))}
               </Link>
@@ -1263,8 +1265,8 @@ const networkColourStyle = (fill: string): string | undefined => {
       inset: 0;
     }
     .footer-eye-pupil {
-      width: 4%;
-      height: 4%;
+      width: 4.5%;
+      height: 4.5%;
       transform: translate(-50%, -50%);
     }
     @media (prefers-reduced-motion: no-preference) {

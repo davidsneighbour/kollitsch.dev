@@ -64,9 +64,9 @@ Change rule: Keep the idle line identical to the static prompt. Without JavaScri
 
 ## Pointer-following footer portrait
 
-Date: 2026-11-13
+Date: 2026-11-13 (gaze geometry and pointer memory updated 2027-01-02, issue #2373)
 
-The footer portrait retains its existing size, radius, link, and layout. Eye geometry is calibrated to the 400px source: centres (144, 154) and (220, 154), 16px pupil sprites, and elliptical travel bounded by 8px horizontally and 4.5px vertically. These are image coordinates, scaled with the portrait, rather than theme spacing values. Pupils use the original portrait pixels and colours. Movement follows pointer events directly without easing or an idle animation loop, only while the portrait is visible and motion is allowed. Touch does not prevent scrolling and resets on release or cancellation. Reduced motion and the no-script path show the original static portrait. Preserve these boundaries and fallbacks when changing the portrait.
+The footer portrait retains its existing size, radius, link, and layout. Eye geometry is calibrated to the 400px source: the gaze starts at the centres of the eye whites, (138, 158) and (222, 158), with 18px pupil sprites and elliptical travel bounded by 8px horizontally and 7px vertically, so that the pupils reach the edge of the white. Without a known pointer, the pupils rest at their original positions, (144, 154) and (220, 155). These are image coordinates, scaled with the portrait, rather than theme spacing values. Pupils use the original portrait pixels and colours. Movement follows pointer events directly without easing or an idle animation loop, only while the portrait is visible and motion is allowed. The last pointer position is remembered while the portrait is off screen and across page swaps, so the eyes look at the cursor as soon as the portrait appears. Touch does not prevent scrolling and resets on release or cancellation. Reduced motion and the no-script path show the original static portrait. Preserve these boundaries and fallbacks when changing the portrait.
 
 ## Footer GitHub calendar
 

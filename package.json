@@ -563,7 +563,7 @@
     "hast-util-from-html": "2.1.0",
     "hast-util-to-html": "9.0.7",
     "@types/yargs": "17.0.35",
-    "astro": "7.5.3",
+    "astro": "7.5.4",
     "astro-expressive-code": "0.44.4",
     "fast-glob": "3.3.3",
     "gray-matter": "4.0.3",

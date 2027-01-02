@@ -1,5 +1,39 @@
 # Changelog
 
+## [3.15.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.14.0...v3.15.0) (2027-01-02)
+
+### Feat
+
+* **components:** fit playground previews and link to settings ([fd29b40](https://github.com/davidsneighbour/kollitsch.dev/commit/fd29b40d38d46f8b607456bab5649aee542fd66b)), references [#2333](https://github.com/davidsneighbour/kollitsch.dev/issues/2333)
+* **components:** keep undo per file and explain invalid playground values ([d7509ed](https://github.com/davidsneighbour/kollitsch.dev/commit/d7509ed11d0fc237af239fa50fed5d72467b4dd3)), closes [#2354](https://github.com/davidsneighbour/kollitsch.dev/issues/2354)
+* **components:** theme and standardise the code playground ([208b249](https://github.com/davidsneighbour/kollitsch.dev/commit/208b249569d56dde18dc4813c2cdf9996cf60430)), closes [#2351](https://github.com/davidsneighbour/kollitsch.dev/issues/2351)
+* **components:** update playground demos live and keep code edits ([cc899dd](https://github.com/davidsneighbour/kollitsch.dev/commit/cc899dd195e342be0f1ac1d598163f738cd92269)), closes [#2353](https://github.com/davidsneighbour/kollitsch.dev/issues/2353)
+* **content:** render mathematical formulas in posts ([e3d7cb4](https://github.com/davidsneighbour/kollitsch.dev/commit/e3d7cb439db46efb67ef7866f4f4c02e513e3e9e)), closes [#2372](https://github.com/davidsneighbour/kollitsch.dev/issues/2372)
+
+### Content
+
+* **blog:** embed the Chladni plate demonstration video ([9c43ea6](https://github.com/davidsneighbour/kollitsch.dev/commit/9c43ea6700430750aec5b4a73af5169caae0cc04)), references [#2333](https://github.com/davidsneighbour/kollitsch.dev/issues/2333)
+* **blog:** prefix 2027 draft directories ([1cf8f83](https://github.com/davidsneighbour/kollitsch.dev/commit/1cf8f837af54d62054440b116d3713af45c55d9f)), closes [#2348](https://github.com/davidsneighbour/kollitsch.dev/issues/2348)
+* **blog:** publish the Chladni figures post ([1c0db22](https://github.com/davidsneighbour/kollitsch.dev/commit/1c0db22499669032742e9df1e62fe9b82021cfa3)), closes [#2333](https://github.com/davidsneighbour/kollitsch.dev/issues/2333)
+
+### Fix
+
+* **dev:** hide dev server URLs that refuse the connection ([46151c2](https://github.com/davidsneighbour/kollitsch.dev/commit/46151c2a217c30e40acd7d7e1adad0e4d01fda0e)), closes [#2350](https://github.com/davidsneighbour/kollitsch.dev/issues/2350)
+* **footer:** make the portrait eyes follow the cursor at once ([bf41e3e](https://github.com/davidsneighbour/kollitsch.dev/commit/bf41e3e7b3c521dacb065d41b665e25918664294)), closes [#2373](https://github.com/davidsneighbour/kollitsch.dev/issues/2373)
+* **styles:** give dark cards the olive tone of the page ([f33c018](https://github.com/davidsneighbour/kollitsch.dev/commit/f33c018a914b7b0279700f5158b3d338fafafa8a)), closes [#2352](https://github.com/davidsneighbour/kollitsch.dev/issues/2352)
+
+### Test
+
+* **e2e:** split the browser tests into release and details tests ([7981032](https://github.com/davidsneighbour/kollitsch.dev/commit/7981032bf700a99c4241d4b7acc13a03fa469d03)), references [#2347](https://github.com/davidsneighbour/kollitsch.dev/issues/2347)
+
+### Build
+
+* **deps:** fix the ws, js-yaml, and minimatch alerts ([6f46aaf](https://github.com/davidsneighbour/kollitsch.dev/commit/6f46aafdf9ca1b5e5586ed6dc401b12280e92010)), closes [#2349](https://github.com/davidsneighbour/kollitsch.dev/issues/2349)
+
+### Ci
+
+* **tests:** install ffmpeg and save the Playwright report ([482306c](https://github.com/davidsneighbour/kollitsch.dev/commit/482306c78c0c3fe549c5023f057afb33eb1aece2)), references [#2347](https://github.com/davidsneighbour/kollitsch.dev/issues/2347)
+
 ## [3.14.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.13.0...v3.14.0) (2026-12-31)
 
 ### Content

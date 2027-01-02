@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.16.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.15.0...v3.16.0) (2027-01-02)
+
+### Feat
+
+* **content:** group command and output fences ([e01368e](https://github.com/davidsneighbour/kollitsch.dev/commit/e01368eec6b01c59b4c608480ca48e331fad5cb7)), closes [#2375](https://github.com/davidsneighbour/kollitsch.dev/issues/2375)
+
+### Content
+
+* **blog:** correct three statements in the GSettings post ([7c017e0](https://github.com/davidsneighbour/kollitsch.dev/commit/7c017e070dda6ef4a08c7e49d314343043c7aa2a)), references [#2374](https://github.com/davidsneighbour/kollitsch.dev/issues/2374)
+* **blog:** draft the GSettings enum post ([36fc86c](https://github.com/davidsneighbour/kollitsch.dev/commit/36fc86c90e2ba22b1a027f932c2e363bd6155233)), references [#2374](https://github.com/davidsneighbour/kollitsch.dev/issues/2374)
+* **blog:** edit the GSettings enum draft and drop its prefix ([b77fe21](https://github.com/davidsneighbour/kollitsch.dev/commit/b77fe21b1be238fe188bdfc366e3f19b40f5feaa)), references [#2374](https://github.com/davidsneighbour/kollitsch.dev/issues/2374)
+* **blog:** pair commands with their output in the GSettings draft ([19ce901](https://github.com/davidsneighbour/kollitsch.dev/commit/19ce901eedc70259514779fb7a9c90ada1e204e7)), references [#2374](https://github.com/davidsneighbour/kollitsch.dev/issues/2374)
+* **blog:** put the fix first in the GSettings post ([f36546d](https://github.com/davidsneighbour/kollitsch.dev/commit/f36546dd61975ec72e2a62b3f128bd98bf2a5e73)), references [#2374](https://github.com/davidsneighbour/kollitsch.dev/issues/2374)
+
+### Docs
+
+* **ai:** require paired command and output fences in new posts ([5a0cdf6](https://github.com/davidsneighbour/kollitsch.dev/commit/5a0cdf6de8a556a0c72c2246f3e90711c7347e45)), references [#2375](https://github.com/davidsneighbour/kollitsch.dev/issues/2375)
+
 ## [3.15.0](https://github.com/davidsneighbour/kollitsch.dev/compare/v3.14.0...v3.15.0) (2027-01-02)
 
 ### Feat

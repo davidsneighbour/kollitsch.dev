@@ -21,9 +21,13 @@ I recently had one of those, involving Font Manager and GLib. One installed pack
 
 ## The recurring error
 
-During an otherwise uneventful `apt upgrade`, this message kept appearing:
+During otherwise uneventful upgrades, this message kept appearing in the output:
 
 <!-- vale DNBWriting.proselint-SentenceSpacingMixed = NO -->
+
+```bash
+sudo apt upgrade
+```
 
 ```text
 Processing triggers for libglib2.0-0t64:amd64 (2.88.0-1ubuntu0.1)…
@@ -54,13 +58,11 @@ So was the name wrong, was the definition missing, or did it belong to another p
 
 ## Finding the missing definition
 
-I searched all installed schemas for the enumeration:
+I searched all installed schemas for the enumeration, which returned a single line:
 
 ```bash
 grep -Rn 'PreviewPageMode' /usr/share/glib-2.0/schemas/
 ```
-
-That returned a single line:
 
 ```text
 /usr/share/glib-2.0/schemas/com.github.FontManager.FontViewer.gschema.xml:81:        <key name="preview-mode" enum="com.github.FontManager.FontManager.PreviewPageMode">
@@ -125,6 +127,10 @@ sudo glib-compile-schemas /usr/share/glib-2.0/schemas/
 ```
 
 No errors. Then I repeated the original search:
+
+```bash
+grep -Rn 'PreviewPageMode' /usr/share/glib-2.0/schemas/
+```
 
 ```text
 /usr/share/glib-2.0/schemas/com.github.FontManager.FontViewer.gschema.xml:81:        <key name="preview-mode" enum="com.github.FontManager.FontManager.PreviewPageMode">
